@@ -1,0 +1,602 @@
+{
+  "inputs_sha256": {
+    "gold-set-crossdoc-v1.csv": "6a400f8ac781faa8b2c6c11acd889042a10db23c8acb155b192b1e245a1d08df",
+    "crossdoc_paired_full.jsonl": "0c9e67d01499c045f1cc5ad1a1c7979da39da9969ef844873cae7ae1650a9769",
+    "dev_paired.py": "b9596ac6ccf2a40e1c691e6b15d6f1e5afe2f8fe3c8f8ed557ea75ec1e41dbc2",
+    "chunks-full.csv": "54a9f32bfff0821e9cf1aa107ae4f87a260684382af65caef971b5818511fd83",
+    "crossdoc_docgraph.py": "f0120436a62207a18ca0c2daae4c4c807fd6b2ebc481e9c57e955892ce44eb7e",
+    "redis_bilingual.py": "86b4e5bce9188bc590f774ac90903e032da99be77ddbc4fcdaa9e380b77855a1"
+  },
+  "accounting": "C: historical measured wall time/calls. bilingual: fresh translation + English hybrid + fusion + selection; estimated_serial_ms adds historical Chinese embedding and Milvus HTTP time only. Initialization and evaluation excluded. Provider tokens only; Milvus reports no token usage.",
+  "groups": {
+    "all": {
+      "C": {
+        "metrics": {
+          "candidate_complete": 0.2777777777777778,
+          "documents_complete": 0.3333333333333333,
+          "completeness": 0.2777777777777778,
+          "recall": 0.4907407407407407,
+          "precision": 0.2666666666666667,
+          "mrr": 0.6283068783068784
+        },
+        "failed": [],
+        "degraded": [],
+        "cost": {
+          "embedding": {
+            "calls": 18,
+            "usage_missing": 0,
+            "tokens": {
+              "prompt_tokens": 1081,
+              "total_tokens": 1081
+            }
+          },
+          "milvus": {
+            "calls": 18,
+            "usage_missing": 18,
+            "tokens": {}
+          },
+          "llm": {
+            "calls": 18,
+            "usage_missing": 0,
+            "tokens": {
+              "total_tokens": 142855,
+              "completion_tokens": 738,
+              "prompt_tokens": 142117
+            }
+          }
+        },
+        "latency_ms_p50_p95": {
+          "ms": [
+            4907.62,
+            5400.724999999999
+          ]
+        }
+      },
+      "bilingual": {
+        "metrics": {
+          "candidate_complete": 0.2222222222222222,
+          "documents_complete": 0.3888888888888889,
+          "completeness": 0.1111111111111111,
+          "recall": 0.35185185185185186,
+          "precision": 0.2,
+          "mrr": 0.5069444444444444
+        },
+        "failed": [
+          "X050",
+          "X051",
+          "X057"
+        ],
+        "degraded": [],
+        "cost": {
+          "translation": {
+            "calls": 18,
+            "usage_missing": 0,
+            "tokens": {
+              "total_tokens": 3423,
+              "completion_tokens": 1316,
+              "prompt_tokens": 2107
+            }
+          },
+          "embedding": {
+            "calls": 18,
+            "usage_missing": 0,
+            "tokens": {
+              "prompt_tokens": 1262,
+              "total_tokens": 1262
+            }
+          },
+          "milvus": {
+            "calls": 18,
+            "usage_missing": 18,
+            "tokens": {}
+          },
+          "selection": {
+            "calls": 18,
+            "usage_missing": 0,
+            "tokens": {
+              "total_tokens": 156113,
+              "completion_tokens": 675,
+              "prompt_tokens": 155438
+            }
+          }
+        },
+        "latency_ms_p50_p95": {
+          "ms": [
+            8298.725599997852,
+            9083.501739996427
+          ],
+          "estimated_serial_ms": [
+            10582.764200003963,
+            11304.115100004708
+          ]
+        }
+      },
+      "paired": {
+        "candidate_complete": {
+          "gain": [],
+          "loss": [
+            "X058"
+          ]
+        },
+        "documents_complete": {
+          "gain": [
+            "X053",
+            "X061"
+          ],
+          "loss": [
+            "X058"
+          ]
+        },
+        "completeness": {
+          "gain": [],
+          "loss": [
+            "X050",
+            "X051",
+            "X058"
+          ]
+        },
+        "recall": {
+          "gain": [
+            "X049"
+          ],
+          "loss": [
+            "X050",
+            "X051",
+            "X057",
+            "X058"
+          ]
+        },
+        "precision": {
+          "gain": [
+            "X049"
+          ],
+          "loss": [
+            "X050",
+            "X051",
+            "X057",
+            "X058"
+          ]
+        },
+        "mrr": {
+          "gain": [
+            "X049",
+            "X052",
+            "X061",
+            "X066"
+          ],
+          "loss": [
+            "X050",
+            "X051",
+            "X057",
+            "X065",
+            "X067"
+          ]
+        }
+      }
+    },
+    "2": {
+      "C": {
+        "metrics": {
+          "candidate_complete": 0.3333333333333333,
+          "documents_complete": 0.5,
+          "completeness": 0.3333333333333333,
+          "recall": 0.5833333333333334,
+          "precision": 0.2333333333333333,
+          "mrr": 0.6666666666666666
+        },
+        "failed": [],
+        "degraded": [],
+        "cost": {
+          "embedding": {
+            "calls": 6,
+            "usage_missing": 0,
+            "tokens": {
+              "prompt_tokens": 299,
+              "total_tokens": 299
+            }
+          },
+          "milvus": {
+            "calls": 6,
+            "usage_missing": 6,
+            "tokens": {}
+          },
+          "llm": {
+            "calls": 6,
+            "usage_missing": 0,
+            "tokens": {
+              "total_tokens": 49054,
+              "completion_tokens": 238,
+              "prompt_tokens": 48816
+            }
+          }
+        },
+        "latency_ms_p50_p95": {
+          "ms": [
+            4928.225,
+            4975.285
+          ]
+        }
+      },
+      "bilingual": {
+        "metrics": {
+          "candidate_complete": 0.3333333333333333,
+          "documents_complete": 0.6666666666666666,
+          "completeness": 0.0,
+          "recall": 0.3333333333333333,
+          "precision": 0.13333333333333333,
+          "mrr": 0.47222222222222215
+        },
+        "failed": [
+          "X050",
+          "X051"
+        ],
+        "degraded": [],
+        "cost": {
+          "translation": {
+            "calls": 6,
+            "usage_missing": 0,
+            "tokens": {
+              "total_tokens": 1010,
+              "completion_tokens": 369,
+              "prompt_tokens": 641
+            }
+          },
+          "embedding": {
+            "calls": 6,
+            "usage_missing": 0,
+            "tokens": {
+              "prompt_tokens": 351,
+              "total_tokens": 351
+            }
+          },
+          "milvus": {
+            "calls": 6,
+            "usage_missing": 6,
+            "tokens": {}
+          },
+          "selection": {
+            "calls": 6,
+            "usage_missing": 0,
+            "tokens": {
+              "total_tokens": 49742,
+              "completion_tokens": 204,
+              "prompt_tokens": 49538
+            }
+          }
+        },
+        "latency_ms_p50_p95": {
+          "ms": [
+            8156.132699994487,
+            8920.319249995373
+          ],
+          "estimated_serial_ms": [
+            10357.407699994488,
+            11220.696749995372
+          ]
+        }
+      },
+      "paired": {
+        "candidate_complete": {
+          "gain": [],
+          "loss": []
+        },
+        "documents_complete": {
+          "gain": [
+            "X053"
+          ],
+          "loss": []
+        },
+        "completeness": {
+          "gain": [],
+          "loss": [
+            "X050",
+            "X051"
+          ]
+        },
+        "recall": {
+          "gain": [
+            "X049"
+          ],
+          "loss": [
+            "X050",
+            "X051"
+          ]
+        },
+        "precision": {
+          "gain": [
+            "X049"
+          ],
+          "loss": [
+            "X050",
+            "X051"
+          ]
+        },
+        "mrr": {
+          "gain": [
+            "X049",
+            "X052"
+          ],
+          "loss": [
+            "X050",
+            "X051"
+          ]
+        }
+      }
+    },
+    "3": {
+      "C": {
+        "metrics": {
+          "candidate_complete": 0.5,
+          "documents_complete": 0.5,
+          "completeness": 0.5,
+          "recall": 0.7222222222222222,
+          "precision": 0.43333333333333335,
+          "mrr": 0.8333333333333334
+        },
+        "failed": [],
+        "degraded": [],
+        "cost": {
+          "embedding": {
+            "calls": 6,
+            "usage_missing": 0,
+            "tokens": {
+              "prompt_tokens": 373,
+              "total_tokens": 373
+            }
+          },
+          "milvus": {
+            "calls": 6,
+            "usage_missing": 6,
+            "tokens": {}
+          },
+          "llm": {
+            "calls": 6,
+            "usage_missing": 0,
+            "tokens": {
+              "total_tokens": 47750,
+              "completion_tokens": 249,
+              "prompt_tokens": 47501
+            }
+          }
+        },
+        "latency_ms_p50_p95": {
+          "ms": [
+            4953.275,
+            5630.345
+          ]
+        }
+      },
+      "bilingual": {
+        "metrics": {
+          "candidate_complete": 0.3333333333333333,
+          "documents_complete": 0.5,
+          "completeness": 0.3333333333333333,
+          "recall": 0.5555555555555555,
+          "precision": 0.3333333333333333,
+          "mrr": 0.6944444444444443
+        },
+        "failed": [
+          "X057"
+        ],
+        "degraded": [],
+        "cost": {
+          "translation": {
+            "calls": 6,
+            "usage_missing": 0,
+            "tokens": {
+              "total_tokens": 1150,
+              "completion_tokens": 435,
+              "prompt_tokens": 715
+            }
+          },
+          "embedding": {
+            "calls": 6,
+            "usage_missing": 0,
+            "tokens": {
+              "prompt_tokens": 417,
+              "total_tokens": 417
+            }
+          },
+          "milvus": {
+            "calls": 6,
+            "usage_missing": 6,
+            "tokens": {}
+          },
+          "selection": {
+            "calls": 6,
+            "usage_missing": 0,
+            "tokens": {
+              "total_tokens": 57276,
+              "completion_tokens": 225,
+              "prompt_tokens": 57051
+            }
+          }
+        },
+        "latency_ms_p50_p95": {
+          "ms": [
+            8270.057349996932,
+            8608.526550004171
+          ],
+          "estimated_serial_ms": [
+            10733.762949999407,
+            11217.334325004114
+          ]
+        }
+      },
+      "paired": {
+        "candidate_complete": {
+          "gain": [],
+          "loss": [
+            "X058"
+          ]
+        },
+        "documents_complete": {
+          "gain": [
+            "X061"
+          ],
+          "loss": [
+            "X058"
+          ]
+        },
+        "completeness": {
+          "gain": [],
+          "loss": [
+            "X058"
+          ]
+        },
+        "recall": {
+          "gain": [],
+          "loss": [
+            "X057",
+            "X058"
+          ]
+        },
+        "precision": {
+          "gain": [],
+          "loss": [
+            "X057",
+            "X058"
+          ]
+        },
+        "mrr": {
+          "gain": [
+            "X061"
+          ],
+          "loss": [
+            "X057"
+          ]
+        }
+      }
+    },
+    "4": {
+      "C": {
+        "metrics": {
+          "candidate_complete": 0.0,
+          "documents_complete": 0.0,
+          "completeness": 0.0,
+          "recall": 0.16666666666666666,
+          "precision": 0.13333333333333333,
+          "mrr": 0.3849206349206349
+        },
+        "failed": [],
+        "degraded": [],
+        "cost": {
+          "embedding": {
+            "calls": 6,
+            "usage_missing": 0,
+            "tokens": {
+              "prompt_tokens": 409,
+              "total_tokens": 409
+            }
+          },
+          "milvus": {
+            "calls": 6,
+            "usage_missing": 6,
+            "tokens": {}
+          },
+          "llm": {
+            "calls": 6,
+            "usage_missing": 0,
+            "tokens": {
+              "total_tokens": 46051,
+              "completion_tokens": 251,
+              "prompt_tokens": 45800
+            }
+          }
+        },
+        "latency_ms_p50_p95": {
+          "ms": [
+            4857.48,
+            5222.445
+          ]
+        }
+      },
+      "bilingual": {
+        "metrics": {
+          "candidate_complete": 0.0,
+          "documents_complete": 0.0,
+          "completeness": 0.0,
+          "recall": 0.16666666666666666,
+          "precision": 0.13333333333333333,
+          "mrr": 0.3541666666666667
+        },
+        "failed": [],
+        "degraded": [],
+        "cost": {
+          "translation": {
+            "calls": 6,
+            "usage_missing": 0,
+            "tokens": {
+              "total_tokens": 1263,
+              "completion_tokens": 512,
+              "prompt_tokens": 751
+            }
+          },
+          "embedding": {
+            "calls": 6,
+            "usage_missing": 0,
+            "tokens": {
+              "prompt_tokens": 494,
+              "total_tokens": 494
+            }
+          },
+          "milvus": {
+            "calls": 6,
+            "usage_missing": 6,
+            "tokens": {}
+          },
+          "selection": {
+            "calls": 6,
+            "usage_missing": 0,
+            "tokens": {
+              "total_tokens": 49095,
+              "completion_tokens": 246,
+              "prompt_tokens": 48849
+            }
+          }
+        },
+        "latency_ms_p50_p95": {
+          "ms": [
+            8324.672400005511,
+            8973.939550000068
+          ],
+          "estimated_serial_ms": [
+            10551.262999998144,
+            10803.71205000638
+          ]
+        }
+      },
+      "paired": {
+        "candidate_complete": {
+          "gain": [],
+          "loss": []
+        },
+        "documents_complete": {
+          "gain": [],
+          "loss": []
+        },
+        "completeness": {
+          "gain": [],
+          "loss": []
+        },
+        "recall": {
+          "gain": [],
+          "loss": []
+        },
+        "precision": {
+          "gain": [],
+          "loss": []
+        },
+        "mrr": {
+          "gain": [
+            "X066"
+          ],
+          "loss": [
+            "X065",
+            "X067"
+          ]
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,146 @@
+[
+  {
+    "code": "SEARCH_INDEX_NOT_FOUND",
+    "httpStatus": 404,
+    "service": "search-service",
+    "meaning": "请求的索引不存在于 Elasticsearch 集群中",
+    "commonCause": "索引名拼写错误、索引未按预期创建（如初始化 Job 失败或灰度环境未同步）、索引别名配置缺失",
+    "action": "检查 ES _cat/indices?v 输出中是否存在对应 index name；搜索日志关键字 'index_not_found_exception'；核对 deployment manifest 中 index_template 和 init_job 状态"
+  },
+  {
+    "code": "SEARCH_QUERY_TIMEOUT",
+    "httpStatus": 408,
+    "service": "search-service",
+    "meaning": "Elasticsearch 查询执行超时（超过 client 设置的 timeout）",
+    "commonCause": "查询 DSL 过于复杂（如 deep pagination + script_score）、目标分片负载过高、网络 RTT 波动导致 cumulative timeout 触发",
+    "action": "查看 ES slowlog 中耗时 >95th percentile 的 query；监控指标 elasticsearch_search_query_total{status=~\"timeout\"}；检查客户端 request_timeout_ms 配置是否合理"
+  },
+  {
+    "code": "SEARCH_NO_RESULTS",
+    "httpStatus": 200,
+    "service": "search-service",
+    "meaning": "查询成功但返回空结果集（非错误，但需业务侧感知）",
+    "commonCause": "用户输入关键词无匹配文档、过滤条件过严（如 timestamp range 超出数据写入窗口）、同义词扩展后仍无命中",
+    "action": "检查 query_rewrite 日志中 expanded_terms 字段；比对 _search?explain=true 返回的 explain 结果；验证 filter DSL 是否误含 must_not 或 range 越界"
+  },
+  {
+    "code": "SEARCH_ES_CLUSTER_UNAVAILABLE",
+    "httpStatus": 503,
+    "service": "search-service",
+    "meaning": "Elasticsearch 集群整体不可用（主节点失联、全部 data 节点离线或 cluster_health.status=red）",
+    "commonCause": "ES master 节点全部宕机、跨可用区网络分区、K8s StatefulSet Pod 持续 CrashLoopBackOff（OOMKilled）",
+    "action": "调用 ES _cluster/health?pretty 检查 status 字段；查看 kubectl get pods -n es -o wide 确认所有节点 Ready 状态；搜索日志关键字 'master_not_discovered_exception' 或 'no living connections'"
+  },
+  {
+    "code": "SEARCH_ES_SHARD_FAILURE",
+    "httpStatus": 500,
+    "service": "search-service",
+    "meaning": "Elasticsearch 查询过程中部分分片返回失败（如 read_only_allow_delete、corrupted shard）",
+    "commonCause": "磁盘满触发只读锁、shard corruption（因异常关机或存储故障）、分片分配被手动禁用（cluster.routing.allocation.enable=none）",
+    "action": "执行 _cat/allocation?v&h=node,shards,disk.used_percent,disk.avail；检查 _cat/shards?v&s=state；搜索日志关键字 'shard_failed' 或 'read_only_allow_delete'"
+  },
+  {
+    "code": "SEARCH_CONFIG_INVALID_SYNONYM_RULE",
+    "httpStatus": 400,
+    "service": "search-service",
+    "meaning": "同义词规则配置格式非法或加载失败",
+    "commonCause": "synonym.txt 文件存在 UTF-8 BOM 头、规则行包含非法字符（如未转义的逗号）、规则超长（>1MB）触发 ES ingest pipeline 解析拒绝",
+    "action": "curl -X GET 'http://es:9200/_ingest/pipeline/synonym_pipeline' 验证定义；检查 configmap mount 内容及文件编码；搜索 search-service 启动日志中 'Failed to load synonym file'"
+  },
+  {
+    "code": "SEARCH_DEPENDENCY_KAFKA_TOPIC_MISSING",
+    "httpStatus": 503,
+    "service": "search-service",
+    "meaning": "搜索服务依赖的 Kafka topic（如 search-index-update）不存在或未授权访问",
+    "commonCause": "topic 未在 Kafka 集群中创建、ACL 权限未授予 service account、topic 名称与配置中心配置不一致（如 env suffix 错配）",
+    "action": "执行 kafka-topics.sh --bootstrap-server $BROKER --list | grep search-index-update；检查 consumer group 描述输出中 AUTHORIZATION_FAILED；搜索 search-service 日志关键字 'UnknownTopicOrPartitionException' 或 'TopicAuthorizationException'"
+  },
+  {
+    "code": "SEARCH_ROUTING_KEY_MISMATCH",
+    "httpStatus": 400,
+    "service": "search-service",
+    "meaning": "请求中指定的 routing key 与索引文档实际 routing 不匹配，导致查询漏数据",
+    "commonCause": "客户端传入错误 routing 值（如 user_id 为空字符串）、ES mapping 中 routing.required=false 导致写入未强制路由、多租户场景 tenant_id 提取逻辑变更未同步",
+    "action": "比对 _search?q=_routing:xxx 返回结果与无 routing 查询差异；检查 index mapping 中 'routing' 相关设置；搜索日志中 'routing_mismatch_warning' 或 'skipped_shard_due_to_routing'"
+  },
+  {
+    "code": "SEARCH_CONCURRENT_REQUEST_LIMIT_EXCEEDED",
+    "httpStatus": 429,
+    "service": "search-service",
+    "meaning": "单实例 QPS 超过熔断阈值（基于令牌桶或滑动窗口计数器）",
+    "commonCause": "突发流量冲击（如营销活动）、客户端未实现退避重试、sidecar proxy（如 Envoy）限流配置与服务端不一致",
+    "action": "查看 metrics endpoint /metrics 中 search_concurrent_requests_current；检查 Envoy access log 中 x-envoy-ratelimited header；确认 rate_limit_config.yaml 中 burst_capacity 是否过小"
+  },
+  {
+    "code": "SEARCH_IDEMPOTENCY_TOKEN_EXPIRED",
+    "httpStatus": 409,
+    "service": "search-service",
+    "meaning": "幂等操作 token 已过期（如去重缓存 TTL 到期），无法保证结果一致性",
+    "commonCause": "Redis 缓存过期时间（idempotency_ttl_sec）配置过短（<30s）、时钟漂移导致本地时间与 Redis 时间不一致、token 被主动 purge",
+    "action": "执行 redis-cli GET idempotency:token_xxx 检查 TTL；比对 search-service 与 redis-server 的系统时间差（ntpstat）；搜索日志关键字 'idempotency_token_expired' 或 'cache_miss_on_idempotency_check'"
+  },
+  {
+    "code": "SEARCH_IDEMPOTENCY_CACHE_FULL",
+    "httpStatus": 503,
+    "service": "search-service",
+    "meaning": "幂等性缓存（Redis）达到 maxmemory 且 noeviction 策略启用，拒绝新 token 写入",
+    "commonCause": "Redis maxmemory 设置过小、eviction-policy 配置为 noeviction、大量短生命周期 token 未及时清理（如客户端未调用 cleanup 接口）",
+    "action": "redis-cli info memory | grep -E 'used_memory|maxmemory|mem_policy'；检查 search-service 启动参数中 idempotency.redis.eviction_policy；搜索日志关键字 'OOM command not allowed when used memory' 或 'idempotency_cache_rejected'"
+  },
+  {
+    "code": "SEARCH_ANALYZER_NOT_FOUND",
+    "httpStatus": 400,
+    "service": "search-service",
+    "meaning": "查询请求中指定的 analyzer 在索引 mapping 中未定义",
+    "commonCause": "mapping 更新未生效（如 PUT mapping 时未加 update_all_types）、analyzer 名称大小写错误（如 'ik_smart' 写成 'IK_SMART'）、自定义 analyzer 依赖插件未安装到所有 ES 节点",
+    "action": "GET /my_index/_mapping?pretty 查看 analyzers 定义；执行 _analyze?analyzer=xxx 测试解析；检查 ES node logs 中 'failed to find analyzer' 或 'plugin is not installed'"
+  },
+  {
+    "code": "SEARCH_FIELD_MAPPING_MISMATCH",
+    "httpStatus": 400,
+    "service": "search-service",
+    "meaning": "查询字段类型与索引 mapping 类型不兼容（如对 text 字段执行 range 查询）",
+    "commonCause": "mapping 设计缺陷（date 字段误设为 keyword）、动态 mapping 开启导致字段类型自动推断错误、多版本数据迁移后旧字段残留",
+    "action": "GET /my_index/_mapping/field/my_field？pretty 查看 type 和 fields；检查 query DSL 中是否对 my_field 使用了不支持的 operator；搜索 ES 日志关键字 'illegal_argument_exception.*mapper.*cannot be cast'"
+  },
+  {
+    "code": "SEARCH_AGGREGATION_DEPTH_EXCEEDED",
+    "httpStatus": 400,
+    "service": "search-service",
+    "meaning": "聚合嵌套层级超过最大限制（默认 10 层），ES 拒绝执行",
+    "commonCause": "前端生成 DSL 时递归构造 agg 未加深度控制、模板引擎变量注入错误导致 agg 重复嵌套、A/B 测试分流逻辑 bug 引入冗余 agg",
+    "action": "打印请求 DSL 并统计 aggregations 对象嵌套层数；检查 search-service 中 AggDSLBuilder.maxDepth 配置；搜索日志关键字 'aggregation_depth_exceeded' 或 'too_deep_aggregation'"
+  },
+  {
+    "code": "SEARCH_SUGGESTION_CONTEXT_MISSING",
+    "httpStatus": 400,
+    "service": "search-service",
+    "meaning": "使用 completion suggester 时未提供必需的 context（如 category、geo_location）",
+    "commonCause": "客户端未在 suggest 请求中携带 context 参数、context mapping 未在索引创建时声明、context 名称与 mapping 定义不一致（如 mapping 定义为 'user_type'，请求传 'role'）",
+    "action": "GET /my_index/_mapping 查看 completion field 的 contexts 定义；检查 suggest 请求 body 中 context 字段是否缺失；搜索日志关键字 'missing_context_for_suggestion' 或 'context_mapping_not_found'"
+  },
+  {
+    "code": "SEARCH_REPLICA_UNSYNCED",
+    "httpStatus": 500,
+    "service": "search-service",
+    "meaning": "查询路由到未同步完成的 replica 分片，返回可能陈旧的结果",
+    "commonCause": "ES 集群高负载导致 replication lag >60s、network partition 导致 primary 与 replica 间 ACK 超时、replica allocation 被临时禁用后恢复中",
+    "action": "执行 _cat/shards?v&s=replica_lag.ms；检查 _cluster/settings 中 indices.recovery.max_bytes_per_sec；监控指标 elasticsearch_indices_docs_count{shard_state=\"unassigned\"}"
+  },
+  {
+    "code": "SEARCH_CONFIG_INVALID_DATE_FORMAT",
+    "httpStatus": 400,
+    "service": "search-service",
+    "meaning": "日期格式配置（如 date_detection、dynamic_date_formats）与实际数据不兼容",
+    "commonCause": "data 中混入非 ISO 格式时间戳（如 '2023/01/01'）、dynamic_date_formats 未包含自定义格式、date_mapping 中 format 字段遗漏 'strict_date_optional_time'",
+    "action": "GET /my_index/_mapping 查看 date field format；用 _validate/query 测试 sample date string；搜索 ES 日志关键字 'failed to parse date field' 或 'invalid date format pattern'"
+  },
+  {
+    "code": "SEARCH_DEPENDENCY_OPENSEARCH_MIGRATION_IN_PROGRESS",
+    "httpStatus": 503,
+    "service": "search-service",
+    "meaning": "搜索服务正处于 OpenSearch 迁移灰度阶段，部分流量路由异常",
+    "commonCause": "Feature flag 'opensearch_migration' 启用但 target cluster 未就绪、蓝绿路由权重配置错误（如 100% 流量切至未健康集群）、migration coordinator service 不可用",
+    "action": "curl -s http://coordinator:8080/api/v1/migration/status 获取当前 phase 和 health；检查 istio virtualservice 中 opensearch route weight；搜索 coordinator 日志关键字 'migration_phase_transition_failed' 或 'target_cluster_unhealthy'"
+  }
+]

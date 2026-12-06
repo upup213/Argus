@@ -1,0 +1,18 @@
+{
+  "arm": "B",
+  "depth": 30,
+  "k": 8,
+  "pool_workpoint": 100,
+  "best_dev": 0.391025641025641,
+  "selected_dev": 0.3732193732193732,
+  "route_fetch": 30,
+  "inputs": {
+    "chunks-full.csv": "54a9f32bfff0821e9cf1aa107ae4f87a260684382af65caef971b5818511fd83",
+    "gold-set-v3.csv": "1dba5198a704c2febdf8a33e5b3ad10d7a5f2f697f7f8b580660e73b7fd49e56",
+    "gold-set-crossdoc-v1.csv": "6a400f8ac781faa8b2c6c11acd889042a10db23c8acb155b192b1e245a1d08df",
+    "dev_paired.py": "b9596ac6ccf2a40e1c691e6b15d6f1e5afe2f8fe3c8f8ed557ea75ec1e41dbc2",
+    "dev_paired_full.jsonl": "c9156ad4544d9266f2a43572f16724e1cc2bcc5d334fb953328b5f2f4c1d543d",
+    "crossdoc_paired_full.jsonl": "0c9e67d01499c045f1cc5ad1a1c7979da39da9969ef844873cae7ae1650a9769",
+    "convergence-routes.jsonl": "b30a03bed6501194e00f9d23d1d6ba64ea54496f6745261778ad8b21be50d65b"
+  }
+}

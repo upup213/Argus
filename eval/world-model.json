@@ -1,0 +1,165 @@
+{
+  "meta": {
+    "dataNature": "合成（脱敏模拟），非真实生产数据",
+    "version": "v1",
+    "updated": "2026-11-30",
+    "description": "用于 RAG 评测的虚拟服务资产模型：10 个服务、19 台实例、8 条告警规则、8 个错误码"
+  },
+  "middlewares": [
+    { "name": "mysql-cluster", "version": "8.0.36", "role": "业务库集群，主从复制", "owner": "DBA 组" },
+    { "name": "redis-cluster", "version": "7.0.15", "role": "缓存与会话，三主三从", "owner": "DBA 组" },
+    { "name": "mq-cluster", "version": "RocketMQ 5.1.4", "role": "异步解耦与重试队列", "owner": "平台组" },
+    { "name": "es-cluster", "version": "8.11.3", "role": "搜索索引，三节点", "owner": "搜索组" }
+  ],
+  "services": [
+    {
+      "name": "gateway-service",
+      "version": "2.4.1",
+      "owner": "网关组",
+      "tier": "接入层",
+      "stack": "Spring Cloud Gateway 4.1 / Nginx 1.24",
+      "dependsOn": ["auth-service", "user-service", "order-service", "search-service"],
+      "instances": ["10.2.1.11", "10.2.1.12"]
+    },
+    {
+      "name": "auth-service",
+      "version": "1.9.3",
+      "owner": "平台组",
+      "tier": "接入层",
+      "stack": "Spring Boot 3.2.12 / Redis 7.0",
+      "dependsOn": ["user-service", "redis-cluster"],
+      "instances": ["10.2.2.21"]
+    },
+    {
+      "name": "user-service",
+      "version": "3.5.2",
+      "owner": "用户组",
+      "tier": "业务层",
+      "stack": "Spring Boot 3.2.12 / MySQL 8.0",
+      "dependsOn": ["mysql-cluster"],
+      "instances": ["10.2.2.22"]
+    },
+    {
+      "name": "order-service",
+      "version": "3.2.12",
+      "owner": "交易组",
+      "tier": "业务层",
+      "stack": "Spring Boot 3.2.12 / MySQL 8.0",
+      "dependsOn": ["payment-service", "inventory-service", "user-service", "mysql-cluster"],
+      "instances": ["10.2.3.4", "10.2.3.5"]
+    },
+    {
+      "name": "payment-service",
+      "version": "3.1.8",
+      "owner": "交易组",
+      "tier": "业务层",
+      "stack": "Spring Boot 3.1.8 / Redis 7.0",
+      "dependsOn": ["mq-cluster", "redis-cluster"],
+      "instances": ["10.2.4.7", "10.2.4.8"]
+    },
+    {
+      "name": "inventory-service",
+      "version": "2.8.4",
+      "owner": "供应链组",
+      "tier": "业务层",
+      "stack": "Spring Boot 3.1.8 / MySQL 8.0",
+      "dependsOn": ["mysql-cluster"],
+      "instances": ["10.2.5.31"]
+    },
+    {
+      "name": "search-service",
+      "version": "4.1.0",
+      "owner": "搜索组",
+      "tier": "业务层",
+      "stack": "Spring Boot 3.2.12 / Elasticsearch 8.11",
+      "dependsOn": ["es-cluster", "inventory-service"],
+      "instances": ["10.2.6.41"]
+    },
+    {
+      "name": "notification-service",
+      "version": "1.4.7",
+      "owner": "平台组",
+      "tier": "支撑层",
+      "stack": "Spring Boot 3.1.8 / RocketMQ",
+      "dependsOn": ["mq-cluster"],
+      "instances": ["10.2.7.51"]
+    },
+    {
+      "name": "report-service",
+      "version": "2.2.5",
+      "owner": "数据组",
+      "tier": "支撑层",
+      "stack": "Spring Boot 3.2.12 / MySQL 8.0",
+      "dependsOn": ["order-service", "mysql-cluster"],
+      "instances": ["10.2.8.61"]
+    },
+    {
+      "name": "admin-service",
+      "version": "1.1.2",
+      "owner": "平台组",
+      "tier": "支撑层",
+      "stack": "Spring Boot 3.2.12 / MySQL 8.0",
+      "dependsOn": ["user-service", "mysql-cluster"],
+      "instances": ["10.2.9.71"]
+    }
+  ],
+  "instances": [
+    { "ip": "10.2.1.11", "hostname": "gw-prod-01", "env": "prod", "zone": "az-a", "cpu": "8C", "mem": "16G", "disk": "200G", "os": "CentOS 7.9", "services": ["gateway-service"], "note": "主入口节点，承接全部外部流量" },
+    { "ip": "10.2.1.12", "hostname": "gw-prod-02", "env": "prod", "zone": "az-b", "cpu": "8C", "mem": "16G", "disk": "200G", "os": "CentOS 7.9", "services": ["gateway-service"], "note": "备用入口节点，az-b 机房" },
+    { "ip": "10.2.2.21", "hostname": "auth-prod-01", "env": "prod", "zone": "az-a", "cpu": "4C", "mem": "8G", "disk": "100G", "os": "CentOS 7.9", "services": ["auth-service"], "note": "统一鉴权，强依赖 Redis 会话" },
+    { "ip": "10.2.2.22", "hostname": "user-prod-01", "env": "prod", "zone": "az-a", "cpu": "8C", "mem": "16G", "disk": "300G", "os": "CentOS 7.9", "services": ["user-service"], "note": "用户中心单节点，故障影响全部登录" },
+    { "ip": "10.2.3.4", "hostname": "order-prod-01", "env": "prod", "zone": "az-a", "cpu": "16C", "mem": "32G", "disk": "500G", "os": "CentOS 7.9", "services": ["order-service"], "note": "订单主节点，2026-10 由 3.1.x 升级到 3.2.12" },
+    { "ip": "10.2.3.5", "hostname": "order-prod-02", "env": "prod", "zone": "az-b", "cpu": "16C", "mem": "32G", "disk": "500G", "os": "CentOS 7.9", "services": ["order-service"], "note": "订单从节点，版本与主节点一致" },
+    { "ip": "10.2.4.7", "hostname": "pay-prod-01", "env": "prod", "zone": "az-a", "cpu": "8C", "mem": "16G", "disk": "300G", "os": "CentOS 7.9", "services": ["payment-service"], "note": "支付主节点，版本落后于订单服务" },
+    { "ip": "10.2.4.8", "hostname": "pay-prod-02", "env": "prod", "zone": "az-b", "cpu": "8C", "mem": "16G", "disk": "300G", "os": "CentOS 7.9", "services": ["payment-service"], "note": "支付从节点，灰度期间曾单独升版" },
+    { "ip": "10.2.5.31", "hostname": "inv-prod-01", "env": "prod", "zone": "az-a", "cpu": "8C", "mem": "16G", "disk": "300G", "os": "CentOS 7.9", "services": ["inventory-service"], "note": "库存中心单节点，扣减走数据库行锁" },
+    { "ip": "10.2.6.41", "hostname": "search-prod-01", "env": "prod", "zone": "az-a", "cpu": "16C", "mem": "64G", "disk": "1T", "os": "CentOS 7.9", "services": ["search-service"], "note": "搜索节点，磁盘水位长期偏高" },
+    { "ip": "10.2.7.51", "hostname": "notify-prod-01", "env": "prod", "zone": "az-a", "cpu": "4C", "mem": "8G", "disk": "100G", "os": "CentOS 7.9", "services": ["notification-service"], "note": "消息通知，消费 MQ 后发短信与站内信" },
+    { "ip": "10.2.8.61", "hostname": "report-prod-01", "env": "prod", "zone": "az-a", "cpu": "8C", "mem": "32G", "disk": "500G", "os": "CentOS 7.9", "services": ["report-service"], "note": "报表服务，夜间跑批，inode 曾告警" },
+    { "ip": "10.2.9.71", "hostname": "admin-prod-01", "env": "prod", "zone": "az-a", "cpu": "4C", "mem": "8G", "disk": "100G", "os": "CentOS 7.9", "services": ["admin-service"], "note": "运营后台，仅内网访问" },
+    { "ip": "10.3.3.4", "hostname": "order-stg-01", "env": "staging", "zone": "az-a", "cpu": "8C", "mem": "16G", "disk": "300G", "os": "CentOS 7.9", "services": ["order-service"], "note": "预发环境，用于发版前回归" },
+    { "ip": "10.3.4.7", "hostname": "pay-stg-01", "env": "staging", "zone": "az-a", "cpu": "4C", "mem": "8G", "disk": "200G", "os": "CentOS 7.9", "services": ["payment-service"], "note": "预发环境，连接预发 MQ" },
+    { "ip": "10.4.1.11", "hostname": "gw-test-01", "env": "test", "zone": "az-a", "cpu": "2C", "mem": "4G", "disk": "50G", "os": "CentOS 7.9", "services": ["gateway-service"], "note": "测试环境，配置远低于生产" },
+    { "ip": "10.4.3.4", "hostname": "order-test-01", "env": "test", "zone": "az-a", "cpu": "4C", "mem": "8G", "disk": "100G", "os": "CentOS 7.9", "services": ["order-service"], "note": "测试环境，允许压测" },
+    { "ip": "10.4.4.7", "hostname": "pay-test-01", "env": "test", "zone": "az-a", "cpu": "4C", "mem": "8G", "disk": "100G", "os": "CentOS 7.9", "services": ["payment-service"], "note": "测试环境，使用沙箱支付通道" },
+    { "ip": "10.4.9.71", "hostname": "admin-test-01", "env": "test", "zone": "az-a", "cpu": "2C", "mem": "4G", "disk": "50G", "os": "CentOS 7.9", "services": ["admin-service"], "note": "测试环境后台" }
+  ],
+  "dependencies": [
+    { "from": "gateway-service", "to": "auth-service", "protocol": "HTTP", "timeoutMs": 1000, "retry": 1, "fallback": "返回 401 并提示重新登录" },
+    { "from": "gateway-service", "to": "user-service", "protocol": "HTTP", "timeoutMs": 1000, "retry": 1, "fallback": "返回缓存用户信息" },
+    { "from": "gateway-service", "to": "order-service", "protocol": "HTTP", "timeoutMs": 2000, "retry": 0, "fallback": "返回降级提示页，不重试避免放大" },
+    { "from": "gateway-service", "to": "search-service", "protocol": "HTTP", "timeoutMs": 1500, "retry": 1, "fallback": "返回空结果并提示稍后重试" },
+    { "from": "auth-service", "to": "user-service", "protocol": "HTTP", "timeoutMs": 800, "retry": 1, "fallback": "拒绝登录" },
+    { "from": "auth-service", "to": "redis-cluster", "protocol": "RESP", "timeoutMs": 200, "retry": 2, "fallback": "降级为本地会话缓存" },
+    { "from": "order-service", "to": "payment-service", "protocol": "HTTP", "timeoutMs": 3000, "retry": 0, "fallback": "写入重试队列，返回处理中" },
+    { "from": "order-service", "to": "inventory-service", "protocol": "HTTP", "timeoutMs": 1500, "retry": 1, "fallback": "标记待补库存，不阻断下单" },
+    { "from": "order-service", "to": "user-service", "protocol": "HTTP", "timeoutMs": 800, "retry": 1, "fallback": "使用下单时快照" },
+    { "from": "payment-service", "to": "redis-cluster", "protocol": "RESP", "timeoutMs": 200, "retry": 2, "fallback": "拒绝支付并提示稍后重试" },
+    { "from": "payment-service", "to": "mq-cluster", "protocol": "TCP", "timeoutMs": 500, "retry": 3, "fallback": "本地落盘，稍后补偿" },
+    { "from": "search-service", "to": "es-cluster", "protocol": "HTTP", "timeoutMs": 1500, "retry": 1, "fallback": "返回缓存搜索结果" },
+    { "from": "search-service", "to": "inventory-service", "protocol": "HTTP", "timeoutMs": 1000, "retry": 1, "fallback": "库存字段显示未知" },
+    { "from": "notification-service", "to": "mq-cluster", "protocol": "TCP", "timeoutMs": 500, "retry": 3, "fallback": "告警人工补发" },
+    { "from": "report-service", "to": "order-service", "protocol": "HTTP", "timeoutMs": 5000, "retry": 0, "fallback": "使用昨日快照" },
+    { "from": "admin-service", "to": "user-service", "protocol": "HTTP", "timeoutMs": 800, "retry": 1, "fallback": "只读模式" }
+  ],
+  "alerts": [
+    { "name": "HighCPUUsage", "service": "order-service", "metric": "cpu_usage", "threshold": "80%", "duration": "5m", "severity": "P2", "runbook": "cpu_high_usage.md" },
+    { "name": "HighMemoryUsage", "service": "payment-service", "metric": "mem_usage", "threshold": "85%", "duration": "5m", "severity": "P2", "runbook": "memory_high_usage.md" },
+    { "name": "HighDiskUsage", "service": "search-service", "metric": "disk_usage", "threshold": "80%", "duration": "10m", "severity": "P2", "runbook": "disk_high_usage.md" },
+    { "name": "DiskInodeFull", "service": "report-service", "metric": "inode_usage", "threshold": "85%", "duration": "10m", "severity": "P3", "runbook": "disk_high_usage.md" },
+    { "name": "ServiceUnavailable", "service": "gateway-service", "metric": "http_5xx_rate", "threshold": "5%", "duration": "1m", "severity": "P1", "runbook": "service_unavailable.md" },
+    { "name": "OrderTimeoutRate", "service": "order-service", "metric": "http_5xx_rate", "threshold": "1%", "duration": "3m", "severity": "P1", "runbook": "service_unavailable.md" },
+    { "name": "SlowResponse", "service": "order-service", "metric": "p99_latency", "threshold": "800ms", "duration": "5m", "severity": "P2", "runbook": "slow_response.md" },
+    { "name": "MQBacklog", "service": "payment-service", "metric": "mq_lag", "threshold": "10000", "duration": "5m", "severity": "P2", "runbook": "slow_response.md" }
+  ],
+  "errorCodes": [
+    { "code": "GW_UPSTREAM_TIMEOUT", "httpStatus": 504, "service": "gateway-service", "meaning": "网关调用上游服务超时", "commonCause": "order 或 payment 响应变慢、线程池排队", "action": "先看上游实例延迟与线程池，再看网关自身连接数" },
+    { "code": "AUTH_TOKEN_EXPIRED", "httpStatus": 401, "service": "auth-service", "meaning": "访问令牌已过期", "commonCause": "客户端未按约定刷新 token", "action": "检查刷新逻辑，确认 Redis 会话是否被提前淘汰" },
+    { "code": "ORDER_PAYMENT_TIMEOUT", "httpStatus": 504, "service": "order-service", "meaning": "订单服务调用支付服务超时", "commonCause": "payment 实例 GC 停顿或连接池耗尽", "action": "先查 payment 的 GC 与连接池，再看 order 线程池排队" },
+    { "code": "ORDER_STOCK_INSUFFICIENT", "httpStatus": 409, "service": "order-service", "meaning": "下单时库存不足", "commonCause": "热点商品并发扣减，行锁竞争", "action": "查 inventory 扣减日志与数据库锁等待" },
+    { "code": "PAY_REFUND_DUPLICATE", "httpStatus": 409, "service": "payment-service", "meaning": "重复退款请求被拒绝", "commonCause": "上游重试未带幂等键", "action": "核对退款单号与幂等键，确认 MQ 是否重复投递" },
+    { "code": "INV_SYNC_DELAY", "httpStatus": 500, "service": "inventory-service", "meaning": "库存同步任务延迟", "commonCause": "MQ 消费堆积或数据库写入变慢", "action": "查 MQ 堆积量与 inventory 写库耗时" },
+    { "code": "SEARCH_INDEX_STALE", "httpStatus": 503, "service": "search-service", "meaning": "搜索索引滞后，结果可能过期", "commonCause": "ES 写入延迟或同步任务失败", "action": "查 ES 集群健康度与同步任务日志" },
+    { "code": "REPORT_SNAPSHOT_MISSING", "httpStatus": 500, "service": "report-service", "meaning": "报表快照缺失", "commonCause": "夜间跑批失败或磁盘 inode 耗尽", "action": "先确认磁盘 inode，再用昨日快照兜底" }
+  ]
+}

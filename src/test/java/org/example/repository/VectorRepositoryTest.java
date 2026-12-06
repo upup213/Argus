@@ -112,7 +112,7 @@ class VectorRepositoryTest {
         DeleteParam param = captor.getValue();
         // Path normalized to forward slashes, backslash not present anymore so no escape needed
         assertThat(param.getExpr())
-                .contains("metadata[\"_source\"]")
+                .contains("source ==")
                 .contains("C:/upload/test-file.txt")
                 .doesNotContain("\\\\");
         assertThat(deleted).isEqualTo(3L);

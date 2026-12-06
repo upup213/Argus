@@ -31,7 +31,7 @@ public class RagService {
     private static final Logger logger = LoggerFactory.getLogger(RagService.class);
 
     @Autowired
-    private VectorSearchService vectorSearchService;
+    private RetrievalService retrievalService;
 
     @Value("${dashscope.api.key}")
     private String apiKey;
@@ -79,7 +79,7 @@ public class RagService {
 
             // 1. 从向量数据库检索相关文档
             List<VectorSearchService.SearchResult> searchResults = 
-                vectorSearchService.searchSimilarDocuments(question, topK);
+                retrievalService.retrieve(question, topK);
 
             // 发送检索结果
             callback.onSearchResults(searchResults);

@@ -1,0 +1,75 @@
+> 来源：Redis 官方文档（英文）
+> 原文路径：commands/ltrim.md
+> 抓取时间：2026-11-30
+> 说明：来自仓库 markdown 源，已去除 front matter、shortcode 与图片链接
+
+Trim an existing list so that it will contain only the specified range of
+elements specified.
+Both `start` and `stop` are zero-based indexes, where `0` is the first element
+of the list (the head), `1` the next element, and so on.
+
+For example: `LTRIM foobar 0 2` will modify the list stored at `foobar` so that
+only the first three elements of the list will remain.
+
+`start` and `stop` can also be negative numbers indicating offsets from the end
+of the list, where `-1` is the last element of the list, `-2` the penultimate
+element, and so on.
+
+Out of range indexes will not produce an error: if `start` is larger than the
+end of the list (`start > stop`), the result will be an empty list, which
+causes `key` to be removed.
+If `stop` is larger than the end of the list (`stop > start`), Redis will treat it like the last
+element of the list.
+
+## Required arguments
+
+key
+
+The name of the key that holds the list.
+
+start
+
+The zero-based start index. Negative indexes count from the tail.
+
+stop
+
+The zero-based stop index (inclusive). Negative indexes count from the tail.
+
+## Examples
+
+A common use of `LTRIM` is to use it with [`LPUSH`](/content/commands/lpush.md) or [`RPUSH`](/content/commands/rpush.md).
+For example:
+
+```
+LPUSH mylist someelement
+LTRIM mylist 0 99
+```
+
+This pair of commands will push a new element on the list, while making sure
+that the list will not grow larger than 100 elements.
+This is very useful when using Redis to store logs for example.
+It is important to note that when used in this way `LTRIM` is an O(1) operation
+because in the average case just one element is removed from the tail of the
+list.
+
+redis> RPUSH mylist "one"
+(integer) 1
+redis> RPUSH mylist "two"
+(integer) 2
+redis> RPUSH mylist "three"
+(integer) 3
+redis> LTRIM mylist 1 -1
+OK
+redis> LRANGE mylist 0 -1
+1) "two"
+2) "three"
+
+## Redis Software and Redis Cloud compatibility
+
+## Return information
+
+[Simple string reply](../../develop/reference/protocol-spec#simple-strings): `OK`.
+
+-tab-sep-
+
+[Simple string reply](../../develop/reference/protocol-spec#simple-strings): `OK`.

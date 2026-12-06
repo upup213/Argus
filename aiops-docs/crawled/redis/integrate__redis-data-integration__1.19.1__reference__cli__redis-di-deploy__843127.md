@@ -1,0 +1,42 @@
+> 来源：Redis 官方文档（英文）
+> 原文路径：integrate/redis-data-integration/1.19.1/reference/cli/redis-di-deploy.md
+> 抓取时间：2026-11-30
+> 说明：来自仓库 markdown 源，已去除 front matter、shortcode 与图片链接
+
+Deploys a pipeline, creating it or updating it from the configuration in the `--dir` directory. The
+API validates the configuration and rejects an invalid one. By default, the command starts the
+pipeline after deploying and waits for it to reach the expected state. `set` is an alias for this
+command.
+
+## Usage
+
+```
+redis-di deploy [pipeline] [flags]
+```
+
+The pipeline name is an optional argument that defaults to `default`.
+
+## Options
+
+| Option              | Description                                                                          |
+| :------------------ | :----------------------------------------------------------------------------------- |
+| `--dir`             | Directory containing the pipeline configuration (default `.`).                       |
+| `--dry-run`         | Validate the configuration without deploying.                                        |
+| `--validate-tables` | Validate the configuration against the source and target databases (default `true`). |
+| `--validate-cdc`    | Validate the source database CDC configuration.                                      |
+| `--start`           | Start the pipeline after deploying (default `true`).                                 |
+| `--wait`            | Wait for the pipeline to reach the expected state (default `true`).                  |
+| `--timeout`         | Maximum time to wait for the pipeline to reach the expected state (default `2m`).    |
+
+This command also accepts the
+[global options](/content/integrate/redis-data-integration/1.19.1/reference/cli/redis-di.md#global-options).
+
+## Example
+
+```bash
+# Deploy the configuration in the current directory
+redis-di deploy
+
+# Validate a configuration folder without deploying it
+redis-di deploy --dir /opt/rdi/config --dry-run
+```

@@ -1,0 +1,87 @@
+> 来源：Redis 官方文档（英文）
+> 原文路径：commands/tdigest.rank.md
+> 抓取时间：2026-11-30
+> 说明：来自仓库 markdown 源，已去除 front matter、shortcode 与图片链接
+
+Returns, for each floating-point input value, the estimated rank of the value (_the number of observations in the sketch that are smaller than the value_ + _half the number of observations that are equal to the value_).
+Multiple ranks can be retrieved in a single call.
+
+## Required arguments
+
+key
+
+is the key name for an existing t-digest sketch.
+
+value
+
+is the input value for which the rank should be estimated.
+
+## Examples
+
+redis> TDIGEST.CREATE s COMPRESSION 1000
+OK
+redis> TDIGEST.ADD s 10 20 30 40 50 60
+OK
+redis> TDIGEST.RANK s 0 10 20 30 40 50 60 70
+1) (integer) -1
+2) (integer) 0
+3) (integer) 1
+4) (integer) 2
+5) (integer) 3
+6) (integer) 4
+7) (integer) 5
+8) (integer) 6
+redis> TDIGEST.REVRANK s 0 10 20 30 40 50 60 70
+1) (integer) 6
+2) (integer) 5
+3) (integer) 4
+4) (integer) 3
+5) (integer) 2
+6) (integer) 1
+7) (integer) 0
+8) (integer) -1
+
+redis> TDIGEST.CREATE s COMPRESSION 1000
+OK
+redis> TDIGEST.ADD s 10 10 10 10 20 20
+OK
+redis> TDIGEST.RANK s 10 20
+1) (integer) 2
+2) (integer) 5
+redis> TDIGEST.REVRANK s 10 20
+1) (integer) 4
+2) (integer) 1
+
+## Redis Software and Redis Cloud compatibility
+
+## Return information
+
+One of the following:
+
+* [Array](/content/develop/reference/protocol-spec.md#arrays) of [integers](/content/develop/reference/protocol-spec.md#integers) populated with rank_1, rank_2, ..., rank_V:
+    * `-1` when `value` is smaller than the value of the smallest observation.
+    * The number of observations when `value` is larger than the value of the largest observation.
+    * Otherwise, an estimation of the number of (_observations smaller than `value`_ + _half the observations equal to `value`_).
+
+    `0` is the rank of the value of the smallest observation.
+
+    _n_-1 is the rank of the value of the largest observation, where _n_ denotes the number of observations added to the sketch.
+
+    All values are `-2` if the sketch is empty.
+* [Simple error reply](/content/develop/reference/protocol-spec.md#simple-errors) in these cases: the given key does not exist or is of an incorrect type, quantile parsing errors, or incorrect number of arguments.
+
+-tab-sep-
+
+One of the following:
+
+* [Array](/content/develop/reference/protocol-spec.md#arrays) of [integers](/content/develop/reference/protocol-spec.md#integers) populated with rank_1, rank_2, ..., rank_V:
+    * `-1` when `value` is smaller than the value of the smallest observation.
+    * The number of observations when `value` is larger than the value of the largest observation.
+    * Otherwise, an estimation of the number of (_observations smaller than `value`_ + _half the observations equal to `value`_).
+
+    `0` is the rank of the value of the smallest observation.
+
+    _n_-1 is the rank of the value of the largest observation, where _n_ denotes the number of observations added to the sketch.
+
+    All values are `-2` if the sketch is empty.
+* [Simple error reply](/content/develop/reference/protocol-spec.md#simple-errors) in these cases: the given key does not exist or is of an incorrect type, quantile parsing errors, or incorrect number of arguments.

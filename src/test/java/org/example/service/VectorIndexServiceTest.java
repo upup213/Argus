@@ -1,5 +1,6 @@
 package org.example.service;
 
+import org.example.config.MilvusProperties;
 import org.example.dto.DocumentChunk;
 import org.example.repository.VectorRepository;
 import org.junit.jupiter.api.Test;
@@ -40,6 +41,7 @@ class VectorIndexServiceTest {
         ReflectionTestUtils.setField(svc, "vectorRepository", vectorRepository);
         ReflectionTestUtils.setField(svc, "embeddingService", embeddingService);
         ReflectionTestUtils.setField(svc, "chunkService", chunkService);
+        ReflectionTestUtils.setField(svc, "milvusProperties", new MilvusProperties());
         ReflectionTestUtils.setField(svc, "uploadPath", tempDir.toString());
         return svc;
     }

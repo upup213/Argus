@@ -1,0 +1,146 @@
+[
+  {
+    "code": "USER_REGISTRATION_RATE_LIMIT_EXCEEDED",
+    "httpStatus": 429,
+    "service": "user-service",
+    "meaning": "用户注册请求超出限流阈值",
+    "commonCause": "Redis 限流计数器服务不可用，或 rate-limiting 配置中 window_size 设置过小（如 60s 内仅允许 1 次）",
+    "action": "检查 redis_cluster_up{job='redis-exporter'} == 1；在日志中搜索 'rate_limit_key:reg_ip:' 和 'ERR RedisConnectionError'"
+  },
+  {
+    "code": "USER_LOGIN_INVALID_CREDENTIALS",
+    "httpStatus": 401,
+    "service": "user-service",
+    "meaning": "用户名或密码错误",
+    "commonCause": "密码比对时 BCryptPasswordEncoder 版本升级未同步 salt 迁移策略，或数据库 credential_hash 字段被意外截断为 60 字符",
+    "action": "查 user_credential table 中 hash 长度是否全为 60；grep -r 'BCrypt.matches' /opt/app/logs/auth/*.log | grep 'false' | tail -20"
+  },
+  {
+    "code": "USER_PROFILE_NOT_FOUND",
+    "httpStatus": 404,
+    "service": "user-service",
+    "meaning": "用户资料不存在",
+    "commonCause": "user_profile 表与 user_core 表主键未级联删除，或 CDC 同步延迟导致 profile 数据未写入",
+    "action": "执行 SELECT COUNT(*) FROM user_profile WHERE user_id = 'xxx'; 检查 debezium_connect_worker_status{connector='mysql-user-profile'} == 1"
+  },
+  {
+    "code": "USER_ACCOUNT_DISABLED",
+    "httpStatus": 403,
+    "service": "user-service",
+    "meaning": "账号已被管理员禁用",
+    "commonCause": "account_status 字段值为 'DISABLED'，但 authz-cache 中未及时失效（TTL=3600s 且无主动 purge）",
+    "action": "curl -s 'http://authz-cache:8080/cache/status?uid=xxx' | jq '.status'；检查 redis_keys_total{key='authz:uid:*'} > 0"
+  },
+  {
+    "code": "USER_EMAIL_ALREADY_BOUND",
+    "httpStatus": 409,
+    "service": "user-service",
+    "meaning": "邮箱已被其他账号绑定",
+    "commonCause": "唯一索引 uk_email_on_user_profile 缺失或被误删，或 MySQL binlog row_image=MINIMAL 导致唯一约束校验失效",
+    "action": "SHOW CREATE TABLE user_profile；检查 mysql_global_status_handler_commit{job='mysqld-exporter'} 增速异常"
+  },
+  {
+    "code": "USER_REGISTRATION_IDEMPOTENCY_CONFLICT",
+    "httpStatus": 409,
+    "service": "user-service",
+    "meaning": "重复提交注册请求，幂等键已存在",
+    "commonCause": "客户端未携带 X-Idempotency-Key，或幂等表 idempotent_registry 的唯一索引 (key, status) 中 status 允许 NULL 导致重复插入",
+    "action": "检查请求头是否含 X-Idempotency-Key；SELECT * FROM idempotent_registry WHERE key = 'xxx' AND status IS NOT NULL"
+  },
+  {
+    "code": "USER_LOGIN_CONCURRENT_SESSION_LIMIT_EXCEEDED",
+    "httpStatus": 429,
+    "service": "user-service",
+    "meaning": "同一用户并发登录会话数超限",
+    "commonCause": "session_max_count 配置项在 configmap 中被覆盖为 1（应为 5），或 session-store Redis 连接池耗尽（max_active=8 已满）",
+    "action": "kubectl get cm app-config -o yaml | yq e '.data.session_max_count'；检查 redis_pool_used_connections{pool='session'} == redis_pool_max_connections{pool='session'}"
+  },
+  {
+    "code": "USER_PROFILE_UPDATE_CONCURRENCY_CONFLICT",
+    "httpStatus": 409,
+    "service": "user-service",
+    "meaning": "资料更新因乐观锁版本冲突失败",
+    "commonCause": "UPDATE user_profile SET ... WHERE id = ? AND version = ? 执行时 version 不匹配，常见于前端多次快速点击保存",
+    "action": "查日志关键字 'OptimisticLockException' 或 'version mismatch'；监控 metric user_profile_update_retry_count_total{result='conflict'}"
+  },
+  {
+    "code": "USER_AUTH_JWT_SIGNING_KEY_UNAVAILABLE",
+    "httpStatus": 500,
+    "service": "user-service",
+    "meaning": "JWT 签发时无法获取签名密钥",
+    "commonCause": "Vault kv/v2 路径 secret/user/jwt-key 返回 403，因 auth-method token 过期；或 KMS 加密密钥 alias/user-jwt-signing-key 被禁用",
+    "action": "curl -H \"X-Vault-Token: $(cat /vault/token)\" http://vault:8200/v1/secret/data/user/jwt-key；检查 aws_kms_key_state{name='alias/user-jwt-signing-key'} == 0"
+  },
+  {
+    "code": "USER_THIRD_PARTY_OAUTH_PROVIDER_UNREACHABLE",
+    "httpStatus": 503,
+    "service": "user-service",
+    "meaning": "第三方 OAuth 提供商（如微信、GitHub）调用超时或拒绝连接",
+    "commonCause": "出口代理配置错误（egress-proxy port 8081 被防火墙拦截），或 /etc/resolv.conf nameserver 指向的 DNS 服务宕机",
+    "action": "kubectl exec -it pod/user-svc -- curl -v --connect-timeout 3 https://api.weixin.qq.com；检查 core_dns_up{job='coredns'} == 0"
+  },
+  {
+    "code": "USER_PASSWORD_RESET_TOKEN_EXPIRED",
+    "httpStatus": 410,
+    "service": "user-service",
+    "meaning": "重置密码 Token 已过期",
+    "commonCause": "token_ttl_seconds 配置项在 Spring Boot Config Server 中被设为 180（3分钟），但前端未及时引导用户操作",
+    "action": "kubectl get cm config-server-data -o yaml | yq e '.data.application.yml | .user.password.reset.token_ttl_seconds'；查日志 'reset_token_expired' + 'exp='"
+  },
+  {
+    "code": "USER_PHONE_NUMBER_INVALID_FORMAT",
+    "httpStatus": 400,
+    "service": "user-service",
+    "meaning": "手机号格式不合法",
+    "commonCause": "libphonenumber-java 版本 8.12.17 存在 E.164 格式解析 bug，将 +8613800138000 误判为无效",
+    "action": "运行 java -cp /app/lib/libphonenumber-*.jar com.google.i18n.phonenumbers.demo.NumberParseExceptionDemo '+8613800138000'；检查 logs/*.log | grep 'PhoneNumberUtil.parse' | grep 'false'"
+  },
+  {
+    "code": "USER_AVATAR_UPLOAD_SIZE_EXCEEDED",
+    "httpStatus": 413,
+    "service": "user-service",
+    "meaning": "头像文件超过最大允许尺寸",
+    "commonCause": "Nginx ingress controller 的 annotation nginx.ingress.kubernetes.io/proxy-body-size 设为 1m，但业务要求支持 5MB",
+    "action": "kubectl get ingress user-ingress -o yaml | yq e '.metadata.annotations.\"nginx.ingress.kubernetes.io/proxy-body-size\"'；检查 nginx_ingress_controller_request_size_bytes_sum{controller_class='nginx'} > 5000000"
+  },
+  {
+    "code": "USER_REGISTRATION_SMS_SEND_FAILED",
+    "httpStatus": 502,
+    "service": "user-service",
+    "meaning": "注册短信发送失败",
+    "commonCause": "短信网关上游 API 返回 503，因阿里云 SMS service quota 超限（当日调用量达 10000 次上限），且 fallback 邮件通道未启用",
+    "action": "curl -s 'https://sms.aliyuncs.com/?Action=QuerySendDetails&...'; 检查 aliyun_sms_daily_quota_used_percent > 95"
+  },
+  {
+    "code": "USER_SOCIAL_BIND_ALREADY_EXISTS",
+    "httpStatus": 409,
+    "service": "user-service",
+    "meaning": "第三方社交账号已被绑定到其他用户",
+    "commonCause": "social_bind 表缺少联合唯一索引 (provider, provider_user_id)，导致相同微信 openid 绑定多个本地 uid",
+    "action": "SHOW INDEX FROM social_bind WHERE Key_name = 'uk_provider_pid'；SELECT provider, provider_user_id, COUNT(*) c FROM social_bind GROUP BY provider, provider_user_id HAVING c > 1"
+  },
+  {
+    "code": "USER_MFA_VERIFICATION_REQUIRED",
+    "httpStatus": 401,
+    "service": "user-service",
+    "meaning": "登录需完成 MFA 二次验证",
+    "commonCause": "MFA 策略配置为 'ALWAYS'，但 TOTP 密钥未生成（mfa_secret 字段为空），且未触发初始化流程",
+    "action": "SELECT mfa_enabled, mfa_secret FROM user_security WHERE user_id = 'xxx'；查日志 'mfa_required_but_not_setup'"
+  },
+  {
+    "code": "USER_DATA_CONSISTENCY_CHECK_FAILED",
+    "httpStatus": 500,
+    "service": "user-service",
+    "meaning": "用户核心数据跨库校验不一致",
+    "commonCause": "user_core（MySQL）与 user_profile（PostgreSQL）中 email 字段值不同，由 Kafka 消费延迟或死信队列堆积导致",
+    "action": "SELECT u.email, p.email FROM user_core u JOIN user_profile p ON u.id=p.user_id WHERE u.email != p.email LIMIT 5；检查 kafka_consumer_lag{topic='user-profile-upsert'} > 10000"
+  },
+  {
+    "code": "USER_PASSWORD_COMPLEXITY_VIOLATED",
+    "httpStatus": 400,
+    "service": "user-service",
+    "meaning": "密码不符合复杂度策略",
+    "commonCause": "正则表达式配置项 password_policy_regex 在 ConfigMap 中被错误修改为 '^.{8,}$'（缺失大小写字母+数字要求），且未做配置热加载",
+    "action": "kubectl get cm app-config -o yaml | yq e '.data.password_policy_regex'；测试 POST /api/v1/users/password-policy with '12345678'"
+  }
+]

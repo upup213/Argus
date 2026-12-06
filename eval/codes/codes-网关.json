@@ -1,0 +1,146 @@
+[
+  {
+    "code": "GATEWAY_ROUTE_NOT_FOUND",
+    "httpStatus": 404,
+    "service": "gateway-service",
+    "meaning": "请求路径未匹配到任何有效路由规则",
+    "commonCause": "网关路由配置缺失、path pattern 书写错误（如正则未转义）、动态路由未热加载成功",
+    "action": "检查 etcd/Consul 中 /routes/ 下对应 path 的 JSON 配置；grep 'route_not_found' 日志；观测 metrics: gateway_route_match_total{result='miss'}"
+  },
+  {
+    "code": "GATEWAY_ROUTE_AMBIGUOUS",
+    "httpStatus": 400,
+    "service": "gateway-service",
+    "meaning": "请求匹配到多个路由规则，无法唯一确定转发目标",
+    "commonCause": "多条路由 path 重叠（如 '/api/v1/.*' 和 '/api/.*' 同时存在）、Host 和 Path 组合条件冲突",
+    "action": "执行 curl -X POST http://gw-admin:8080/debug/routes/match?path=/xxx&host=xxx 查看匹配详情；检查 prometheus 指标 gateway_route_ambiguous_count"
+  },
+  {
+    "code": "GATEWAY_RATE_LIMIT_EXCEEDED",
+    "httpStatus": 429,
+    "service": "gateway-service",
+    "meaning": "当前请求触发全局或用户级限流策略，被拒绝处理",
+    "commonCause": "Redis 限流计数器服务不可用导致降级为本地内存限流且未同步；配额 YAML 中 burst 值设为 0",
+    "action": "检查 redis_exporter 指标 redis_up{job='gateway-redis'}；查看日志关键字 'rate_limit_fallback_to_local'；调用 /actuator/metrics/gateway.rate-limit.remaining"
+  },
+  {
+    "code": "GATEWAY_AUTH_HEADER_MISSING",
+    "httpStatus": 401,
+    "service": "gateway-service",
+    "meaning": "鉴权中间件检测到必需的认证头（如 X-Auth-Token）缺失",
+    "commonCause": "上游客户端未透传 header；K8s Ingress annotation 配置 strip_headers=true 错误启用了 header 清洗",
+    "action": "抓包确认 client→ingress→gateway 链路中 X-Auth-Token 是否全程存在；检查 ingress nginx 日志含 'strip_header' 关键字；查 metrics: gateway_auth_header_missing_total"
+  },
+  {
+    "code": "GATEWAY_AUTH_TOKEN_INVALID",
+    "httpStatus": 401,
+    "service": "gateway-service",
+    "meaning": "鉴权头中 token 格式合法但签名失效、过期或非白名单签发方",
+    "commonCause": "JWT 签名密钥在网关与 Auth Service 间不一致；时间戳校验因 NTP 偏移 >5s 失败",
+    "action": "比对 gateway configmap 中 JWT_PUBLIC_KEY_HASH 与 auth-service secrets 中值；检查节点 chrony offset >5s（chronyc tracking）；查日志 'token_expired_by_x_seconds'"
+  },
+  {
+    "code": "GATEWAY_UPSTREAM_TIMEOUT",
+    "httpStatus": 504,
+    "service": "gateway-service",
+    "meaning": "网关等待下游服务响应超时（默认 30s），主动断开连接",
+    "commonCause": "下游服务 FullGC 导致 STW 超 30s；Istio Sidecar proxy 设置的 timeout 低于网关 timeout",
+    "action": "检查下游服务 JVM GC 日志含 'Total time for which application threads were stopped'；比对 gateway route timeout 与 istioctl proxy-config cluster -n ns svc --port 8080 输出中的 connect_timeout"
+  },
+  {
+    "code": "GATEWAY_DOWNSTREAM_TIMEOUT",
+    "httpStatus": 408,
+    "service": "gateway-service",
+    "meaning": "客户端在网关读取请求体或首行时超时（如大文件上传未及时发送）",
+    "commonCause": "Nginx Ingress 配置 client_header_timeout=10s 但网关 read_timeout=60s 不匹配；移动端弱网下分片上传首片延迟",
+    "action": "检查 ingress controller configmap 中 client_header_timeout；查网关 access log 字段 upstream_response_time=-；观测 metric gateway_downstream_read_timeout_total"
+  },
+  {
+    "code": "GATEWAY_UPSTREAM_CONNECT_FAILED",
+    "httpStatus": 502,
+    "service": "gateway-service",
+    "meaning": "网关无法建立到下游服务的 TCP 连接",
+    "commonCause": "下游服务 Pod 全部 NotReady（readiness probe 失败）；Service Endpoints 为空；iptables 规则误删导致 DNAT 失效",
+    "action": "kubectl get endpoints <svc> -n <ns>；检查 kube-proxy logs 含 'endpoints not found'；查 conntrack -L | grep :<port> 连接跟踪条目数是否突增"
+  },
+  {
+    "code": "GATEWAY_MAX_CONNECTIONS_EXCEEDED",
+    "httpStatus": 503,
+    "service": "gateway-service",
+    "meaning": "网关当前活跃连接数达到上限（如 65535），拒绝新连接",
+    "commonCause": "C10K 场景下 ulimit -n 未调高；epoll_wait 返回大量 FIN_WAIT2 连接未及时回收（TIME_WAIT 占满端口）",
+    "action": "执行 ss -s | grep 'TCP:'；检查 sysctl net.ipv4.tcp_tw_reuse=1；观测指标 gateway_connections_active{state='established'} > 0.9 * gateway_max_connections"
+  },
+  {
+    "code": "GATEWAY_CONFIG_SYNTAX_ERROR",
+    "httpStatus": 500,
+    "service": "gateway-service",
+    "meaning": "动态路由/限流配置 YAML 解析失败，导致部分功能不可用",
+    "commonCause": "YAML 缩进错误导致 list 解析为空；JSONPath 表达式语法错误（如 $.data[0].id 写成 $.data.0.id）",
+    "action": "curl http://gw-admin:8080/actuator/gateway/config-errors 获取最近解析异常堆栈；检查 config-reloader 容器日志含 'YAML parse error'"
+  },
+  {
+    "code": "GATEWAY_DEPENDENCY_UNAVAILABLE",
+    "httpStatus": 503,
+    "service": "gateway-service",
+    "meaning": "网关依赖的核心组件（如 Redis、etcd、Auth Service）健康检查连续失败",
+    "commonCause": "etcd 集群网络分区导致 gateway 无法 watch 路由变更；Redis 密码变更后 gateway 未滚动更新 secret",
+    "action": "检查 /actuator/health 响应中 'redis'/'etcd' 子项 status；查日志 'dependency_health_check_failed'；观测指标 gateway_dependency_health_status{component='redis'} == 0"
+  },
+  {
+    "code": "GATEWAY_CIRCUIT_BREAKER_OPEN",
+    "httpStatus": 503,
+    "service": "gateway-service",
+    "meaning": "熔断器因下游服务错误率过高（如 50% in 10s）处于 OPEN 状态，直接拒绝请求",
+    "commonCause": "下游服务返回 5xx 比例突增但未配置 fallback；熔断窗口期设置过短（10s）导致频繁震荡",
+    "action": "调用 /actuator/gateway/circuitbreakers 查看各服务状态；检查 gateway-metrics 中 gateway_circuit_breaker_open_total；查日志 'circuit breaker opened for service'"
+  },
+  {
+    "code": "GATEWAY_IDEMPOTENCY_KEY_MISSING",
+    "httpStatus": 400,
+    "service": "gateway-service",
+    "meaning": "幂等接口要求必须提供 X-Idempotency-Key 头，但请求中未携带",
+    "commonCause": "前端 SDK 版本过低未自动注入 key；OpenAPI spec 中 x-idempotency-required: true 但文档未同步更新",
+    "action": "检查 OpenAPI spec 中 paths./order POST x-idempotency-required；查网关 access log 是否缺失 X-Idempotency-Key 字段；观测指标 gateway_idempotency_key_missing_total"
+  },
+  {
+    "code": "GATEWAY_IDEMPOTENCY_KEY_CONFLICT",
+    "httpStatus": 409,
+    "service": "gateway-service",
+    "meaning": "相同 X-Idempotency-Key 在有效期内已存在成功执行记录，拒绝重复提交",
+    "commonCause": "客户端重试逻辑缺陷（如 500 后无判断直接重发）；Redis idempotency store TTL 设置过长（7d）导致 key 滞留",
+    "action": "检查 Redis key 'idempotent:<key>' 的 TTL（redis-cli ttl 'idempotent:abc'）；查日志 'idempotency_conflict_for_key'；观测指标 gateway_idempotency_conflict_total"
+  },
+  {
+    "code": "GATEWAY_CONCURRENT_REQUEST_LIMIT_EXCEEDED",
+    "httpStatus": 429,
+    "service": "gateway-service",
+    "meaning": "单个用户/IP 在指定时间窗口内并发请求数超过阈值（如 10 req/s）",
+    "commonCause": "爬虫伪造 User-Agent 绕过基础限流；WebSocket 长连接未被限流模块识别，持续发送 ping/pong 计入并发数",
+    "action": "检查限流规则中是否启用 'per_ip_concurrent' 策略；抓包分析 WebSocket frame 类型；查 metrics: gateway_concurrent_requests{client_ip='x.x.x.x'} > 10"
+  },
+  {
+    "code": "GATEWAY_TLS_HANDSHAKE_TIMEOUT",
+    "httpStatus": 503,
+    "service": "gateway-service",
+    "meaning": "TLS 握手阶段耗时超时（默认 15s），连接被中断",
+    "commonCause": "客户端使用老旧 TLS 1.0 协议被网关 cipher suite 排除；证书链中 intermediate CA 未正确配置导致 OCSP stapling 超时",
+    "action": "用 openssl s_client -connect gw.example.com:443 -tls1_2 测试握手；查网关日志 'ssl_handshake_timeout'；观测 metric gateway_ssl_handshake_duration_seconds_bucket"
+  },
+  {
+    "code": "GATEWAY_UPSTREAM_RESPONSE_CORRUPTED",
+    "httpStatus": 502,
+    "service": "gateway-service",
+    "meaning": "网关接收下游响应时发现协议违规（如 HTTP/1.1 chunked 编码缺失 trailer）",
+    "commonCause": "下游服务使用 Netty 4.1.80+ 的 bug 版本，chunked 编码写入不完整；Envoy sidecar 配置了 response_buffer_limit 导致截断",
+    "action": "tcpdump -i any port 8080 -w corrupt.pcap；用 wireshark 分析 HTTP chunked 结构；检查 envoy config 中 http_filters[0].typed_config.envoy.extensions.filters.http.buffer.v3.Buffer"
+  },
+  {
+    "code": "GATEWAY_HEADER_SIZE_EXCEEDED",
+    "httpStatus": 431,
+    "service": "gateway-service",
+    "meaning": "请求头总大小超过网关允许上限（默认 8KB）",
+    "commonCause": "客户端错误地将大 base64 图片塞入 Cookie 或自定义 header；OAuth2 introspect 响应中 claims 过多导致 JWT header 膨胀",
+    "action": "检查 access log 中 request_length 字段；用 curl -v 捕获原始 header 大小；查日志 'header_size_exceeded'；调整 gateway configmap 中 server.max-http-header-size"
+  }
+]

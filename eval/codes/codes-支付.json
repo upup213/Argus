@@ -1,0 +1,146 @@
+[
+  {
+    "code": "PAYMENT_SERVICE_PAYMENT_FAILED",
+    "httpStatus": 400,
+    "service": "payment-service",
+    "meaning": "支付请求被渠道拒绝或返回失败结果",
+    "commonCause": "第三方支付渠道返回FAILURE/INVALID_SIGNATURE/INSUFFICIENT_BALANCE等明确失败码；商户密钥配置错误导致验签失败",
+    "action": "检查payment_channel_response_code指标；检索日志中'channel_resp_code='和'ERR_SIG_VERIFY'关键字；核对商户号、API密钥、证书在config-center中的版本一致性"
+  },
+  {
+    "code": "PAYMENT_SERVICE_REFUND_FAILED",
+    "httpStatus": 400,
+    "service": "payment-service",
+    "meaning": "退款请求未被支付渠道受理或执行失败",
+    "commonCause": "原支付订单已超渠道退款时限（如微信7天、支付宝90天）；渠道侧配置了禁止退款开关；退款金额大于原始支付金额",
+    "action": "查询refund_order表的original_payment_id与payment_order表的expire_time；检查metric refund_channel_reject_rate；搜索日志'channel_refund_limit_exceeded'和'AMOUNT_MISMATCH'"
+  },
+  {
+    "code": "PAYMENT_SERVICE_RECONCILIATION_MISMATCH",
+    "httpStatus": 500,
+    "service": "payment-service",
+    "meaning": "对账文件解析或比对后发现资金/订单不平",
+    "commonCause": "对账文件格式配置错误（如字段分隔符、编码、时间戳时区）；下游财务系统返回的应付数据延迟或缺失；对账引擎内存溢出导致部分记录丢失",
+    "action": "检查recon_config表中file_encoding、date_format字段；监控recon_job_record_count指标是否骤降；grep日志'Failed to parse line'和'NULL financial_record'"
+  },
+  {
+    "code": "PAYMENT_SERVICE_CALLBACK_VERIFY_FAILED",
+    "httpStatus": 401,
+    "service": "payment-service",
+    "meaning": "支付渠道回调签名验证失败",
+    "commonCause": "生产环境误用测试环境的公钥；回调报文被Nginx截断导致body不完整；渠道升级了签名算法但本地未同步更新",
+    "action": "比对callback_public_key_hash指标与密钥管理中心当前SHA256；检查access_log中request_length与body_bytes_sent差值；搜索日志'Invalid signature algorithm'和'body_truncated'"
+  },
+  {
+    "code": "PAYMENT_SERVICE_IDEMPOTENCY_KEY_EXPIRED",
+    "httpStatus": 409,
+    "service": "payment-service",
+    "meaning": "幂等键已过期，无法保证重复请求的一致性",
+    "commonCause": "Redis中幂等键TTL配置为30分钟，但业务重试周期超过45分钟；集群时钟漂移导致key提前失效",
+    "action": "检查redis_key_ttl_seconds指标分布；对比应用服务器与Redis节点的ntpq -p输出；检索日志'idempotent_key_expired'及对应idempotency_key"
+  },
+  {
+    "code": "PAYMENT_SERVICE_IDEMPOTENCY_CONFLICT",
+    "httpStatus": 409,
+    "service": "payment-service",
+    "meaning": "同一幂等键触发了不可合并的多次请求（如不同金额/渠道）",
+    "commonCause": "前端重复提交且修改了支付金额后再次发起；灰度发布期间新旧版本对amount字段校验逻辑不一致",
+    "action": "查询idempotent_record表中相同idempotency_key的多条记录；监控idempotency_conflict_rate指标；搜索日志'conflicting amount'和'version_mismatch'"
+  },
+  {
+    "code": "PAYMENT_SERVICE_CHANNEL_TIMEOUT",
+    "httpStatus": 504,
+    "service": "payment-service",
+    "meaning": "调用支付渠道API超时（未收到响应）",
+    "commonCause": "渠道DNS解析失败；渠道服务端TCP连接池耗尽；K8s Service Endpoint异常导致流量转发到不健康实例",
+    "action": "检查dns_resolution_duration_seconds_p99；查看k8s endpoints状态；抓包分析tcp_retransmit和'Connection refused'；搜索日志'channel_http_timeout'和'no healthy endpoint'"
+  },
+  {
+    "code": "PAYMENT_SERVICE_CONFIG_CHANNEL_NOT_FOUND",
+    "httpStatus": 500,
+    "service": "payment-service",
+    "meaning": "支付请求指定的渠道代码在配置中心不存在",
+    "commonCause": "上线新渠道时遗漏在config-center中添加channel_config；配置灰度开关误关闭导致prod环境读取空配置",
+    "action": "查询config_center表channel_config WHERE channel_code = ? AND env = 'prod'；监控config_load_failure_total；搜索日志'channel not found in config'和'empty channel list'"
+  },
+  {
+    "code": "PAYMENT_SERVICE_CONFIG_CALLBACK_URL_INVALID",
+    "httpStatus": 500,
+    "service": "payment-service",
+    "meaning": "渠道回调地址配置为空、非法URL或HTTPS证书不可信",
+    "commonCause": "SRE手动编辑配置JSON时漏写scheme；Let's Encrypt证书过期未自动续签；回调域名解析指向内网IP",
+    "action": "curl -Iv https://$CALLBACK_URL 检查证书有效期；验证callback_url_regex匹配结果；搜索日志'invalid callback url'和'x509: certificate has expired'"
+  },
+  {
+    "code": "PAYMENT_SERVICE_DEPENDENCY_RISK_ENGINE_UNAVAILABLE",
+    "httpStatus": 503,
+    "service": "payment-service",
+    "meaning": "风控引擎服务不可用，强制拦截高风险交易",
+    "commonCause": "风控gRPC服务Pod全部CrashLoopBackOff；服务网格Sidecar未注入导致mTLS失败；限流规则误将risk-engine标记为unhealthy",
+    "action": "检查risk_engine_pod_status指标；执行istioctl proxy-status确认Sidecar状态；搜索日志'risk_engine_unavailable'和'mTLS handshake timeout'"
+  },
+  {
+    "code": "PAYMENT_SERVICE_PAYMENT_AMOUNT_MISMATCH",
+    "httpStatus": 400,
+    "service": "payment-service",
+    "meaning": "支付请求金额与订单系统查询结果不一致",
+    "commonCause": "订单服务缓存击穿导致返回旧金额；并发下单时库存扣减与金额计算未加锁；数据库主从延迟导致读到未提交金额",
+    "action": "检查order_cache_hit_rate与replication_lag_ms；监控payment_amount_diff_count；搜索日志'amount diff:'和'read stale order'"
+  },
+  {
+    "code": "PAYMENT_SERVICE_REFUND_EXCEED_ORIGINAL",
+    "httpStatus": 400,
+    "service": "payment-service",
+    "meaning": "单次退款金额超过原始支付金额剩余可退额度",
+    "commonCause": "未正确维护payment_order表的refunded_amount累计值；分布式事务回滚后未补偿更新可退余额；对账差异人工调账未同步更新余额",
+    "action": "SELECT SUM(refunded_amount), original_amount FROM payment_order WHERE id = ?；检查refund_balance_consistency_ratio指标；搜索日志'refund exceeds balance'"
+  },
+  {
+    "code": "PAYMENT_SERVICE_CALLBACK_DUPLICATED",
+    "httpStatus": 200,
+    "service": "payment-service",
+    "meaning": "渠道重复推送同一回调，已按幂等逻辑忽略",
+    "commonCause": "渠道侧网络抖动触发重发机制；支付网关未正确返回HTTP 200导致渠道持续重试",
+    "action": "检查callback_dedup_window_seconds配置；监控callback_duplicate_rate；搜索日志'duplicate callback'和'channel retry count > 1'"
+  },
+  {
+    "code": "PAYMENT_SERVICE_PAYMENT_LOCK_TIMEOUT",
+    "httpStatus": 423,
+    "service": "payment-service",
+    "meaning": "支付订单加锁失败（乐观锁/Redis锁超时）",
+    "commonCause": "高并发场景下Redis锁竞争激烈，lock_wait_timeout=100ms被频繁突破；订单状态变更SQL未走索引导致行锁持有过久",
+    "action": "检查redis_lock_wait_duration_seconds_p99；分析slow_query_log中UPDATE payment_order WHERE status = ?；搜索日志'failed to acquire lock'和'lock wait timeout'"
+  },
+  {
+    "code": "PAYMENT_SERVICE_RECONCILIATION_FILE_MISSING",
+    "httpStatus": 500,
+    "service": "payment-service",
+    "meaning": "预期对账文件未在指定路径生成或下载失败",
+    "commonCause": "SFTP服务器磁盘满导致文件写入失败；对账任务Cron表达式配置错误（如误设为0 0 30 * *）；OSS Bucket权限策略变更阻止GET操作",
+    "action": "df -h on sftp-server；检查cron_schedule_metrics；执行ossutil stat oss://bucket/path/；搜索日志'file not found at'和'PermissionDenied'"
+  },
+  {
+    "code": "PAYMENT_SERVICE_CHANNEL_CERT_EXPIRED",
+    "httpStatus": 500,
+    "service": "payment-service",
+    "meaning": "调用支付渠道所需的SSL客户端证书已过期",
+    "commonCause": "证书由运维手工管理未接入自动轮换系统；证书有效期配置为1年但未设置提前30天告警",
+    "action": "openssl x509 -in /etc/certs/channel.pem -noout -dates；检查cert_expiration_days_remaining指标；搜索日志'certificate has expired'和'X509_V_ERR_CERT_HAS_EXPIRED'"
+  },
+  {
+    "code": "PAYMENT_SERVICE_PAYMENT_RATE_LIMIT_EXCEEDED",
+    "httpStatus": 429,
+    "service": "payment-service",
+    "meaning": "单位时间内支付请求超过租户级/渠道级配额限制",
+    "commonCause": "营销活动期间未动态扩容rate-limiting规则；多可用区部署共享同一Redis计数器但未做sharding",
+    "action": "检查rate_limit_quota_used_percent指标；验证redis_counter_key是否含zone_id前缀；搜索日志'rate limit exceeded for tenant'"
+  },
+  {
+    "code": "PAYMENT_SERVICE_CALLBACK_PARSE_ERROR",
+    "httpStatus": 400,
+    "service": "payment-service",
+    "meaning": "支付渠道回调报文格式非法，无法反序列化",
+    "commonCause": "渠道升级XML结构但未通知；回调Body被CDN gzip压缩而服务端未配置解压；特殊字符（如&、<）未转义导致XML解析失败",
+    "action": "检查callback_parse_error_total；curl -H 'Accept-Encoding: identity' $CALLBACK_URL；搜索日志'XML parse error'和'gzip compressed body'"
+  }
+]

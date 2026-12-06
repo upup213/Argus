@@ -1,0 +1,33 @@
+{
+  "v3": {
+    "file": "eval\\gold-set-v3-v2.csv",
+    "review_status": {
+      "audited": 16,
+      "not_audited": 112,
+      "audited_partial": 21,
+      "audited_suspect": 1
+    },
+    "min_chunks_change": {
+      "1->1": 27,
+      "2->1": 5,
+      "2->2": 5
+    }
+  },
+  "crossdoc": {
+    "file": "eval\\gold-set-crossdoc-v2.csv",
+    "review_status": {
+      "audited": 10,
+      "audited_partial": 19,
+      "not_audited": 41,
+      "audited_suspect": 10
+    },
+    "min_chunks_change": {
+      "2->1": 9,
+      "2->2": 6,
+      "3->2": 8,
+      "3->3": 2,
+      "4->3": 3,
+      "4->4": 1
+    }
+  }
+}

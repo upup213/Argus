@@ -1,6 +1,7 @@
 package org.example.agent.tool;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import org.example.service.RetrievalService;
 import org.example.service.VectorSearchService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -22,7 +23,7 @@ public class InternalDocsTools {
     
     private static final Logger logger = LoggerFactory.getLogger(InternalDocsTools.class);
     
-    private final VectorSearchService vectorSearchService;
+    private final RetrievalService retrievalService;
     
     @Value("${rag.top-k:3}")
     private int topK = 3; // 默认值
@@ -31,11 +32,11 @@ public class InternalDocsTools {
     
     /**
      * 构造函数注入依赖
-     * Spring 会自动注入 VectorSearchService
+     * Spring 会自动注入 RetrievalService（按配置选择检索模式）
      */
     @Autowired
-    public InternalDocsTools(VectorSearchService vectorSearchService) {
-        this.vectorSearchService = vectorSearchService;
+    public InternalDocsTools(RetrievalService retrievalService) {
+        this.retrievalService = retrievalService;
     }
     
     /**
@@ -54,9 +55,9 @@ public class InternalDocsTools {
         
 
         try {
-            // 使用向量搜索服务检索相关文档
+            // 使用检索门面（按配置的 retrieval.mode）检索相关文档
             List<VectorSearchService.SearchResult> searchResults = 
-                    vectorSearchService.searchSimilarDocuments(query, topK);
+                    retrievalService.retrieve(query, topK);
             
             if (searchResults.isEmpty()) {
                 // 无结果分支：Jackson 序列化 Map，禁止裸 JSON 字面量/字符串拼接

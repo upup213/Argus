@@ -1,0 +1,94 @@
+[
+  {
+    "dataset": "v3",
+    "arm": "B",
+    "depth": 30,
+    "k": 8,
+    "kind": "final",
+    "n": 28,
+    "complete": 0.7857142857142857,
+    "recall": 0.8392857142857143,
+    "precision": 0.13392857142857142,
+    "mrr": 0.7172619047619048,
+    "tokens": 1596.7142857142858,
+    "budget": 0.8571428571428571,
+    "calls": 8.0,
+    "returned": 8.0,
+    "p50_ms": 9823.25,
+    "p95_ms": 12217.874,
+    "service_calls": {
+      "embedding": 84,
+      "milvus": 84,
+      "llm": 28,
+      "rerank": 28
+    },
+    "reported_usage": {
+      "embedding": {
+        "prompt_tokens": 2398,
+        "total_tokens": 2398
+      },
+      "llm": {
+        "total_tokens": 3671,
+        "completion_tokens": 1451,
+        "prompt_tokens": 2220
+      },
+      "rerank": {
+        "total_tokens": 214224
+      }
+    },
+    "missing_usage": {
+      "milvus": 84
+    },
+    "wilson95": [
+      0.6046141434627869,
+      0.8978753966710192
+    ],
+    "failed": 0
+  },
+  {
+    "dataset": "crossdoc",
+    "arm": "B",
+    "depth": 30,
+    "k": 8,
+    "kind": "final",
+    "n": 18,
+    "complete": 0.2777777777777778,
+    "recall": 0.5138888888888888,
+    "precision": 0.1875,
+    "mrr": 0.4570105820105819,
+    "tokens": 1599.1666666666667,
+    "budget": 0.8333333333333334,
+    "calls": 8.0,
+    "returned": 8.0,
+    "p50_ms": 10347.13,
+    "p95_ms": 13030.6215,
+    "service_calls": {
+      "embedding": 54,
+      "milvus": 54,
+      "llm": 18,
+      "rerank": 18
+    },
+    "reported_usage": {
+      "embedding": {
+        "prompt_tokens": 2282,
+        "total_tokens": 2282
+      },
+      "llm": {
+        "total_tokens": 3145,
+        "completion_tokens": 1294,
+        "prompt_tokens": 1851
+      },
+      "rerank": {
+        "total_tokens": 160393
+      }
+    },
+    "missing_usage": {
+      "milvus": 54
+    },
+    "wilson95": [
+      0.12499753379554271,
+      0.5087265656029683
+    ],
+    "failed": 0
+  }
+]

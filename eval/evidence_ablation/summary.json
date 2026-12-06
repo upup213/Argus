@@ -1,0 +1,68 @@
+{
+  "by_dataset": {
+    "v3": {
+      "questions": 117,
+      "partial_conditions": 14,
+      "full_unjudged": 80,
+      "denominator": 19,
+      "removed_chunks": 19,
+      "lost_pass": 19,
+      "lost_material_support": 19,
+      "questions_any_loss": 19,
+      "questions_all_loss": 19,
+      "empty_correct": 16,
+      "empty_pass": 0,
+      "full_ineligible": 4
+    },
+    "crossdoc-v1": {
+      "questions": 54,
+      "denominator": 2,
+      "removed_chunks": 4,
+      "lost_pass": 1,
+      "lost_material_support": 1,
+      "questions_any_loss": 1,
+      "questions_all_loss": 0,
+      "empty_correct": 1,
+      "empty_pass": 0,
+      "partial_conditions": 35,
+      "full_ineligible": 4,
+      "full_unjudged": 13
+    }
+  },
+  "historical": {
+    "无法判定": 52,
+    "其他来源支持": 9,
+    "材料够而答漏或答错": 5,
+    "材料缺口": 2,
+    "原标注部分即足": 4
+  },
+  "calls": {
+    "answer": 594,
+    "missing_usage": 26,
+    "answer_retry": 1,
+    "fact": 666,
+    "freeze": 171,
+    "judge": 7,
+    "origfact": 689,
+    "support": 666,
+    "topcontext": 75
+  },
+  "usage": {
+    "total_tokens": 7777543,
+    "completion_tokens": 1106868,
+    "prompt_tokens": 6670675
+  },
+  "cached_prompt_tokens": 1442560,
+  "records": 738,
+  "expected_records": 738,
+  "missing": {},
+  "errors": {},
+  "issue_counts": {
+    "unknown": 312,
+    "point count": 43,
+    "unmatched quote": 135,
+    "missing quote": 34
+  },
+  "pending_claims": 0,
+  "cost_note": "使用服务返回 token，含 pilot，不含历史运行。未获取账户账单。"
+}

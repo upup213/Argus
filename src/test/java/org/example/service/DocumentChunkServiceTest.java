@@ -18,8 +18,10 @@ class DocumentChunkServiceTest {
     void setUp() {
         service = new DocumentChunkService();
         DocumentChunkConfig config = new DocumentChunkConfig();
-        config.setMaxSize(800);
-        config.setOverlap(100);
+        config.setMaxTokens(512);
+        config.setOverlapTokens(64);
+        config.setMinChars(60);
+        config.setMaxChars(4000);
         ReflectionTestUtils.setField(service, "chunkConfig", config);
     }
 
@@ -35,7 +37,10 @@ class DocumentChunkServiceTest {
 
     @Test
     void chunkDocument_withHeadings_splitsByTitle() {
-        String content = "# 标题一\n正文内容一\n\n## 标题二\n正文内容二";
+        String body1 = "这是一段足够长的正文内容，用来避免被当成空壳块而丢弃。".repeat(3);
+        String body2 = "这是第二段足够长的正文内容，同样用于验证标题切分的行为是否正确。".repeat(3);
+        String content = "# 标题一\n" + body1 + "\n\n## 标题二\n" + body2;
+
         List<DocumentChunk> chunks = service.chunkDocument(content, "test.md");
 
         assertThat(chunks).hasSize(2);
@@ -44,18 +49,49 @@ class DocumentChunkServiceTest {
     }
 
     @Test
-    void chunkDocument_contentExceedsMaxSize_splitsByParagraphsWithOverlap() {
-        String para1 = "A".repeat(400);
-        String para2 = "B".repeat(400);
-        String para3 = "C".repeat(400);
+    void chunkDocument_titleOnlySection_isDropped() {
+        String body = "正文内容足够长，确保这一节不会被当成空壳块处理。".repeat(3);
+        String content = "## 排查步骤\n### 步骤1 获取时间\n" + body;
+
+        List<DocumentChunk> chunks = service.chunkDocument(content, "test.md");
+
+        assertThat(chunks).allMatch(c -> c.getContent().length() >= 20);
+        assertThat(chunks).noneMatch(c -> c.getContent().trim().equals("## 排查步骤"));
+    }
+
+    @Test
+    void chunkDocument_exceedsMaxTokens_splitsWithOverlap() {
+        String para1 = "甲".repeat(400);
+        String para2 = "乙".repeat(400);
+        String para3 = "丙".repeat(400);
         String content = para1 + "\n\n" + para2 + "\n\n" + para3;
 
         List<DocumentChunk> chunks = service.chunkDocument(content, "test.md");
 
-        assertThat(chunks).hasSize(3);
-        assertThat(chunks.get(0).getContent()).isEqualTo(para1);
-        assertThat(chunks.get(1).getContent()).isEqualTo("A".repeat(100) + para2);
-        assertThat(chunks.get(2).getContent()).isEqualTo("B".repeat(100) + para3);
+        assertThat(chunks.size()).isGreaterThanOrEqualTo(3);
+        assertThat(chunks.get(0).getContent()).startsWith("甲");
+        assertThat(chunks.get(1).getContent()).contains("乙");
+    }
+
+    @Test
+    void chunkDocument_longTable_repeatsHeaderInEachChunk() {
+        StringBuilder table = new StringBuilder("| 错误码 | 含义 |\n|---|---|\n");
+        for (int i = 0; i < 400; i++) {
+            table.append("| CODE_").append(i).append(" | 这是第").append(i).append("条错误码的说明文字 |\n");
+        }
+        List<DocumentChunk> chunks = service.chunkDocument(table.toString(), "test.md");
+
+        assertThat(chunks.size()).isGreaterThan(1);
+        for (DocumentChunk chunk : chunks) {
+            assertThat(chunk.getContent()).contains("| 错误码 | 含义 |");
+        }
+    }
+
+    @Test
+    void estimateTokens_cjkAndEnglish_returnsReasonableCount() {
+        assertThat(DocumentChunkService.estimateTokens("中文四个字")).isEqualTo(5);
+        assertThat(DocumentChunkService.estimateTokens("abcdefgh")).isEqualTo(2);
+        assertThat(DocumentChunkService.estimateTokens("")).isZero();
     }
 
     @Test

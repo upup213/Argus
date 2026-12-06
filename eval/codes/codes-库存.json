@@ -1,0 +1,146 @@
+[
+  {
+    "code": "INVENTORY_INSUFFICIENT_STOCK",
+    "httpStatus": 400,
+    "service": "inventory-service",
+    "meaning": "库存不足，无法完成扣减",
+    "commonCause": "商品实际可用库存 < 请求扣减量，且未开启预占或负库存模式",
+    "action": "查 metrics: inventory_stock_available{sku_id='xxx'}；检索日志关键字 'insufficient stock' 和 'available=\\d+'"
+  },
+  {
+    "code": "INVENTORY_DEDUCT_LOCK_TIMEOUT",
+    "httpStatus": 409,
+    "service": "inventory-service",
+    "meaning": "扣减时分布式锁获取超时",
+    "commonCause": "Redis 锁服务响应延迟 > 500ms 或锁 key 冲突导致重试耗尽（默认3次）",
+    "action": "检查 Redis P99 latency（redis_latency_ms{op='setex'}）；grep 日志 'acquire_lock_failed' + 'retry_count=3'"
+  },
+  {
+    "code": "INVENTORY_DEDUCT_IDEMPOTENCY_REJECTED",
+    "httpStatus": 409,
+    "service": "inventory-service",
+    "meaning": "幂等校验拒绝重复扣减请求",
+    "commonCause": "同一 dedup_id 已成功执行过扣减，且结果缓存未过期（TTL=24h）",
+    "action": "查询 Redis key 'inv:dedup:<dedup_id>'；检查日志中 'idempotent_hit' 及对应 trace_id 的完整事务链路"
+  },
+  {
+    "code": "INVENTORY_SYNC_FAILED_UPSTREAM_UNAVAILABLE",
+    "httpStatus": 503,
+    "service": "inventory-service",
+    "meaning": "库存同步失败：上游主数据服务不可用",
+    "commonCause": "调用 wms-masterdata-service HTTP 5xx 达连续3次，触发熔断（Hystrix fallback enabled）",
+    "action": "查看 circuit_breaker_state{service='wms-masterdata-service'}；抓包确认出向请求是否被拦截或 DNS 解析失败"
+  },
+  {
+    "code": "INVENTORY_REPLENISH_CONFIG_INVALID",
+    "httpStatus": 400,
+    "service": "inventory-service",
+    "meaning": "回补操作参数配置非法",
+    "commonCause": "replenish_strategy=auto 时未配置 min_stock_threshold 或阈值 ≤ 0",
+    "action": "检查 etcd path /inventory/config/replenish/{sku_id}；检索启动日志 'invalid replenish config' 和 'min_stock_threshold=0'"
+  },
+  {
+    "code": "INVENTORY_LOCK_CONTENTION_HIGH",
+    "httpStatus": 429,
+    "service": "inventory-service",
+    "meaning": "SKU 级别锁竞争过高，触发限流保护",
+    "commonCause": "单 SKU 每秒锁请求 > 200 次（阈值由 inventory.lock.contention.threshold 配置）",
+    "action": "查指标 inventory_lock_wait_time_seconds_count{sku_id='xxx',quantile='0.99'}；搜索日志 'lock_contention_rejected' + 'wait_ms>100'"
+  },
+  {
+    "code": "INVENTORY_OVERSELL_DETECTED",
+    "httpStatus": 400,
+    "service": "inventory-service",
+    "meaning": "检测到超卖行为（已售 > 可用 + 预占）",
+    "commonCause": "事务提交前未校验 preallocated 库存，或预占记录因 Redis 故障丢失",
+    "action": "比对数据库 inventory_snapshot.used 和 Redis hash inv:prealloc:{sku_id}；查日志 'oversell_alert' + 'delta=-[0-9]+'"
+  },
+  {
+    "code": "INVENTORY_SYNC_RETRY_EXHAUSTED",
+    "httpStatus": 500,
+    "service": "inventory-service",
+    "meaning": "库存同步重试次数耗尽（默认5次）仍失败",
+    "commonCause": "WMS 接口返回 401（token 过期）或 500（DB 连接池满），且未被降级策略捕获",
+    "action": "检查 metrics inventory_sync_retry_total{result='failure',reason=~'401|500'}；检索失败 trace_id 对应的 'sync_retry=5' 日志行"
+  },
+  {
+    "code": "INVENTORY_DEDUCT_CONCURRENCY_VIOLATION",
+    "httpStatus": 409,
+    "service": "inventory-service",
+    "meaning": "并发扣减违反最终一致性约束（如跨仓汇总库存）",
+    "commonCause": "多个 warehouse_id 同时扣减同一 virtual_sku，但汇总库存缓存未加全局锁或版本号校验",
+    "action": "查 Redis key inv:summary:{virtual_sku_id} 的 version 字段；grep 'concurrent_deduct_mismatch' + 'expected_v=[0-9]+'"
+  },
+  {
+    "code": "INVENTORY_REDIS_CONNECTION_BROKEN",
+    "httpStatus": 503,
+    "service": "inventory-service",
+    "meaning": "Redis 连接池全部异常，无法访问库存缓存",
+    "commonCause": "JedisPool 中 active connections = maxTotal 且所有连接处于 broken 状态（SocketException 或 timeout）",
+    "action": "检查 jvm_thread_state{name='redis-pool-borrow'}；查日志 'Could not get a resource from the pool' 和 'redisConnectionBroken'"
+  },
+  {
+    "code": "INVENTORY_SKU_NOT_FOUND_IN_CACHE",
+    "httpStatus": 404,
+    "service": "inventory-service",
+    "meaning": "SKU 库存缓存缺失且未启用穿透保护",
+    "commonCause": "缓存未命中 + DB 查询返回空 + cache_null_ttl=0（禁用空值缓存）",
+    "action": "查指标 cache_miss_rate{cache='redis',key='inv:stock:*'} > 0.8；检索 'sku_not_found_in_cache' + 'null_result_bypassed'"
+  },
+  {
+    "code": "INVENTORY_VERSION_MISMATCH_ON_UPDATE",
+    "httpStatus": 409,
+    "service": "inventory-service",
+    "meaning": "库存更新时乐观锁版本不匹配",
+    "commonCause": "DB 表 inventory_item.version 字段与请求携带 version 不一致（并发修改或脏读）",
+    "action": "查数据库 inventory_item WHERE sku_id='xxx' AND version=<req_version>；日志中搜索 'version_mismatch' + 'db_version=[0-9]+'"
+  },
+  {
+    "code": "INVENTORY_SYNC_TOPIC_NOT_FOUND",
+    "httpStatus": 500,
+    "service": "inventory-service",
+    "meaning": "Kafka 同步 Topic 不存在或 ACL 拒绝访问",
+    "commonCause": "kafka.topic.inventory.sync 配置的 topic 在集群中不存在，或 service-account 无 Describe 权限",
+    "action": "执行 kafka-topics.sh --list --bootstrap-server xxx | grep 'inventory.sync'；查日志 'org.apache.kafka.common.errors.UnknownTopicOrPartitionException'"
+  },
+  {
+    "code": "INVENTORY_PREALLOC_EXPIRED",
+    "httpStatus": 400,
+    "service": "inventory-service",
+    "meaning": "预占库存已过期，无法用于扣减",
+    "commonCause": "Redis 中 prealloc key TTL 耗尽（默认30m），但业务未及时刷新或确认",
+    "action": "查 Redis TTL inv:prealloc:{sku_id}:{order_id}；日志中过滤 'prealloc_expired' + 'ttl_ms<0'"
+  },
+  {
+    "code": "INVENTORY_DB_TRANSACTION_TIMEOUT",
+    "httpStatus": 500,
+    "service": "inventory-service",
+    "meaning": "库存 DB 事务执行超时（> 3s）",
+    "commonCause": "MySQL innodb_lock_wait_timeout=3s 触发 rollback，常见于长事务阻塞或索引缺失",
+    "action": "查 MySQL slow_log 中 'inventory_item' UPDATE/INSERT；监控指标 mysql_innodb_row_lock_time_avg > 500"
+  },
+  {
+    "code": "INVENTORY_CONFIG_MISSING_WAREHOUSE_MAPPING",
+    "httpStatus": 500,
+    "service": "inventory-service",
+    "meaning": "仓库映射配置缺失，无法路由库存操作",
+    "commonCause": "etcd 路径 /inventory/warehouse/mapping/{sku_id} 为空，且 fallback_warehouse_id 未配置",
+    "action": "curl -s http://etcd:2379/v2/keys/inventory/warehouse/mapping/xxx；查启动日志 'warehouse_mapping_not_found' + 'fallback_warehouse_id=null'"
+  },
+  {
+    "code": "INVENTORY_RATE_LIMIT_EXCEEDED",
+    "httpStatus": 429,
+    "service": "inventory-service",
+    "meaning": "单用户/单 SKU 请求频次超过配额",
+    "commonCause": "令牌桶算法中 rate_limit_config{user_id='u123',type='deduct'} 的 QPS=10 被突破，且 burst=20 已耗尽",
+    "action": "查指标 rate_limit_remaining{user_id='u123',type='deduct'} == 0；日志中 'rate_limited' + 'burst_used=true'"
+  },
+  {
+    "code": "INVENTORY_SYNC_SCHEMA_MISMATCH",
+    "httpStatus": 500,
+    "service": "inventory-service",
+    "meaning": "库存同步时字段 schema 不兼容（如 WMS 返回 quantity 字段为 string）",
+    "commonCause": "WMS 接口响应 JSON 中 quantity 字段类型从 number 变更为 string，Jackson 反序列化失败",
+    "action": "抓取同步请求响应 body；查日志 'JsonMappingException' + 'quantity' + 'Cannot deserialize instance'"
+  }
+]

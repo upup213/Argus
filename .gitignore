@@ -1,25 +1,24 @@
+### Build ###
 target/
 !.mvn/wrapper/maven-wrapper.jar
 !**/src/main/**/target/
 !**/src/test/**/target/
+build/
+!**/src/main/**/build/
+!**/src/test/**/build/
 
 ### IntelliJ IDEA ###
-.idea/modules.xml
-.idea/jarRepositories.xml
-.idea/compiler.xml
-.idea/libraries/
-.idea/CopilotChatHistory.xml
-.idea/CopilotChatTabs.xml
+.idea/*
 *.iws
 *.iml
 *.ipr
-.idea/*
-### Eclipse ###
+
+### Eclipse / STS ###
 .apt_generated
 .classpath
 .factorypath
 .project
-.settings
+.settings/
 .springBeans
 .sts4-cache
 
@@ -29,37 +28,56 @@ target/
 /dist/
 /nbdist/
 /.nb-gradle/
-build/
-!**/src/main/**/build/
-!**/src/test/**/build/
 
 ### VS Code ###
 .vscode/
 
-### Mac OS ###
+### OS ###
 .DS_Store
+Thumbs.db
+desktop.ini
 
-### Application Logs ###
+### Logs / Runtime ###
 *.log
 app.log
 logs/
-
-### Upload Files ###
 uploads/
-
-### Temp Scripts ###
-*.sh
-*.py
-# 但保留 CI 门禁脚本（GitHub Actions / make ci 依赖）
-!scripts/ci.sh
-
-### Trae IDE 内部规格工作区 ###
-.trae/
-
-### docker
+server.pid
 /volumes
-/server.pid
 
-### 本地敏感配置与环境变量 ###
-application-local.yml
+### Env / Secrets ###
 .env
+.env.*
+!.env.example
+application-local.yml
+
+### Node / Python 缓存 ###
+node_modules/
+__pycache__/
+*.pyc
+
+### Trae 内部工作区 / 分享包 ###
+.trae/
+.trae-html-share-packages/
+
+### 个人材料 / 内部文档（不进入公开仓库）###
+.private/
+docs/
+
+### 评测原始数据（体积大，只保留脚本与汇总）###
+eval/chunks-full.csv
+eval/chunks-full.md
+eval/chunks.md
+eval/*.jsonl
+eval/**/*.jsonl
+eval/**/*.sqlite
+eval/evidence_ablation/audit_results/
+eval/evidence_ablation/results/
+eval/evidence_ablation/calls/
+eval/adaptive_eval_results/*
+!eval/adaptive_eval_results/summary.json
+!eval/adaptive_eval_results/paired_scores.csv
+
+### 临时文件 ###
+*.tmp
+*.bak

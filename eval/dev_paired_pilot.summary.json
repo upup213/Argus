@@ -1,0 +1,359 @@
+{
+  "inputs_sha256": {
+    "chunks-full.csv": "54a9f32bfff0821e9cf1aa107ae4f87a260684382af65caef971b5818511fd83",
+    "gold-set-v3.csv": "1dba5198a704c2febdf8a33e5b3ad10d7a5f2f697f7f8b580660e73b7fd49e56",
+    "dev_paired.py": "5d0c14b9dc541f1badbfd9146e6abe0149f6b9f86e18eee2eeec6b078271544f"
+  },
+  "original_candidate_mismatch_questions": 0,
+  "money": null,
+  "results": [
+    {
+      "arm": "baseline",
+      "subset": "all",
+      "n": 2,
+      "failed": 0,
+      "degraded": 0,
+      "completeness": 1.0,
+      "recall": 1.0,
+      "precision": 0.30000000000000004,
+      "mrr": 1.0,
+      "latency_ms_p50_p95": [
+        4539.12,
+        4954.776
+      ],
+      "cost": {
+        "embedding": {
+          "calls": 2,
+          "reported_tokens": {
+            "prompt_tokens": 66,
+            "total_tokens": 66
+          },
+          "usage_missing": 0
+        },
+        "milvus": {
+          "calls": 2,
+          "reported_tokens": {},
+          "usage_missing": 2
+        },
+        "rerank": {
+          "calls": 2,
+          "reported_tokens": {
+            "total_tokens": 14370
+          },
+          "usage_missing": 0
+        },
+        "llm": {
+          "calls": 0,
+          "reported_tokens": {},
+          "usage_missing": 0
+        }
+      }
+    },
+    {
+      "arm": "baseline",
+      "subset": "multi",
+      "n": 1,
+      "failed": 0,
+      "degraded": 0,
+      "completeness": 1.0,
+      "recall": 1.0,
+      "precision": 0.4,
+      "mrr": 1.0,
+      "latency_ms_p50_p95": [
+        4077.28,
+        4077.28
+      ],
+      "cost": {
+        "embedding": {
+          "calls": 1,
+          "reported_tokens": {
+            "prompt_tokens": 49,
+            "total_tokens": 49
+          },
+          "usage_missing": 0
+        },
+        "milvus": {
+          "calls": 1,
+          "reported_tokens": {},
+          "usage_missing": 1
+        },
+        "rerank": {
+          "calls": 1,
+          "reported_tokens": {
+            "total_tokens": 7683
+          },
+          "usage_missing": 0
+        },
+        "llm": {
+          "calls": 0,
+          "reported_tokens": {},
+          "usage_missing": 0
+        }
+      }
+    },
+    {
+      "arm": "A+D",
+      "subset": "all",
+      "n": 2,
+      "failed": 0,
+      "degraded": 0,
+      "completeness": 1.0,
+      "recall": 1.0,
+      "precision": 0.30000000000000004,
+      "mrr": 1.0,
+      "latency_ms_p50_p95": [
+        4473.675,
+        4613.7015
+      ],
+      "cost": {
+        "embedding": {
+          "calls": 2,
+          "reported_tokens": {
+            "prompt_tokens": 66,
+            "total_tokens": 66
+          },
+          "usage_missing": 0
+        },
+        "milvus": {
+          "calls": 2,
+          "reported_tokens": {},
+          "usage_missing": 2
+        },
+        "rerank": {
+          "calls": 2,
+          "reported_tokens": {
+            "total_tokens": 20704
+          },
+          "usage_missing": 0
+        },
+        "llm": {
+          "calls": 0,
+          "reported_tokens": {},
+          "usage_missing": 0
+        }
+      }
+    },
+    {
+      "arm": "A+D",
+      "subset": "multi",
+      "n": 1,
+      "failed": 0,
+      "degraded": 0,
+      "completeness": 1.0,
+      "recall": 1.0,
+      "precision": 0.4,
+      "mrr": 1.0,
+      "latency_ms_p50_p95": [
+        4629.26,
+        4629.26
+      ],
+      "cost": {
+        "embedding": {
+          "calls": 1,
+          "reported_tokens": {
+            "prompt_tokens": 49,
+            "total_tokens": 49
+          },
+          "usage_missing": 0
+        },
+        "milvus": {
+          "calls": 1,
+          "reported_tokens": {},
+          "usage_missing": 1
+        },
+        "rerank": {
+          "calls": 1,
+          "reported_tokens": {
+            "total_tokens": 12493
+          },
+          "usage_missing": 0
+        },
+        "llm": {
+          "calls": 0,
+          "reported_tokens": {},
+          "usage_missing": 0
+        }
+      }
+    },
+    {
+      "arm": "B",
+      "subset": "all",
+      "n": 2,
+      "failed": 0,
+      "degraded": 0,
+      "completeness": 1.0,
+      "recall": 1.0,
+      "precision": 0.30000000000000004,
+      "mrr": 1.0,
+      "latency_ms_p50_p95": [
+        12992.095000000001,
+        13609.7965
+      ],
+      "cost": {
+        "embedding": {
+          "calls": 6,
+          "reported_tokens": {
+            "prompt_tokens": 153,
+            "total_tokens": 153
+          },
+          "usage_missing": 0
+        },
+        "milvus": {
+          "calls": 6,
+          "reported_tokens": {},
+          "usage_missing": 6
+        },
+        "rerank": {
+          "calls": 2,
+          "reported_tokens": {
+            "total_tokens": 13007
+          },
+          "usage_missing": 0
+        },
+        "llm": {
+          "calls": 2,
+          "reported_tokens": {
+            "total_tokens": 243,
+            "completion_tokens": 93,
+            "prompt_tokens": 150
+          },
+          "usage_missing": 0
+        }
+      }
+    },
+    {
+      "arm": "B",
+      "subset": "multi",
+      "n": 1,
+      "failed": 0,
+      "degraded": 0,
+      "completeness": 1.0,
+      "recall": 1.0,
+      "precision": 0.4,
+      "mrr": 1.0,
+      "latency_ms_p50_p95": [
+        13678.43,
+        13678.43
+      ],
+      "cost": {
+        "embedding": {
+          "calls": 3,
+          "reported_tokens": {
+            "prompt_tokens": 106,
+            "total_tokens": 106
+          },
+          "usage_missing": 0
+        },
+        "milvus": {
+          "calls": 3,
+          "reported_tokens": {},
+          "usage_missing": 3
+        },
+        "rerank": {
+          "calls": 1,
+          "reported_tokens": {
+            "total_tokens": 7226
+          },
+          "usage_missing": 0
+        },
+        "llm": {
+          "calls": 1,
+          "reported_tokens": {
+            "total_tokens": 151,
+            "completion_tokens": 60,
+            "prompt_tokens": 91
+          },
+          "usage_missing": 0
+        }
+      }
+    },
+    {
+      "arm": "C",
+      "subset": "all",
+      "n": 2,
+      "failed": 0,
+      "degraded": 0,
+      "completeness": 1.0,
+      "recall": 1.0,
+      "precision": 0.30000000000000004,
+      "mrr": 0.6666666666666666,
+      "latency_ms_p50_p95": [
+        5779.335,
+        6041.9145
+      ],
+      "cost": {
+        "embedding": {
+          "calls": 2,
+          "reported_tokens": {
+            "prompt_tokens": 66,
+            "total_tokens": 66
+          },
+          "usage_missing": 0
+        },
+        "milvus": {
+          "calls": 2,
+          "reported_tokens": {},
+          "usage_missing": 2
+        },
+        "rerank": {
+          "calls": 0,
+          "reported_tokens": {},
+          "usage_missing": 0
+        },
+        "llm": {
+          "calls": 2,
+          "reported_tokens": {
+            "total_tokens": 13957,
+            "completion_tokens": 81,
+            "prompt_tokens": 13876
+          },
+          "usage_missing": 0
+        }
+      }
+    },
+    {
+      "arm": "C",
+      "subset": "multi",
+      "n": 1,
+      "failed": 0,
+      "degraded": 0,
+      "completeness": 1.0,
+      "recall": 1.0,
+      "precision": 0.4,
+      "mrr": 1.0,
+      "latency_ms_p50_p95": [
+        6071.09,
+        6071.09
+      ],
+      "cost": {
+        "embedding": {
+          "calls": 1,
+          "reported_tokens": {
+            "prompt_tokens": 49,
+            "total_tokens": 49
+          },
+          "usage_missing": 0
+        },
+        "milvus": {
+          "calls": 1,
+          "reported_tokens": {},
+          "usage_missing": 1
+        },
+        "rerank": {
+          "calls": 0,
+          "reported_tokens": {},
+          "usage_missing": 0
+        },
+        "llm": {
+          "calls": 1,
+          "reported_tokens": {
+            "total_tokens": 6983,
+            "completion_tokens": 40,
+            "prompt_tokens": 6943
+          },
+          "usage_missing": 0
+        }
+      }
+    }
+  ]
+}

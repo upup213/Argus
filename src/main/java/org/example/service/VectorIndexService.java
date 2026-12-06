@@ -24,6 +24,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.stream.Stream;
 
 /**
  * 向量索引服务
@@ -89,12 +90,20 @@ public class VectorIndexService {
 
             result.setDirectoryPath(directory.getAbsolutePath());
 
-            // 获取所有支持的文件
-            File[] files = directory.listFiles((dir, name) -> 
-                name.endsWith(".txt") || name.endsWith(".md")
-            );
+            // 递归获取所有支持的文件（支持 crawled/ 等子目录）
+            List<Path> files;
+            try (Stream<Path> stream = Files.walk(dirPath)) {
+                files = stream
+                        .filter(Files::isRegularFile)
+                        .filter(p -> {
+                            String name = p.getFileName().toString();
+                            return name.endsWith(".txt") || name.endsWith(".md");
+                        })
+                        .sorted()
+                        .toList();
+            }
 
-            if (files == null || files.length == 0) {
+            if (files.isEmpty()) {
                 logger.warn("目录中没有找到支持的文件: {}", targetPath);
                 result.setTotalFiles(0);
                 result.setSuccess(true);
@@ -102,19 +111,19 @@ public class VectorIndexService {
                 return result;
             }
 
-            result.setTotalFiles(files.length);
-            logger.info("开始索引目录: {}, 找到 {} 个文件", targetPath, files.length);
+            result.setTotalFiles(files.size());
+            logger.info("开始索引目录: {}, 找到 {} 个文件", targetPath, files.size());
 
             // 遍历并索引每个文件
-            for (File file : files) {
+            for (Path file : files) {
                 try {
-                    indexSingleFile(file.getAbsolutePath());
+                    indexSingleFile(file.toString());
                     result.incrementSuccessCount();
-                    logger.info("✓ 文件索引成功: {}", file.getName());
+                    logger.info("✓ 文件索引成功: {}", file.getFileName());
                 } catch (Exception e) {
                     result.incrementFailCount();
-                    result.addFailedFile(file.getAbsolutePath(), e.getMessage());
-                    logger.error("✗ 文件索引失败: {}", file.getName(), e);
+                    result.addFailedFile(file.toString(), e.getMessage());
+                    logger.error("✗ 文件索引失败: {}", file.getFileName(), e);
                 }
             }
 
@@ -255,7 +264,8 @@ public class VectorIndexService {
 
     /**
      * 构建单条分片的元数据（包含文件信息）。
-     * 保持与原有行为一致的元数据键：_source, _extension, _file_name, chunkIndex, totalChunks, title。
+     * 除原有的 _source, _extension, _file_name, chunkIndex, totalChunks, title 外，
+     * 额外写入 startIndex/endIndex（分片在原文中的字符区间），供评测把检索结果映射回原文 span。
      */
     private Map<String, Object> buildMetadataForChunk(DocumentChunk chunk, Path path, int totalChunks) {
         Map<String, Object> metadata = new HashMap<>();
@@ -275,6 +285,9 @@ public class VectorIndexService {
         // 分片信息
         metadata.put("chunkIndex", chunk.getChunkIndex());
         metadata.put("totalChunks", totalChunks);
+        // 原文偏移（字符区间，左闭右开），用于 span 覆盖评测
+        metadata.put("startIndex", chunk.getStartIndex());
+        metadata.put("endIndex", chunk.getEndIndex());
 
         // 标题信息
         if (chunk.getTitle() != null && !chunk.getTitle().isEmpty()) {

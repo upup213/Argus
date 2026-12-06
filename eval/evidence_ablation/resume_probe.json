@@ -1,0 +1,13 @@
+{
+  "model": "qwen-plus",
+  "http": 200,
+  "error": null,
+  "usage": {
+    "total_tokens": 10,
+    "completion_tokens": 1,
+    "prompt_tokens": 9,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    }
+  }
+}

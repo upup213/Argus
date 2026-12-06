@@ -1,0 +1,2370 @@
+{
+  "inputs_sha256": {
+    "dev_paired.py": "b9596ac6ccf2a40e1c691e6b15d6f1e5afe2f8fe3c8f8ed557ea75ec1e41dbc2",
+    "crossdoc_docgraph.py": "f0120436a62207a18ca0c2daae4c4c807fd6b2ebc481e9c57e955892ce44eb7e",
+    "crossdoc_paired_full.jsonl": "0c9e67d01499c045f1cc5ad1a1c7979da39da9969ef844873cae7ae1650a9769",
+    "gold-set-crossdoc-v1.csv": "6a400f8ac781faa8b2c6c11acd889042a10db23c8acb155b192b1e245a1d08df",
+    "chunks-full.csv": "54a9f32bfff0821e9cf1aa107ae4f87a260684382af65caef971b5818511fd83"
+  },
+  "latency_note": "New E2E estimate adds historical C embedding+Milvus HTTP times to measured retrieval and C ranking. Index build excluded.",
+  "money": null,
+  "money_note": "No billing rate supplied; usage is provider-reported.",
+  "results": [
+    {
+      "arm": "C",
+      "subset": "all",
+      "n": 54,
+      "failed": 1,
+      "cost": {
+        "embedding": {
+          "calls": 54,
+          "tokens": {
+            "prompt_tokens": 3074,
+            "total_tokens": 3074
+          },
+          "missing_usage": 0
+        },
+        "llm": {
+          "calls": 54,
+          "tokens": {
+            "total_tokens": 456996,
+            "completion_tokens": 2198,
+            "prompt_tokens": 454798
+          },
+          "missing_usage": 0
+        },
+        "milvus": {
+          "calls": 54,
+          "tokens": {},
+          "missing_usage": 54
+        }
+      },
+      "candidate_complete": 0.2037037037037037,
+      "documents_complete": 0.37037037037037035,
+      "completeness": 0.16666666666666666,
+      "recall": 0.4552469135802469,
+      "precision": 0.262962962962963,
+      "mrr": 0.5881393298059964,
+      "measured_ms_p50_p95": [
+        4906.535,
+        5990.330999999999
+      ],
+      "e2e_ms_p50_p95": [
+        4906.535,
+        5990.330999999999
+      ]
+    },
+    {
+      "arm": "doc",
+      "subset": "all",
+      "n": 54,
+      "failed": 7,
+      "cost": {
+        "llm": {
+          "calls": 54,
+          "tokens": {
+            "total_tokens": 478003,
+            "completion_tokens": 2085,
+            "prompt_tokens": 475918
+          },
+          "missing_usage": 0
+        }
+      },
+      "candidate_complete": 0.12962962962962962,
+      "documents_complete": 0.14814814814814814,
+      "completeness": 0.09259259259259259,
+      "recall": 0.27777777777777773,
+      "precision": 0.1703703703703704,
+      "mrr": 0.3316872427983539,
+      "measured_ms_p50_p95": [
+        2524.364650000094,
+        3148.532174991971
+      ],
+      "e2e_ms_p50_p95": [
+        4700.638399995958,
+        5976.932229998477
+      ]
+    },
+    {
+      "arm": "doc_graph",
+      "subset": "all",
+      "n": 54,
+      "failed": 3,
+      "cost": {
+        "llm": {
+          "calls": 54,
+          "tokens": {
+            "total_tokens": 488272,
+            "completion_tokens": 2161,
+            "prompt_tokens": 486111
+          },
+          "missing_usage": 0
+        }
+      },
+      "candidate_complete": 0.1111111111111111,
+      "documents_complete": 0.12962962962962962,
+      "completeness": 0.1111111111111111,
+      "recall": 0.2777777777777778,
+      "precision": 0.16666666666666666,
+      "mrr": 0.3535934744268077,
+      "measured_ms_p50_p95": [
+        2515.911449998135,
+        2824.4209849974905
+      ],
+      "e2e_ms_p50_p95": [
+        4701.099749995575,
+        5671.813220004506
+      ]
+    },
+    {
+      "arm": "C",
+      "subset": 2,
+      "n": 18,
+      "failed": 1,
+      "cost": {
+        "embedding": {
+          "calls": 18,
+          "tokens": {
+            "prompt_tokens": 840,
+            "total_tokens": 840
+          },
+          "missing_usage": 0
+        },
+        "llm": {
+          "calls": 18,
+          "tokens": {
+            "total_tokens": 158575,
+            "completion_tokens": 716,
+            "prompt_tokens": 157859
+          },
+          "missing_usage": 0
+        },
+        "milvus": {
+          "calls": 18,
+          "tokens": {},
+          "missing_usage": 18
+        }
+      },
+      "candidate_complete": 0.2777777777777778,
+      "documents_complete": 0.6111111111111112,
+      "completeness": 0.2222222222222222,
+      "recall": 0.4722222222222222,
+      "precision": 0.1888888888888889,
+      "mrr": 0.5277777777777778,
+      "measured_ms_p50_p95": [
+        4928.225,
+        6592.355
+      ],
+      "e2e_ms_p50_p95": [
+        4928.225,
+        6592.355
+      ]
+    },
+    {
+      "arm": "doc",
+      "subset": 2,
+      "n": 18,
+      "failed": 3,
+      "cost": {
+        "llm": {
+          "calls": 18,
+          "tokens": {
+            "total_tokens": 164697,
+            "completion_tokens": 705,
+            "prompt_tokens": 163992
+          },
+          "missing_usage": 0
+        }
+      },
+      "candidate_complete": 0.16666666666666666,
+      "documents_complete": 0.2222222222222222,
+      "completeness": 0.1111111111111111,
+      "recall": 0.25,
+      "precision": 0.1,
+      "mrr": 0.24444444444444446,
+      "measured_ms_p50_p95": [
+        2567.342099987851,
+        3084.4738049920584
+      ],
+      "e2e_ms_p50_p95": [
+        4831.11404999459,
+        6609.190689993059
+      ]
+    },
+    {
+      "arm": "doc_graph",
+      "subset": 2,
+      "n": 18,
+      "failed": 1,
+      "cost": {
+        "llm": {
+          "calls": 18,
+          "tokens": {
+            "total_tokens": 162743,
+            "completion_tokens": 743,
+            "prompt_tokens": 162000
+          },
+          "missing_usage": 0
+        }
+      },
+      "candidate_complete": 0.16666666666666666,
+      "documents_complete": 0.2222222222222222,
+      "completeness": 0.16666666666666666,
+      "recall": 0.2777777777777778,
+      "precision": 0.11111111111111113,
+      "mrr": 0.2824074074074074,
+      "measured_ms_p50_p95": [
+        2500.3744000012966,
+        2799.0425799921272
+      ],
+      "e2e_ms_p50_p95": [
+        4831.804599999032,
+        6478.220489997271
+      ]
+    },
+    {
+      "arm": "C",
+      "subset": 3,
+      "n": 18,
+      "failed": 0,
+      "cost": {
+        "embedding": {
+          "calls": 18,
+          "tokens": {
+            "prompt_tokens": 1030,
+            "total_tokens": 1030
+          },
+          "missing_usage": 0
+        },
+        "llm": {
+          "calls": 18,
+          "tokens": {
+            "total_tokens": 152320,
+            "completion_tokens": 740,
+            "prompt_tokens": 151580
+          },
+          "missing_usage": 0
+        },
+        "milvus": {
+          "calls": 18,
+          "tokens": {},
+          "missing_usage": 18
+        }
+      },
+      "candidate_complete": 0.2777777777777778,
+      "documents_complete": 0.2777777777777778,
+      "completeness": 0.2222222222222222,
+      "recall": 0.574074074074074,
+      "precision": 0.34444444444444444,
+      "mrr": 0.75,
+      "measured_ms_p50_p95": [
+        4818.264999999999,
+        5782.345
+      ],
+      "e2e_ms_p50_p95": [
+        4818.264999999999,
+        5782.345
+      ]
+    },
+    {
+      "arm": "doc",
+      "subset": 3,
+      "n": 18,
+      "failed": 1,
+      "cost": {
+        "llm": {
+          "calls": 18,
+          "tokens": {
+            "total_tokens": 155934,
+            "completion_tokens": 694,
+            "prompt_tokens": 155240
+          },
+          "missing_usage": 0
+        }
+      },
+      "candidate_complete": 0.1111111111111111,
+      "documents_complete": 0.1111111111111111,
+      "completeness": 0.1111111111111111,
+      "recall": 0.2777777777777778,
+      "precision": 0.16666666666666666,
+      "mrr": 0.37654320987654327,
+      "measured_ms_p50_p95": [
+        2484.8451999947824,
+        3506.970179992976
+      ],
+      "e2e_ms_p50_p95": [
+        4754.112249994175,
+        5944.673469998097
+      ]
+    },
+    {
+      "arm": "doc_graph",
+      "subset": 3,
+      "n": 18,
+      "failed": 1,
+      "cost": {
+        "llm": {
+          "calls": 18,
+          "tokens": {
+            "total_tokens": 164789,
+            "completion_tokens": 687,
+            "prompt_tokens": 164102
+          },
+          "missing_usage": 0
+        }
+      },
+      "candidate_complete": 0.1111111111111111,
+      "documents_complete": 0.1111111111111111,
+      "completeness": 0.1111111111111111,
+      "recall": 0.2777777777777778,
+      "precision": 0.16666666666666666,
+      "mrr": 0.3819444444444444,
+      "measured_ms_p50_p95": [
+        2511.1822499958425,
+        2717.4927050010006
+      ],
+      "e2e_ms_p50_p95": [
+        4696.402499998552,
+        5367.884919998188
+      ]
+    },
+    {
+      "arm": "C",
+      "subset": 4,
+      "n": 18,
+      "failed": 0,
+      "cost": {
+        "embedding": {
+          "calls": 18,
+          "tokens": {
+            "prompt_tokens": 1204,
+            "total_tokens": 1204
+          },
+          "missing_usage": 0
+        },
+        "llm": {
+          "calls": 18,
+          "tokens": {
+            "total_tokens": 146101,
+            "completion_tokens": 742,
+            "prompt_tokens": 145359
+          },
+          "missing_usage": 0
+        },
+        "milvus": {
+          "calls": 18,
+          "tokens": {},
+          "missing_usage": 18
+        }
+      },
+      "candidate_complete": 0.05555555555555555,
+      "documents_complete": 0.2222222222222222,
+      "completeness": 0.05555555555555555,
+      "recall": 0.3194444444444444,
+      "precision": 0.2555555555555556,
+      "mrr": 0.48664021164021165,
+      "measured_ms_p50_p95": [
+        4857.48,
+        5421.377999999999
+      ],
+      "e2e_ms_p50_p95": [
+        4857.48,
+        5421.377999999999
+      ]
+    },
+    {
+      "arm": "doc",
+      "subset": 4,
+      "n": 18,
+      "failed": 3,
+      "cost": {
+        "llm": {
+          "calls": 18,
+          "tokens": {
+            "total_tokens": 157372,
+            "completion_tokens": 686,
+            "prompt_tokens": 156686
+          },
+          "missing_usage": 0
+        }
+      },
+      "candidate_complete": 0.1111111111111111,
+      "documents_complete": 0.1111111111111111,
+      "completeness": 0.05555555555555555,
+      "recall": 0.3055555555555556,
+      "precision": 0.24444444444444446,
+      "mrr": 0.37407407407407406,
+      "measured_ms_p50_p95": [
+        2520.567999997812,
+        2765.4881449987474
+      ],
+      "e2e_ms_p50_p95": [
+        4552.851900004567,
+        5162.243814990565
+      ]
+    },
+    {
+      "arm": "doc_graph",
+      "subset": 4,
+      "n": 18,
+      "failed": 1,
+      "cost": {
+        "llm": {
+          "calls": 18,
+          "tokens": {
+            "total_tokens": 160740,
+            "completion_tokens": 731,
+            "prompt_tokens": 160009
+          },
+          "missing_usage": 0
+        }
+      },
+      "candidate_complete": 0.05555555555555555,
+      "documents_complete": 0.05555555555555555,
+      "completeness": 0.05555555555555555,
+      "recall": 0.2777777777777778,
+      "precision": 0.2222222222222222,
+      "mrr": 0.39642857142857146,
+      "measured_ms_p50_p95": [
+        2535.268399993556,
+        2989.436964995728
+      ],
+      "e2e_ms_p50_p95": [
+        4606.779099996511,
+        5331.08848000514
+      ]
+    }
+  ],
+  "paired": [
+    {
+      "subset": "all",
+      "before": "C",
+      "after": "doc",
+      "metric": "candidate_complete",
+      "gained": [
+        "X001",
+        "X004",
+        "X012",
+        "X022"
+      ],
+      "lost": [
+        "X002",
+        "X014",
+        "X029",
+        "X050",
+        "X051",
+        "X058",
+        "X059",
+        "X062"
+      ],
+      "net": -4,
+      "mean_delta": -0.07407407407407407
+    },
+    {
+      "subset": "all",
+      "before": "C",
+      "after": "doc",
+      "metric": "documents_complete",
+      "gained": [
+        "X012"
+      ],
+      "lost": [
+        "X002",
+        "X006",
+        "X014",
+        "X026",
+        "X028",
+        "X044",
+        "X046",
+        "X050",
+        "X051",
+        "X054",
+        "X058",
+        "X059",
+        "X062"
+      ],
+      "net": -12,
+      "mean_delta": -0.2222222222222222
+    },
+    {
+      "subset": "all",
+      "before": "C",
+      "after": "doc",
+      "metric": "completeness",
+      "gained": [
+        "X001",
+        "X003",
+        "X012",
+        "X022"
+      ],
+      "lost": [
+        "X002",
+        "X017",
+        "X029",
+        "X050",
+        "X051",
+        "X058",
+        "X059",
+        "X062"
+      ],
+      "net": -4,
+      "mean_delta": -0.07407407407407407
+    },
+    {
+      "subset": "all",
+      "before": "C",
+      "after": "doc",
+      "metric": "recall",
+      "gained": [
+        "X001",
+        "X003",
+        "X009",
+        "X012",
+        "X020",
+        "X022",
+        "X041",
+        "X046",
+        "X067"
+      ],
+      "lost": [
+        "X002",
+        "X004",
+        "X005",
+        "X013",
+        "X017",
+        "X021",
+        "X029",
+        "X030",
+        "X033",
+        "X034",
+        "X035",
+        "X036",
+        "X050",
+        "X051",
+        "X053",
+        "X052",
+        "X057",
+        "X058",
+        "X059",
+        "X060",
+        "X062",
+        "X068",
+        "X070"
+      ],
+      "net": -14,
+      "mean_delta": -0.17746913580246915
+    },
+    {
+      "subset": "all",
+      "before": "C",
+      "after": "doc",
+      "metric": "precision",
+      "gained": [
+        "X001",
+        "X003",
+        "X009",
+        "X012",
+        "X020",
+        "X022",
+        "X041",
+        "X046",
+        "X067"
+      ],
+      "lost": [
+        "X002",
+        "X004",
+        "X005",
+        "X013",
+        "X017",
+        "X021",
+        "X029",
+        "X030",
+        "X033",
+        "X034",
+        "X035",
+        "X036",
+        "X050",
+        "X051",
+        "X053",
+        "X052",
+        "X057",
+        "X058",
+        "X059",
+        "X060",
+        "X062",
+        "X068",
+        "X070"
+      ],
+      "net": -14,
+      "mean_delta": -0.09259259259259259
+    },
+    {
+      "subset": "all",
+      "before": "C",
+      "after": "doc",
+      "metric": "mrr",
+      "gained": [
+        "X003",
+        "X014",
+        "X020",
+        "X037",
+        "X041",
+        "X043",
+        "X046",
+        "X054",
+        "X067"
+      ],
+      "lost": [
+        "X002",
+        "X004",
+        "X005",
+        "X013",
+        "X017",
+        "X028",
+        "X030",
+        "X033",
+        "X034",
+        "X035",
+        "X036",
+        "X042",
+        "X044",
+        "X050",
+        "X051",
+        "X053",
+        "X052",
+        "X057",
+        "X058",
+        "X059",
+        "X060",
+        "X065",
+        "X062",
+        "X068",
+        "X070"
+      ],
+      "net": -16,
+      "mean_delta": -0.25645208700764255
+    },
+    {
+      "subset": "all",
+      "before": "C",
+      "after": "doc_graph",
+      "metric": "candidate_complete",
+      "gained": [
+        "X001",
+        "X004",
+        "X012"
+      ],
+      "lost": [
+        "X002",
+        "X014",
+        "X029",
+        "X050",
+        "X051",
+        "X058",
+        "X059",
+        "X062"
+      ],
+      "net": -5,
+      "mean_delta": -0.09259259259259259
+    },
+    {
+      "subset": "all",
+      "before": "C",
+      "after": "doc_graph",
+      "metric": "documents_complete",
+      "gained": [
+        "X012"
+      ],
+      "lost": [
+        "X002",
+        "X006",
+        "X014",
+        "X022",
+        "X026",
+        "X028",
+        "X044",
+        "X046",
+        "X050",
+        "X051",
+        "X054",
+        "X058",
+        "X059",
+        "X062"
+      ],
+      "net": -13,
+      "mean_delta": -0.24074074074074073
+    },
+    {
+      "subset": "all",
+      "before": "C",
+      "after": "doc_graph",
+      "metric": "completeness",
+      "gained": [
+        "X001",
+        "X003",
+        "X004",
+        "X012"
+      ],
+      "lost": [
+        "X002",
+        "X029",
+        "X050",
+        "X051",
+        "X058",
+        "X059",
+        "X062"
+      ],
+      "net": -3,
+      "mean_delta": -0.05555555555555555
+    },
+    {
+      "subset": "all",
+      "before": "C",
+      "after": "doc_graph",
+      "metric": "recall",
+      "gained": [
+        "X001",
+        "X003",
+        "X004",
+        "X012",
+        "X022",
+        "X041",
+        "X046",
+        "X067"
+      ],
+      "lost": [
+        "X002",
+        "X005",
+        "X013",
+        "X020",
+        "X028",
+        "X029",
+        "X030",
+        "X033",
+        "X034",
+        "X035",
+        "X042",
+        "X044",
+        "X050",
+        "X051",
+        "X052",
+        "X053",
+        "X057",
+        "X058",
+        "X059",
+        "X060",
+        "X062",
+        "X068",
+        "X070"
+      ],
+      "net": -15,
+      "mean_delta": -0.17746913580246912
+    },
+    {
+      "subset": "all",
+      "before": "C",
+      "after": "doc_graph",
+      "metric": "precision",
+      "gained": [
+        "X001",
+        "X003",
+        "X004",
+        "X012",
+        "X022",
+        "X041",
+        "X046",
+        "X067"
+      ],
+      "lost": [
+        "X002",
+        "X005",
+        "X013",
+        "X020",
+        "X028",
+        "X029",
+        "X030",
+        "X033",
+        "X034",
+        "X035",
+        "X042",
+        "X044",
+        "X050",
+        "X051",
+        "X052",
+        "X053",
+        "X057",
+        "X058",
+        "X059",
+        "X060",
+        "X062",
+        "X068",
+        "X070"
+      ],
+      "net": -15,
+      "mean_delta": -0.09629629629629631
+    },
+    {
+      "subset": "all",
+      "before": "C",
+      "after": "doc_graph",
+      "metric": "mrr",
+      "gained": [
+        "X003",
+        "X014",
+        "X037",
+        "X041",
+        "X043",
+        "X046",
+        "X054",
+        "X067"
+      ],
+      "lost": [
+        "X002",
+        "X001",
+        "X005",
+        "X013",
+        "X020",
+        "X028",
+        "X030",
+        "X033",
+        "X034",
+        "X035",
+        "X036",
+        "X042",
+        "X044",
+        "X050",
+        "X051",
+        "X052",
+        "X053",
+        "X057",
+        "X058",
+        "X059",
+        "X060",
+        "X062",
+        "X065",
+        "X068",
+        "X070"
+      ],
+      "net": -17,
+      "mean_delta": -0.2345458553791887
+    },
+    {
+      "subset": "all",
+      "before": "doc",
+      "after": "doc_graph",
+      "metric": "candidate_complete",
+      "gained": [],
+      "lost": [
+        "X022"
+      ],
+      "net": -1,
+      "mean_delta": -0.018518518518518517
+    },
+    {
+      "subset": "all",
+      "before": "doc",
+      "after": "doc_graph",
+      "metric": "documents_complete",
+      "gained": [],
+      "lost": [
+        "X022"
+      ],
+      "net": -1,
+      "mean_delta": -0.018518518518518517
+    },
+    {
+      "subset": "all",
+      "before": "doc",
+      "after": "doc_graph",
+      "metric": "completeness",
+      "gained": [
+        "X004",
+        "X017"
+      ],
+      "lost": [
+        "X022"
+      ],
+      "net": 1,
+      "mean_delta": 0.018518518518518517
+    },
+    {
+      "subset": "all",
+      "before": "doc",
+      "after": "doc_graph",
+      "metric": "recall",
+      "gained": [
+        "X004",
+        "X017",
+        "X021",
+        "X036"
+      ],
+      "lost": [
+        "X009",
+        "X020",
+        "X022",
+        "X028",
+        "X042",
+        "X044",
+        "X046",
+        "X067"
+      ],
+      "net": -4,
+      "mean_delta": 0.0
+    },
+    {
+      "subset": "all",
+      "before": "doc",
+      "after": "doc_graph",
+      "metric": "precision",
+      "gained": [
+        "X004",
+        "X017",
+        "X021",
+        "X036"
+      ],
+      "lost": [
+        "X009",
+        "X020",
+        "X022",
+        "X028",
+        "X042",
+        "X044",
+        "X046",
+        "X067"
+      ],
+      "net": -4,
+      "mean_delta": -0.003703703703703708
+    },
+    {
+      "subset": "all",
+      "before": "doc",
+      "after": "doc_graph",
+      "metric": "mrr",
+      "gained": [
+        "X002",
+        "X004",
+        "X017",
+        "X034",
+        "X036"
+      ],
+      "lost": [
+        "X001",
+        "X013",
+        "X020",
+        "X028",
+        "X042",
+        "X044",
+        "X046",
+        "X067"
+      ],
+      "net": -3,
+      "mean_delta": 0.02190623162845385
+    },
+    {
+      "subset": 2,
+      "before": "C",
+      "after": "doc",
+      "metric": "candidate_complete",
+      "gained": [
+        "X001",
+        "X004"
+      ],
+      "lost": [
+        "X002",
+        "X029",
+        "X050",
+        "X051"
+      ],
+      "net": -2,
+      "mean_delta": -0.1111111111111111
+    },
+    {
+      "subset": 2,
+      "before": "C",
+      "after": "doc",
+      "metric": "documents_complete",
+      "gained": [],
+      "lost": [
+        "X002",
+        "X006",
+        "X026",
+        "X028",
+        "X050",
+        "X051",
+        "X054"
+      ],
+      "net": -7,
+      "mean_delta": -0.3888888888888889
+    },
+    {
+      "subset": 2,
+      "before": "C",
+      "after": "doc",
+      "metric": "completeness",
+      "gained": [
+        "X001",
+        "X003"
+      ],
+      "lost": [
+        "X002",
+        "X029",
+        "X050",
+        "X051"
+      ],
+      "net": -2,
+      "mean_delta": -0.1111111111111111
+    },
+    {
+      "subset": 2,
+      "before": "C",
+      "after": "doc",
+      "metric": "recall",
+      "gained": [
+        "X001",
+        "X003"
+      ],
+      "lost": [
+        "X002",
+        "X004",
+        "X005",
+        "X029",
+        "X030",
+        "X050",
+        "X051",
+        "X053",
+        "X052"
+      ],
+      "net": -7,
+      "mean_delta": -0.2222222222222222
+    },
+    {
+      "subset": 2,
+      "before": "C",
+      "after": "doc",
+      "metric": "precision",
+      "gained": [
+        "X001",
+        "X003"
+      ],
+      "lost": [
+        "X002",
+        "X004",
+        "X005",
+        "X029",
+        "X030",
+        "X050",
+        "X051",
+        "X053",
+        "X052"
+      ],
+      "net": -7,
+      "mean_delta": -0.08888888888888889
+    },
+    {
+      "subset": 2,
+      "before": "C",
+      "after": "doc",
+      "metric": "mrr",
+      "gained": [
+        "X003",
+        "X054"
+      ],
+      "lost": [
+        "X002",
+        "X004",
+        "X005",
+        "X028",
+        "X030",
+        "X050",
+        "X051",
+        "X053",
+        "X052"
+      ],
+      "net": -7,
+      "mean_delta": -0.2833333333333333
+    },
+    {
+      "subset": 2,
+      "before": "C",
+      "after": "doc_graph",
+      "metric": "candidate_complete",
+      "gained": [
+        "X001",
+        "X004"
+      ],
+      "lost": [
+        "X002",
+        "X029",
+        "X050",
+        "X051"
+      ],
+      "net": -2,
+      "mean_delta": -0.1111111111111111
+    },
+    {
+      "subset": 2,
+      "before": "C",
+      "after": "doc_graph",
+      "metric": "documents_complete",
+      "gained": [],
+      "lost": [
+        "X002",
+        "X006",
+        "X026",
+        "X028",
+        "X050",
+        "X051",
+        "X054"
+      ],
+      "net": -7,
+      "mean_delta": -0.3888888888888889
+    },
+    {
+      "subset": 2,
+      "before": "C",
+      "after": "doc_graph",
+      "metric": "completeness",
+      "gained": [
+        "X001",
+        "X003",
+        "X004"
+      ],
+      "lost": [
+        "X002",
+        "X029",
+        "X050",
+        "X051"
+      ],
+      "net": -1,
+      "mean_delta": -0.05555555555555555
+    },
+    {
+      "subset": 2,
+      "before": "C",
+      "after": "doc_graph",
+      "metric": "recall",
+      "gained": [
+        "X001",
+        "X003",
+        "X004"
+      ],
+      "lost": [
+        "X002",
+        "X005",
+        "X028",
+        "X029",
+        "X030",
+        "X050",
+        "X051",
+        "X052",
+        "X053"
+      ],
+      "net": -6,
+      "mean_delta": -0.19444444444444445
+    },
+    {
+      "subset": 2,
+      "before": "C",
+      "after": "doc_graph",
+      "metric": "precision",
+      "gained": [
+        "X001",
+        "X003",
+        "X004"
+      ],
+      "lost": [
+        "X002",
+        "X005",
+        "X028",
+        "X029",
+        "X030",
+        "X050",
+        "X051",
+        "X052",
+        "X053"
+      ],
+      "net": -6,
+      "mean_delta": -0.07777777777777778
+    },
+    {
+      "subset": 2,
+      "before": "C",
+      "after": "doc_graph",
+      "metric": "mrr",
+      "gained": [
+        "X003",
+        "X054"
+      ],
+      "lost": [
+        "X002",
+        "X001",
+        "X005",
+        "X028",
+        "X030",
+        "X050",
+        "X051",
+        "X052",
+        "X053"
+      ],
+      "net": -7,
+      "mean_delta": -0.24537037037037038
+    },
+    {
+      "subset": 2,
+      "before": "doc",
+      "after": "doc_graph",
+      "metric": "candidate_complete",
+      "gained": [],
+      "lost": [],
+      "net": 0,
+      "mean_delta": 0.0
+    },
+    {
+      "subset": 2,
+      "before": "doc",
+      "after": "doc_graph",
+      "metric": "documents_complete",
+      "gained": [],
+      "lost": [],
+      "net": 0,
+      "mean_delta": 0.0
+    },
+    {
+      "subset": 2,
+      "before": "doc",
+      "after": "doc_graph",
+      "metric": "completeness",
+      "gained": [
+        "X004"
+      ],
+      "lost": [],
+      "net": 1,
+      "mean_delta": 0.05555555555555555
+    },
+    {
+      "subset": 2,
+      "before": "doc",
+      "after": "doc_graph",
+      "metric": "recall",
+      "gained": [
+        "X004"
+      ],
+      "lost": [
+        "X028"
+      ],
+      "net": 0,
+      "mean_delta": 0.027777777777777776
+    },
+    {
+      "subset": 2,
+      "before": "doc",
+      "after": "doc_graph",
+      "metric": "precision",
+      "gained": [
+        "X004"
+      ],
+      "lost": [
+        "X028"
+      ],
+      "net": 0,
+      "mean_delta": 0.011111111111111112
+    },
+    {
+      "subset": 2,
+      "before": "doc",
+      "after": "doc_graph",
+      "metric": "mrr",
+      "gained": [
+        "X002",
+        "X004"
+      ],
+      "lost": [
+        "X001",
+        "X028"
+      ],
+      "net": 0,
+      "mean_delta": 0.03796296296296296
+    },
+    {
+      "subset": 3,
+      "before": "C",
+      "after": "doc",
+      "metric": "candidate_complete",
+      "gained": [
+        "X012"
+      ],
+      "lost": [
+        "X014",
+        "X058",
+        "X059",
+        "X062"
+      ],
+      "net": -3,
+      "mean_delta": -0.16666666666666666
+    },
+    {
+      "subset": 3,
+      "before": "C",
+      "after": "doc",
+      "metric": "documents_complete",
+      "gained": [
+        "X012"
+      ],
+      "lost": [
+        "X014",
+        "X058",
+        "X059",
+        "X062"
+      ],
+      "net": -3,
+      "mean_delta": -0.16666666666666666
+    },
+    {
+      "subset": 3,
+      "before": "C",
+      "after": "doc",
+      "metric": "completeness",
+      "gained": [
+        "X012"
+      ],
+      "lost": [
+        "X058",
+        "X059",
+        "X062"
+      ],
+      "net": -2,
+      "mean_delta": -0.1111111111111111
+    },
+    {
+      "subset": 3,
+      "before": "C",
+      "after": "doc",
+      "metric": "recall",
+      "gained": [
+        "X009",
+        "X012"
+      ],
+      "lost": [
+        "X013",
+        "X033",
+        "X034",
+        "X035",
+        "X036",
+        "X057",
+        "X058",
+        "X059",
+        "X060",
+        "X062"
+      ],
+      "net": -8,
+      "mean_delta": -0.2962962962962963
+    },
+    {
+      "subset": 3,
+      "before": "C",
+      "after": "doc",
+      "metric": "precision",
+      "gained": [
+        "X009",
+        "X012"
+      ],
+      "lost": [
+        "X013",
+        "X033",
+        "X034",
+        "X035",
+        "X036",
+        "X057",
+        "X058",
+        "X059",
+        "X060",
+        "X062"
+      ],
+      "net": -8,
+      "mean_delta": -0.17777777777777778
+    },
+    {
+      "subset": 3,
+      "before": "C",
+      "after": "doc",
+      "metric": "mrr",
+      "gained": [
+        "X014",
+        "X037"
+      ],
+      "lost": [
+        "X013",
+        "X033",
+        "X034",
+        "X035",
+        "X036",
+        "X057",
+        "X058",
+        "X059",
+        "X060",
+        "X062"
+      ],
+      "net": -8,
+      "mean_delta": -0.37345679012345673
+    },
+    {
+      "subset": 3,
+      "before": "C",
+      "after": "doc_graph",
+      "metric": "candidate_complete",
+      "gained": [
+        "X012"
+      ],
+      "lost": [
+        "X014",
+        "X058",
+        "X059",
+        "X062"
+      ],
+      "net": -3,
+      "mean_delta": -0.16666666666666666
+    },
+    {
+      "subset": 3,
+      "before": "C",
+      "after": "doc_graph",
+      "metric": "documents_complete",
+      "gained": [
+        "X012"
+      ],
+      "lost": [
+        "X014",
+        "X058",
+        "X059",
+        "X062"
+      ],
+      "net": -3,
+      "mean_delta": -0.16666666666666666
+    },
+    {
+      "subset": 3,
+      "before": "C",
+      "after": "doc_graph",
+      "metric": "completeness",
+      "gained": [
+        "X012"
+      ],
+      "lost": [
+        "X058",
+        "X059",
+        "X062"
+      ],
+      "net": -2,
+      "mean_delta": -0.1111111111111111
+    },
+    {
+      "subset": 3,
+      "before": "C",
+      "after": "doc_graph",
+      "metric": "recall",
+      "gained": [
+        "X012"
+      ],
+      "lost": [
+        "X013",
+        "X033",
+        "X034",
+        "X035",
+        "X057",
+        "X058",
+        "X059",
+        "X060",
+        "X062"
+      ],
+      "net": -8,
+      "mean_delta": -0.2962962962962963
+    },
+    {
+      "subset": 3,
+      "before": "C",
+      "after": "doc_graph",
+      "metric": "precision",
+      "gained": [
+        "X012"
+      ],
+      "lost": [
+        "X013",
+        "X033",
+        "X034",
+        "X035",
+        "X057",
+        "X058",
+        "X059",
+        "X060",
+        "X062"
+      ],
+      "net": -8,
+      "mean_delta": -0.17777777777777778
+    },
+    {
+      "subset": 3,
+      "before": "C",
+      "after": "doc_graph",
+      "metric": "mrr",
+      "gained": [
+        "X014",
+        "X037"
+      ],
+      "lost": [
+        "X013",
+        "X033",
+        "X034",
+        "X035",
+        "X036",
+        "X057",
+        "X058",
+        "X059",
+        "X060",
+        "X062"
+      ],
+      "net": -8,
+      "mean_delta": -0.3680555555555556
+    },
+    {
+      "subset": 3,
+      "before": "doc",
+      "after": "doc_graph",
+      "metric": "candidate_complete",
+      "gained": [],
+      "lost": [],
+      "net": 0,
+      "mean_delta": 0.0
+    },
+    {
+      "subset": 3,
+      "before": "doc",
+      "after": "doc_graph",
+      "metric": "documents_complete",
+      "gained": [],
+      "lost": [],
+      "net": 0,
+      "mean_delta": 0.0
+    },
+    {
+      "subset": 3,
+      "before": "doc",
+      "after": "doc_graph",
+      "metric": "completeness",
+      "gained": [],
+      "lost": [],
+      "net": 0,
+      "mean_delta": 0.0
+    },
+    {
+      "subset": 3,
+      "before": "doc",
+      "after": "doc_graph",
+      "metric": "recall",
+      "gained": [
+        "X036"
+      ],
+      "lost": [
+        "X009"
+      ],
+      "net": 0,
+      "mean_delta": 0.0
+    },
+    {
+      "subset": 3,
+      "before": "doc",
+      "after": "doc_graph",
+      "metric": "precision",
+      "gained": [
+        "X036"
+      ],
+      "lost": [
+        "X009"
+      ],
+      "net": 0,
+      "mean_delta": 0.0
+    },
+    {
+      "subset": 3,
+      "before": "doc",
+      "after": "doc_graph",
+      "metric": "mrr",
+      "gained": [
+        "X034",
+        "X036"
+      ],
+      "lost": [
+        "X013"
+      ],
+      "net": 1,
+      "mean_delta": 0.005401234567901235
+    },
+    {
+      "subset": 4,
+      "before": "C",
+      "after": "doc",
+      "metric": "candidate_complete",
+      "gained": [
+        "X022"
+      ],
+      "lost": [],
+      "net": 1,
+      "mean_delta": 0.05555555555555555
+    },
+    {
+      "subset": 4,
+      "before": "C",
+      "after": "doc",
+      "metric": "documents_complete",
+      "gained": [],
+      "lost": [
+        "X044",
+        "X046"
+      ],
+      "net": -2,
+      "mean_delta": -0.1111111111111111
+    },
+    {
+      "subset": 4,
+      "before": "C",
+      "after": "doc",
+      "metric": "completeness",
+      "gained": [
+        "X022"
+      ],
+      "lost": [
+        "X017"
+      ],
+      "net": 0,
+      "mean_delta": 0.0
+    },
+    {
+      "subset": 4,
+      "before": "C",
+      "after": "doc",
+      "metric": "recall",
+      "gained": [
+        "X020",
+        "X022",
+        "X041",
+        "X046",
+        "X067"
+      ],
+      "lost": [
+        "X017",
+        "X021",
+        "X068",
+        "X070"
+      ],
+      "net": 1,
+      "mean_delta": -0.013888888888888888
+    },
+    {
+      "subset": 4,
+      "before": "C",
+      "after": "doc",
+      "metric": "precision",
+      "gained": [
+        "X020",
+        "X022",
+        "X041",
+        "X046",
+        "X067"
+      ],
+      "lost": [
+        "X017",
+        "X021",
+        "X068",
+        "X070"
+      ],
+      "net": 1,
+      "mean_delta": -0.011111111111111103
+    },
+    {
+      "subset": 4,
+      "before": "C",
+      "after": "doc",
+      "metric": "mrr",
+      "gained": [
+        "X020",
+        "X041",
+        "X043",
+        "X046",
+        "X067"
+      ],
+      "lost": [
+        "X017",
+        "X042",
+        "X044",
+        "X065",
+        "X068",
+        "X070"
+      ],
+      "net": -1,
+      "mean_delta": -0.11256613756613756
+    },
+    {
+      "subset": 4,
+      "before": "C",
+      "after": "doc_graph",
+      "metric": "candidate_complete",
+      "gained": [],
+      "lost": [],
+      "net": 0,
+      "mean_delta": 0.0
+    },
+    {
+      "subset": 4,
+      "before": "C",
+      "after": "doc_graph",
+      "metric": "documents_complete",
+      "gained": [],
+      "lost": [
+        "X022",
+        "X044",
+        "X046"
+      ],
+      "net": -3,
+      "mean_delta": -0.16666666666666666
+    },
+    {
+      "subset": 4,
+      "before": "C",
+      "after": "doc_graph",
+      "metric": "completeness",
+      "gained": [],
+      "lost": [],
+      "net": 0,
+      "mean_delta": 0.0
+    },
+    {
+      "subset": 4,
+      "before": "C",
+      "after": "doc_graph",
+      "metric": "recall",
+      "gained": [
+        "X022",
+        "X041",
+        "X046",
+        "X067"
+      ],
+      "lost": [
+        "X020",
+        "X042",
+        "X044",
+        "X068",
+        "X070"
+      ],
+      "net": -1,
+      "mean_delta": -0.041666666666666664
+    },
+    {
+      "subset": 4,
+      "before": "C",
+      "after": "doc_graph",
+      "metric": "precision",
+      "gained": [
+        "X022",
+        "X041",
+        "X046",
+        "X067"
+      ],
+      "lost": [
+        "X020",
+        "X042",
+        "X044",
+        "X068",
+        "X070"
+      ],
+      "net": -1,
+      "mean_delta": -0.03333333333333334
+    },
+    {
+      "subset": 4,
+      "before": "C",
+      "after": "doc_graph",
+      "metric": "mrr",
+      "gained": [
+        "X041",
+        "X043",
+        "X046",
+        "X067"
+      ],
+      "lost": [
+        "X020",
+        "X042",
+        "X044",
+        "X065",
+        "X068",
+        "X070"
+      ],
+      "net": -2,
+      "mean_delta": -0.09021164021164021
+    },
+    {
+      "subset": 4,
+      "before": "doc",
+      "after": "doc_graph",
+      "metric": "candidate_complete",
+      "gained": [],
+      "lost": [
+        "X022"
+      ],
+      "net": -1,
+      "mean_delta": -0.05555555555555555
+    },
+    {
+      "subset": 4,
+      "before": "doc",
+      "after": "doc_graph",
+      "metric": "documents_complete",
+      "gained": [],
+      "lost": [
+        "X022"
+      ],
+      "net": -1,
+      "mean_delta": -0.05555555555555555
+    },
+    {
+      "subset": 4,
+      "before": "doc",
+      "after": "doc_graph",
+      "metric": "completeness",
+      "gained": [
+        "X017"
+      ],
+      "lost": [
+        "X022"
+      ],
+      "net": 0,
+      "mean_delta": 0.0
+    },
+    {
+      "subset": 4,
+      "before": "doc",
+      "after": "doc_graph",
+      "metric": "recall",
+      "gained": [
+        "X017",
+        "X021"
+      ],
+      "lost": [
+        "X020",
+        "X022",
+        "X042",
+        "X044",
+        "X046",
+        "X067"
+      ],
+      "net": -4,
+      "mean_delta": -0.027777777777777776
+    },
+    {
+      "subset": 4,
+      "before": "doc",
+      "after": "doc_graph",
+      "metric": "precision",
+      "gained": [
+        "X017",
+        "X021"
+      ],
+      "lost": [
+        "X020",
+        "X022",
+        "X042",
+        "X044",
+        "X046",
+        "X067"
+      ],
+      "net": -4,
+      "mean_delta": -0.02222222222222223
+    },
+    {
+      "subset": 4,
+      "before": "doc",
+      "after": "doc_graph",
+      "metric": "mrr",
+      "gained": [
+        "X017"
+      ],
+      "lost": [
+        "X020",
+        "X042",
+        "X044",
+        "X046",
+        "X067"
+      ],
+      "net": -4,
+      "mean_delta": 0.02235449735449736
+    }
+  ],
+  "four_chunk": {
+    "X017": {
+      "C": {
+        "candidate_complete": 1,
+        "documents_complete": 1,
+        "completeness": 1,
+        "recall": 1.0,
+        "precision": 0.8,
+        "mrr": 1.0
+      },
+      "doc": {
+        "candidate_complete": 1,
+        "documents_complete": 1,
+        "completeness": 0,
+        "recall": 0.0,
+        "precision": 0.0,
+        "mrr": 0
+      },
+      "doc_graph": {
+        "candidate_complete": 1,
+        "documents_complete": 1,
+        "completeness": 1,
+        "recall": 1.0,
+        "precision": 0.8,
+        "mrr": 1.0
+      }
+    },
+    "X018": {
+      "C": {
+        "candidate_complete": 0,
+        "documents_complete": 0,
+        "completeness": 0,
+        "recall": 0.5,
+        "precision": 0.4,
+        "mrr": 1.0
+      },
+      "doc": {
+        "candidate_complete": 0,
+        "documents_complete": 0,
+        "completeness": 0,
+        "recall": 0.5,
+        "precision": 0.4,
+        "mrr": 1.0
+      },
+      "doc_graph": {
+        "candidate_complete": 0,
+        "documents_complete": 0,
+        "completeness": 0,
+        "recall": 0.5,
+        "precision": 0.4,
+        "mrr": 1.0
+      }
+    },
+    "X019": {
+      "C": {
+        "candidate_complete": 0,
+        "documents_complete": 0,
+        "completeness": 0,
+        "recall": 0.5,
+        "precision": 0.4,
+        "mrr": 1.0
+      },
+      "doc": {
+        "candidate_complete": 0,
+        "documents_complete": 0,
+        "completeness": 0,
+        "recall": 0.5,
+        "precision": 0.4,
+        "mrr": 1.0
+      },
+      "doc_graph": {
+        "candidate_complete": 0,
+        "documents_complete": 0,
+        "completeness": 0,
+        "recall": 0.5,
+        "precision": 0.4,
+        "mrr": 1.0
+      }
+    },
+    "X020": {
+      "C": {
+        "candidate_complete": 0,
+        "documents_complete": 0,
+        "completeness": 0,
+        "recall": 0.25,
+        "precision": 0.2,
+        "mrr": 0.2
+      },
+      "doc": {
+        "candidate_complete": 0,
+        "documents_complete": 0,
+        "completeness": 0,
+        "recall": 0.5,
+        "precision": 0.4,
+        "mrr": 0.3333333333333333
+      },
+      "doc_graph": {
+        "candidate_complete": 0,
+        "documents_complete": 0,
+        "completeness": 0,
+        "recall": 0.0,
+        "precision": 0.0,
+        "mrr": 0.14285714285714285
+      }
+    },
+    "X021": {
+      "C": {
+        "candidate_complete": 0,
+        "documents_complete": 0,
+        "completeness": 0,
+        "recall": 0.75,
+        "precision": 0.6,
+        "mrr": 1.0
+      },
+      "doc": {
+        "candidate_complete": 0,
+        "documents_complete": 0,
+        "completeness": 0,
+        "recall": 0.5,
+        "precision": 0.4,
+        "mrr": 1.0
+      },
+      "doc_graph": {
+        "candidate_complete": 0,
+        "documents_complete": 0,
+        "completeness": 0,
+        "recall": 0.75,
+        "precision": 0.6,
+        "mrr": 1.0
+      }
+    },
+    "X022": {
+      "C": {
+        "candidate_complete": 0,
+        "documents_complete": 1,
+        "completeness": 0,
+        "recall": 0.5,
+        "precision": 0.4,
+        "mrr": 1.0
+      },
+      "doc": {
+        "candidate_complete": 1,
+        "documents_complete": 1,
+        "completeness": 1,
+        "recall": 1.0,
+        "precision": 0.8,
+        "mrr": 1.0
+      },
+      "doc_graph": {
+        "candidate_complete": 0,
+        "documents_complete": 0,
+        "completeness": 0,
+        "recall": 0.75,
+        "precision": 0.6,
+        "mrr": 1.0
+      }
+    },
+    "X041": {
+      "C": {
+        "candidate_complete": 0,
+        "documents_complete": 0,
+        "completeness": 0,
+        "recall": 0.0,
+        "precision": 0.0,
+        "mrr": 0
+      },
+      "doc": {
+        "candidate_complete": 0,
+        "documents_complete": 0,
+        "completeness": 0,
+        "recall": 0.25,
+        "precision": 0.2,
+        "mrr": 0.2
+      },
+      "doc_graph": {
+        "candidate_complete": 0,
+        "documents_complete": 0,
+        "completeness": 0,
+        "recall": 0.25,
+        "precision": 0.2,
+        "mrr": 0.2
+      }
+    },
+    "X042": {
+      "C": {
+        "candidate_complete": 0,
+        "documents_complete": 0,
+        "completeness": 0,
+        "recall": 0.5,
+        "precision": 0.4,
+        "mrr": 0.5
+      },
+      "doc": {
+        "candidate_complete": 0,
+        "documents_complete": 0,
+        "completeness": 0,
+        "recall": 0.5,
+        "precision": 0.4,
+        "mrr": 0.3333333333333333
+      },
+      "doc_graph": {
+        "candidate_complete": 0,
+        "documents_complete": 0,
+        "completeness": 0,
+        "recall": 0.25,
+        "precision": 0.2,
+        "mrr": 0.25
+      }
+    },
+    "X043": {
+      "C": {
+        "candidate_complete": 0,
+        "documents_complete": 0,
+        "completeness": 0,
+        "recall": 0.5,
+        "precision": 0.4,
+        "mrr": 0.5
+      },
+      "doc": {
+        "candidate_complete": 0,
+        "documents_complete": 0,
+        "completeness": 0,
+        "recall": 0.5,
+        "precision": 0.4,
+        "mrr": 1.0
+      },
+      "doc_graph": {
+        "candidate_complete": 0,
+        "documents_complete": 0,
+        "completeness": 0,
+        "recall": 0.5,
+        "precision": 0.4,
+        "mrr": 1.0
+      }
+    },
+    "X044": {
+      "C": {
+        "candidate_complete": 0,
+        "documents_complete": 1,
+        "completeness": 0,
+        "recall": 0.25,
+        "precision": 0.2,
+        "mrr": 0.25
+      },
+      "doc": {
+        "candidate_complete": 0,
+        "documents_complete": 0,
+        "completeness": 0,
+        "recall": 0.25,
+        "precision": 0.2,
+        "mrr": 0.2
+      },
+      "doc_graph": {
+        "candidate_complete": 0,
+        "documents_complete": 0,
+        "completeness": 0,
+        "recall": 0.0,
+        "precision": 0.0,
+        "mrr": 0.14285714285714285
+      }
+    },
+    "X045": {
+      "C": {
+        "candidate_complete": 0,
+        "documents_complete": 0,
+        "completeness": 0,
+        "recall": 0.0,
+        "precision": 0.0,
+        "mrr": 0
+      },
+      "doc": {
+        "candidate_complete": 0,
+        "documents_complete": 0,
+        "completeness": 0,
+        "recall": 0.0,
+        "precision": 0.0,
+        "mrr": 0
+      },
+      "doc_graph": {
+        "candidate_complete": 0,
+        "documents_complete": 0,
+        "completeness": 0,
+        "recall": 0.0,
+        "precision": 0.0,
+        "mrr": 0
+      }
+    },
+    "X046": {
+      "C": {
+        "candidate_complete": 0,
+        "documents_complete": 1,
+        "completeness": 0,
+        "recall": 0.0,
+        "precision": 0.0,
+        "mrr": 0
+      },
+      "doc": {
+        "candidate_complete": 0,
+        "documents_complete": 0,
+        "completeness": 0,
+        "recall": 0.5,
+        "precision": 0.4,
+        "mrr": 0.3333333333333333
+      },
+      "doc_graph": {
+        "candidate_complete": 0,
+        "documents_complete": 0,
+        "completeness": 0,
+        "recall": 0.25,
+        "precision": 0.2,
+        "mrr": 0.2
+      }
+    },
+    "X065": {
+      "C": {
+        "candidate_complete": 0,
+        "documents_complete": 0,
+        "completeness": 0,
+        "recall": 0.0,
+        "precision": 0.0,
+        "mrr": 0.16666666666666666
+      },
+      "doc": {
+        "candidate_complete": 0,
+        "documents_complete": 0,
+        "completeness": 0,
+        "recall": 0.0,
+        "precision": 0.0,
+        "mrr": 0
+      },
+      "doc_graph": {
+        "candidate_complete": 0,
+        "documents_complete": 0,
+        "completeness": 0,
+        "recall": 0.0,
+        "precision": 0.0,
+        "mrr": 0
+      }
+    },
+    "X066": {
+      "C": {
+        "candidate_complete": 0,
+        "documents_complete": 0,
+        "completeness": 0,
+        "recall": 0.0,
+        "precision": 0.0,
+        "mrr": 0
+      },
+      "doc": {
+        "candidate_complete": 0,
+        "documents_complete": 0,
+        "completeness": 0,
+        "recall": 0.0,
+        "precision": 0.0,
+        "mrr": 0
+      },
+      "doc_graph": {
+        "candidate_complete": 0,
+        "documents_complete": 0,
+        "completeness": 0,
+        "recall": 0.0,
+        "precision": 0.0,
+        "mrr": 0
+      }
+    },
+    "X067": {
+      "C": {
+        "candidate_complete": 0,
+        "documents_complete": 0,
+        "completeness": 0,
+        "recall": 0.0,
+        "precision": 0.0,
+        "mrr": 0.14285714285714285
+      },
+      "doc": {
+        "candidate_complete": 0,
+        "documents_complete": 0,
+        "completeness": 0,
+        "recall": 0.5,
+        "precision": 0.4,
+        "mrr": 0.3333333333333333
+      },
+      "doc_graph": {
+        "candidate_complete": 0,
+        "documents_complete": 0,
+        "completeness": 0,
+        "recall": 0.25,
+        "precision": 0.2,
+        "mrr": 0.2
+      }
+    },
+    "X068": {
+      "C": {
+        "candidate_complete": 0,
+        "documents_complete": 0,
+        "completeness": 0,
+        "recall": 0.5,
+        "precision": 0.4,
+        "mrr": 1.0
+      },
+      "doc": {
+        "candidate_complete": 0,
+        "documents_complete": 0,
+        "completeness": 0,
+        "recall": 0.0,
+        "precision": 0.0,
+        "mrr": 0
+      },
+      "doc_graph": {
+        "candidate_complete": 0,
+        "documents_complete": 0,
+        "completeness": 0,
+        "recall": 0.0,
+        "precision": 0.0,
+        "mrr": 0
+      }
+    },
+    "X069": {
+      "C": {
+        "candidate_complete": 0,
+        "documents_complete": 0,
+        "completeness": 0,
+        "recall": 0.0,
+        "precision": 0.0,
+        "mrr": 0
+      },
+      "doc": {
+        "candidate_complete": 0,
+        "documents_complete": 0,
+        "completeness": 0,
+        "recall": 0.0,
+        "precision": 0.0,
+        "mrr": 0
+      },
+      "doc_graph": {
+        "candidate_complete": 0,
+        "documents_complete": 0,
+        "completeness": 0,
+        "recall": 0.0,
+        "precision": 0.0,
+        "mrr": 0
+      }
+    },
+    "X070": {
+      "C": {
+        "candidate_complete": 0,
+        "documents_complete": 0,
+        "completeness": 0,
+        "recall": 0.5,
+        "precision": 0.4,
+        "mrr": 1.0
+      },
+      "doc": {
+        "candidate_complete": 0,
+        "documents_complete": 0,
+        "completeness": 0,
+        "recall": 0.0,
+        "precision": 0.0,
+        "mrr": 0
+      },
+      "doc_graph": {
+        "candidate_complete": 0,
+        "documents_complete": 0,
+        "completeness": 0,
+        "recall": 0.0,
+        "precision": 0.0,
+        "mrr": 0
+      }
+    }
+  }
+}

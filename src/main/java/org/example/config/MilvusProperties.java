@@ -7,12 +7,15 @@ import org.springframework.context.annotation.Configuration;
 @ConfigurationProperties(prefix = "milvus")
 public class MilvusProperties {
 
+    private String uri = "";
+    private String token = "";
     private String host = "localhost";
     private Integer port = 19530;
     private String username = "";
     private String password = "";
     private Long timeout = 10000L;
     private String collectionName = "biz";
+    private String database = "default";
 
     /** Nested search configuration */
     private Search search = new Search();
@@ -28,6 +31,30 @@ public class MilvusProperties {
         public void setNprobe(int nprobe) {
             this.nprobe = nprobe;
         }
+    }
+
+    public String getDatabase() {
+        return database;
+    }
+
+    public void setDatabase(String database) {
+        this.database = database;
+    }
+
+    public String getUri() {
+        return uri;
+    }
+
+    public void setUri(String uri) {
+        this.uri = uri;
+    }
+
+    public String getToken() {
+        return token;
+    }
+
+    public void setToken(String token) {
+        this.token = token;
     }
 
     public String getHost() {

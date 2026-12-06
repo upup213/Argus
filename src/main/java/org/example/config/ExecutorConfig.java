@@ -38,7 +38,7 @@ public class ExecutorConfig {
      * Allows multiple concurrent SSE connections for chat interactions.
      */
     @Bean(name = "sseExecutor", destroyMethod = "destroy")
-    public Executor sseExecutor() {
+    public ThreadPoolTaskExecutor sseExecutor() {
         ThreadPoolTaskExecutor executor = new ThreadPoolTaskExecutor();
         executor.setCorePoolSize(8);
         executor.setMaxPoolSize(16);

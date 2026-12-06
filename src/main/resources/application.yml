@@ -12,11 +12,13 @@ file:
     allowed-extensions: txt,md
 
 milvus:
+  uri: ${MILVUS_URI:}
+  token: ${MILVUS_TOKEN:}
   host: localhost
   port: 19530
   username: ""
   password: ""
-  database: default
+  database: ${MILVUS_DATABASE:default}
   timeout: 10000
   collection-name: biz  # change to biz_v2 when ready to switch
   search:
@@ -66,6 +68,7 @@ dashscope:
     batch-size: 10  # 批量向量化时每次请求的文本数
 
 index:
+  max-file-size: 10MB
   insert:
     batch-size: 256  # 批量插入 Milvus 时每批的记录数
   build:
@@ -81,13 +84,32 @@ security:
 # 文档分片配置
 document:
   chunk:
-    max-size: 800  # 每个分片最大字符数
-    overlap: 100   # 分片之间的重叠字符数
+    max-tokens: 512      # 每个分片 token 上限（中文 1 字≈1 token，英文 4 字符≈1 token）
+    overlap-tokens: 64   # 相邻分片重叠 token 数
+    min-chars: 60        # 低于该字符数的分片会尝试并入相邻分片
+    max-chars: 4000      # 字符兜底上限，防止超长代码块失控
 
 # RAG 配置
 rag:
   top-k: 3  # 检索返回的最相似文档数量
   model: "qwen3-max"  # 大语言模型名称
+  retrieval:
+    mode: ${RAG_RETRIEVAL_MODE:vector}  # vector | bm25 | hybrid | hybrid+rerank（hybrid/重排见 P1 阶段 2-3）
+    candidate-k: ${RAG_RETRIEVAL_CANDIDATE_K:30}  # 混合检索每路候选数（实测 30 最优；50 收益递减）
+    rrf-k: ${RAG_RETRIEVAL_RRF_K:60}  # RRF 平滑常数：score = Σ 1/(k+rank)
+    vector-weight: ${RAG_RETRIEVAL_VECTOR_WEIGHT:1.0}  # 向量路在 RRF 中的权重
+    bm25-weight: ${RAG_RETRIEVAL_BM25_WEIGHT:1.0}      # BM25 路在 RRF 中的权重
+    bm25:
+      dir: ${RAG_BM25_DIR:aiops-docs}  # BM25 建索引的语料目录（首次检索时懒加载）
+    rerank:
+      enabled: ${RAG_RERANK_ENABLED:true}
+      provider: ${RAG_RERANK_PROVIDER:dashscope}  # dashscope | http
+      model: ${RAG_RERANK_MODEL:gte-rerank-v2}    # dashscope 使用
+      timeout-ms: ${RAG_RERANK_TIMEOUT_MS:2000}   # 单次重排超时，失败降级为 RRF 顺序
+      http:                                        # provider=http 时使用（Jina/Cohere v2/自建兼容服务）
+        base-url: ${RAG_RERANK_HTTP_URL:}
+        api-key: ${RAG_RERANK_HTTP_KEY:}
+        model: ${RAG_RERANK_HTTP_MODEL:rerank}
 
 # Prometheus 配置
 prometheus:
@@ -113,10 +135,6 @@ management:
 logging:
   pattern:
     level: "%X{traceId:-} %5p [%t] %-40.40logger{39} : %m%n"
-
-# 索引文件上传大小限制
-index:
-  max-file-size: 10MB
 
 # Embedding 结果缓存（Redis）
 cache:

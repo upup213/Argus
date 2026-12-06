@@ -6,10 +6,21 @@
 [![Spring Boot](https://img.shields.io/badge/Spring%20Boot-3.2.12-brightgreen)](https://spring.io/projects/spring-boot)
 [![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
 
-Argus 是一个企业级智能业务代理系统，围绕两大核心能力构建：
+Argus 是一个面向服务器运维场景的 AI 智能体系统，围绕两条能力线构建：
 
-- **RAG 智能问答**：基于 Milvus 向量检索 + 阿里云 DashScope 通义千问，提供检索增强生成、多轮对话与 SSE 流式输出。
-- **AIOps 智能运维**：基于 Spring AI Agent（Planner-Executor-Replanner）多 Agent 协作，自动完成告警分析、日志查询、智能诊断与报告生成。
+- **RAG 智能问答**：Milvus 向量检索 + BM25 关键词召回 + RRF 融合 + gte-rerank 重排，配合 DashScope 通义千问，提供检索增强生成、多轮对话与 SSE 流式输出。
+- **AIOps 智能运维**：基于 Spring AI Agent（Planner-Executor-Replanner）编排，按“规划-执行-再规划”拉取 Prometheus 告警、CLS 日志与运维知识库，生成结构化诊断报告。当前由用户手动触发；告警自动接入与冷却属于规划项。
+
+> 已实现能力和规划中能力严格区分，见下方“项目状态”；告警自动接入的目标链路写在「核心链路」和「路线图」中，代码尚未实现。
+
+## 项目状态
+
+| 能力 | 状态 |
+|---|---|
+| 对话、RAG、SSE、会话、鉴权、可观测性 | 已实现 |
+| 混合检索（BM25 + RRF）与 gte-rerank 重排 | 已实现，可用 `RAG_RETRIEVAL_MODE` 切换 |
+| AIOps 手动分析（`POST /api/ai_ops`） | 已实现，用户触发 |
+| 告警自动接入、指纹冷却、异步 Worker | 规划中，目标链路见「核心链路 · 自动告警时序」 |
 
 ---
 
@@ -17,21 +28,25 @@ Argus 是一个企业级智能业务代理系统，围绕两大核心能力构�
 
 - [核心特性](#核心特性)
 - [系统架构](#系统架构)
+- [核心链路](#核心链路)
 - [技术栈](#技术栈)
 - [项目结构](#项目结构)
 - [快速开始](#快速开始)
 - [API 接口](#api-接口)
 - [配置说明](#配置说明)
+- [评测结果](#评测结果)
 - [测试与 CI](#测试与-ci)
 - [安全设计](#安全设计)
+- [路线图](#路线图)
+- [已知限制](#已知限制)
 - [许可证](#许可证)
 
 ---
 
 ## 核心特性
 
-- **RAG 问答**：向量检索 + 文档分片 + 多轮上下文 + SSE 流式输出。
-- **AIOps 运维**：多 Agent 协作，自动拉取 Prometheus 告警、检索云日志（CLS / MCP）、结合知识库生成诊断报告。
+- **RAG 问答**：标题/段落分片 + 向量检索 + BM25 关键词召回 + RRF 融合 + gte-rerank 重排 + 多轮上下文 + SSE 流式输出。
+- **AIOps 运维**：用户触发后，多 Agent 协作拉取 Prometheus 告警、检索云日志（CLS / MCP）、结合知识库生成诊断报告；自动接入与冷却为规划项。
 - **Agent 工具集**：文档检索、告警查询、日志查询、时间工具，可自动触发调用。
 - **会话治理**：Redis / 内存双后端、LRU 淘汰、TTL 过期清理、上下文窗口维护。
 - **工程化加固**：统一响应体、全局异常处理、TraceId 链路、X-API-Key 鉴权、CORS 白名单、启动配置校验。
@@ -101,6 +116,89 @@ flowchart LR
 
 ---
 
+## 核心链路
+
+### 1. 用户请求时序（已实现）
+
+```mermaid
+sequenceDiagram
+    autonumber
+    participant U as 用户 / 浏览器
+    participant C as ChatController
+    participant S as ChatService
+    participant A as ReactAgent
+    participant T as Agent 工具
+    participant D as Milvus / Prometheus / CLS
+    participant R as Redis
+
+    U->>C: POST /api/chat_stream
+    C->>R: 读取会话历史
+    R-->>C: 最近 6 轮消息
+    C->>S: 组装 system prompt + 历史
+    S->>A: agent.stream(question)
+    A->>T: 按需调用 @Tool
+    T->>D: 向量检索 / 告警查询 / 日志检索
+    D-->>T: 结果
+    T-->>A: 结构化 JSON
+    A-->>C: StreamingOutput(token)
+    C-->>U: SSE message(content)
+    A-->>C: 生成完成
+    C->>R: 写入本轮问答
+    C-->>U: SSE message(done)
+```
+
+### 2. 用户端到端流程（已实现）
+
+```mermaid
+flowchart TD
+    U["用户提问"] --> G{"问题类型"}
+    G -->|"知识 / 操作问答"| R["ReactAgent"]
+    G -->|"告警分析"| O["AIOps 编排"]
+    R --> RT["工具调用"]
+    RT --> V[("Milvus 知识库")]
+    RT --> P["Prometheus 告警"]
+    RT --> L["CLS 日志 / MCP"]
+    O --> PL["Planner 拆解"]
+    PL --> EX["Executor 执行"]
+    EX --> RT
+    EX --> RP["Replanner 再规划"]
+    RP -->|"FINISH"| REP["固定模板报告"]
+    R --> ANS["SSE 流式回答"]
+    REP --> ANS
+    ANS --> U
+```
+
+### 3. 自动告警处理时序（规划中）
+
+> 当前 `/api/ai_ops` 仍需用户点击触发，Agent 通过 `queryPrometheusAlerts` 主动拉取告警；下面是从告警产生到报告落库的目标链路，代码尚未实现。
+
+```mermaid
+sequenceDiagram
+    autonumber
+    participant P as Prometheus
+    participant AM as Alertmanager
+    participant API as 接收接口 /api/alerts
+    participant R as Redis 冷却
+    participant Q as 队列 / Worker
+    participant AI as AIOps
+    participant D as 存储 / IM / 工单
+
+    Note over P,AM: 规划中，尚未实现
+    P->>AM: 规则 firing
+    AM->>API: POST webhook (alerts[])
+    API->>R: SET NX EX 指纹
+    R-->>API: 首单 / 已存在
+    API-->>AM: 202 Accepted
+    API->>Q: 仅首单入队
+    Q->>AI: 取任务 + 告警上下文
+    AI-->>Q: 报告 / PARTIAL
+    Q->>D: 落库 + 通知 / 工单
+    AM->>API: resolved
+    API->>R: 清除冷却 key
+```
+
+---
+
 ## 技术栈
 
 | 技术 | 版本 | 说明 |
@@ -153,6 +251,7 @@ Argus/
 │   └── application.yml.example     # 配置模板（含环境变量清单）
 ├── src/test/java/                  # Mockito 离线单元测试
 ├── aiops-docs/                     # 运维知识库文档
+├── eval/                           # 检索评测脚本、评测集与报告
 ├── scripts/ci.sh                   # CI 门禁脚本
 ├── Dockerfile                      # 多阶段构建，非 root 运行
 ├── docker-compose.yml              # 全栈编排（app+redis+milvus+etcd+minio+attu）
@@ -177,17 +276,20 @@ Argus/
 
 | 环境变量 | 必填 | 默认值 | 说明 |
 |----------|------|--------|------|
-| `DASHSCOPE_API_KEY` | ✅ | - | DashScope LLM + Embedding 共用密钥 |
-| `APP_API_KEY` | ✅ | - | 本服务对外 API Key（`X-API-Key` 请求头）|
-| `MCP_TENCENT_CLS_SSE_ENDPOINT` | ✅ | - | 腾讯云 CLS MCP SSE 端点（路径含凭证）|
-| `APP_ALLOWED_ORIGINS` | ❌ | 空 | CORS 白名单，逗号分隔来源；空 = 拒绝跨域，严禁设为 `*` |
-| `REDIS_HOST` / `REDIS_PORT` | ❌ | `localhost` / `6379` | Redis 地址 |
-| `REDIS_PASSWORD` | ❌ | 空 | Redis 密码（Compose 部署时必填）|
-| `MILVUS_COLLECTION_NAME` | ❌ | `biz` | Milvus 集合名称 |
-| `FILE_UPLOAD_PATH` | ❌ | `./uploads` | 上传文件存储路径 |
-| `SESSION_STORE` | ❌ | `redis` | 会话后端：`redis` 或 `memory`（演示）|
+| `DASHSCOPE_API_KEY` | 是 | - | DashScope LLM + Embedding 共用密钥 |
+| `APP_API_KEY` | 是 | - | 对外 API Key（`X-API-Key` 请求头）|
+| `MILVUS_URI` | 是 | 空 | Milvus 连接地址（如 `http://localhost:19530`）|
+| `MILVUS_TOKEN` | 否 | 空 | Milvus 访问令牌 |
+| `MILVUS_DATABASE` | 否 | `default` | Milvus 数据库 |
+| `MCP_TENCENT_CLS_SSE_ENDPOINT` | 真实日志时必填 | - | 腾讯云 CLS MCP SSE 端点（路径含凭证）|
+| `SPRING_AI_MCP_CLIENT_ENABLED` | 否 | `true` | 设为 `false` 关闭 MCP，离线 / Mock 时使用 |
+| `REDIS_HOST` / `REDIS_PORT` | 否 | `localhost` / `6379` | Redis 地址 |
+| `REDIS_PASSWORD` | 否 | 空 | Redis 密码 |
+| `APP_ALLOWED_ORIGINS` | 否 | 空 | CORS 白名单，逗号分隔；空 = 拒绝跨域 |
+| `RAG_RETRIEVAL_MODE` | 否 | `vector` | `vector` / `bm25` / `hybrid` / `hybrid+rerank` |
+| `RAG_RERANK_ENABLED` | 否 | `true` | 重排开关，失败时降级为 RRF 顺序 |
 
-完整清单与密钥轮换指引见 [`application.yml.example`](src/main/resources/application.yml.example)。
+> 集合名、上传路径、会话后端目前在 `application.yml` 中直接配置（`milvus.collection-name`、`file.upload.path`、`session.store`）。纯离线演示可设 `SPRING_AI_MCP_CLIENT_ENABLED=false`、`CLS_MOCK_ENABLED=true`、`PROMETHEUS_MOCK_ENABLED=true`。完整清单与密钥轮换指引见 [`application.yml.example`](src/main/resources/application.yml.example)。
 
 ### 方式一：Docker Compose 全栈部署（推荐）
 
@@ -307,7 +409,7 @@ POST /api/ai_ops
 X-API-Key: <APP_API_KEY>
 ```
 
-自动执行「读取告警 → 拆解任务 → 执行诊断 → 生成报告」的多 Agent 流程，SSE 流式输出分析过程与最终运维报告。
+用户触发后执行「读取告警 → 拆解任务 → 执行诊断 → 生成报告」的多 Agent 流程；SSE 先推送进度，再分段推送最终报告。自动接入与冷却尚未实现。
 
 ### 会话管理
 
@@ -345,9 +447,14 @@ X-API-Key: <APP_API_KEY>
 | 配置键 | 默认值 | 说明 |
 |--------|--------|------|
 | `server.port` | `9900` | 服务端口 |
-| `milvus.host` / `milvus.port` | `localhost` / `19530` | Milvus 连接 |
+| `milvus.uri` / `token` / `database` | 环境变量 | Milvus 连接 |
 | `milvus.collection-name` | `biz` | 向量集合名 |
-| `rag.top-k` | `3` | 检索返回条数 |
+| `rag.top-k` | `3` | 最终保留条数 |
+| `rag.retrieval.mode` | `vector` | `vector` / `bm25` / `hybrid` / `hybrid+rerank` |
+| `rag.retrieval.candidate-k` | `30` | 混合检索每路候选数 |
+| `rag.retrieval.rrf-k` | `60` | RRF 平滑常数 |
+| `rag.rerank.provider` / `model` | `dashscope` / `gte-rerank-v2` | 重排服务 |
+| `rag.rerank.timeout-ms` | `2000` | 重排超时，失败降级为 RRF 顺序 |
 | `rag.model` | `qwen3-max` | 对话大模型 |
 | `dashscope.embedding.model` | `text-embedding-v4` | 向量化模型 |
 | `document.chunk.max-size` / `overlap` | `800` / `100` | 文档分片大小 / 重叠 |
@@ -357,7 +464,20 @@ X-API-Key: <APP_API_KEY>
 | `resilience4j.*` | 见配置 | 限流 / 超时 / 重试策略 |
 | `management.endpoints.web.exposure.include` | `health,info,metrics,prometheus` | 暴露的 Actuator 端点 |
 
-Mock 开关（用于离线测试）：`prometheus.mock-enabled`、`cls.mock-enabled` 设为 `true` 可返回模拟数据。
+Mock 开关（用于离线测试）：`prometheus.mock-enabled`、`cls.mock-enabled` 设为 `true` 可返回模拟数据；对应环境变量为 `PROMETHEUS_MOCK_ENABLED`、`CLS_MOCK_ENABLED`。
+
+---
+
+## 评测结果
+
+RAG 检索在 v3 开发集（117 题，原文 span 口径）上的消融如下；holdout 未参与调参。
+
+| 方案 | HitRate@5 | Recall@5 | 证据完整率@5 | MRR@10 |
+|---|---:|---:|---:|---:|
+| 纯向量 | 73.5% | 62.4% | 51.3% | 0.568 |
+| 混合检索 + 重排 | 75.2% | 64.5% | 53.8% | 0.604 |
+
+指标定义与逐题结果见 [eval/检索评测最终报告.md](eval/检索评测最终报告.md)。这是开发集结果，不是线上准确率；跨文档多证据集的结论另见该报告。
 
 ---
 
@@ -392,6 +512,27 @@ GitHub Actions 复用同一 `scripts/ci.sh`，见 [`.github/workflows/ci.yml`](.
 - **容器最小权限**：Dockerfile 以非 root 用户运行，多阶段构建仅保留运行时产物。
 
 > 取舍说明：当前鉴权为最小可用的 API Key 方案，用于防匿名滥用 / 盗刷 LLM 费用 / 误删数据，不提供用户身份、RBAC 与审计。
+
+## 路线图
+
+告警自动接入按以下阶段推进（当前均未实现）：
+
+1. 抽出 `PrometheusAlertClient`，保持现有工具输出不变；
+2. `AlertFingerprint` + `AlertCooldownStore`（Redis `SET NX EX`，内存兜底）；
+3. 轮询器 dry-run，只记录 `NEW / SUPPRESSED`，不入队；
+4. `AiOpsService` 接收告警上下文，后台执行并落存储；
+5. `POST /api/alerts` 接收 Alertmanager webhook，返回 `202`；
+6. 有界队列、重试/死信、IM/工单通知。
+
+冷却规则：同指纹窗口内只分析一次；级别升高、`resolved`、窗口到期需要放行；抑制也必须留下审计计数。
+
+## 已知限制
+
+- AIOps 目前由用户手动触发，没有告警自动接入与冷却；`/api/ai_ops` 无告警入参。
+- AIOps 报告是编排完成后分段推送，不是逐 token 流式。
+- 真实日志查询依赖 MCP / 腾讯云 CLS；离线模式使用 Mock 数据。
+- 会话 LRU 与活跃连接计数是单实例状态，多实例需要会话网关 / 粘性路由。
+- 鉴权为 API Key，不提供用户身份、RBAC 与审计。
 
 ---
 

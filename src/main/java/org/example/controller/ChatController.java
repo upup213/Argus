@@ -8,6 +8,7 @@ import com.alibaba.cloud.ai.graph.streaming.OutputType;
 import com.alibaba.cloud.ai.graph.streaming.StreamingOutput;
 import lombok.Getter;
 import lombok.Setter;
+import org.example.agent.aiops.AiOpsReportResult;
 import org.example.common.ApiResponse;
 import org.example.common.BizException;
 import org.example.common.ErrorCode;
@@ -17,7 +18,6 @@ import org.example.service.ChatService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.ai.tool.ToolCallback;
-import org.springframework.ai.tool.ToolCallbackProvider;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
@@ -64,9 +64,6 @@ public class ChatController {
 
     @Autowired
     private ChatService chatService;
-
-    @Autowired
-    private ToolCallbackProvider tools;
 
     @Autowired(required = false)
     private MeterRegistry meterRegistry;
@@ -331,7 +328,7 @@ public class ChatController {
                 logger.info("收到 AI 智能运维请求 - 启动多 Agent 协作流程");
 
                 // 使用注入的 AI Ops ChatModel Bean（低温度、大上下文）
-                ToolCallback[] toolCallbacks = tools.getToolCallbacks();
+                ToolCallback[] toolCallbacks = chatService.getToolCallbacks();
 
                 emitter.send(SseEmitter.event().name("message").data(SseMessage.content("正在读取告警并拆解任务...\n")));
 
@@ -348,11 +345,11 @@ public class ChatController {
                 OverAllState state = overAllStateOptional.get();
                 logger.info("AI Ops 编排完成，开始提取最终报告...");
 
-                Optional<String> finalReportOptional = aiOpsService.extractFinalReport(state);
+                AiOpsReportResult reportResult = aiOpsService.extractFinalReport(state);
 
-                if (finalReportOptional.isPresent()) {
-                    String finalReportText = finalReportOptional.get();
-                    logger.info("提取到 Planner 最终报告，长度: {}", finalReportText.length());
+                if (reportResult.isValid()) {
+                    String finalReportText = reportResult.report();
+                    logger.info("提取到最终报告，长度: {}", finalReportText.length());
 
                     emitter.send(SseEmitter.event().name("message")
                             .data(SseMessage.content("\n\n" + "=".repeat(60) + "\n"), MediaType.APPLICATION_JSON));
@@ -373,9 +370,11 @@ public class ChatController {
 
                     logger.info("最终报告已完整输出");
                 } else {
-                    logger.warn("未能提取到 Planner 最终报告");
+                    logger.warn("最终报告校验失败: code={}, message={}",
+                            reportResult.errorCode(), reportResult.message());
                     emitter.send(SseEmitter.event().name("message")
-                            .data(SseMessage.content("⚠️ 多 Agent 流程已完成，但未能生成最终报告。"), MediaType.APPLICATION_JSON));
+                            .data(SseMessage.error("报告校验失败[" + reportResult.errorCode() + "]: "
+                                    + reportResult.message()), MediaType.APPLICATION_JSON));
                 }
 
                 emitter.send(SseEmitter.event().name("message").data(SseMessage.done(), MediaType.APPLICATION_JSON));

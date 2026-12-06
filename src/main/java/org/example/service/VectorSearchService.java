@@ -1,5 +1,7 @@
 package org.example.service;
 
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
 import io.milvus.grpc.SearchResults;
 import io.milvus.param.R;
 import io.milvus.response.SearchResultsWrapper;
@@ -48,8 +50,8 @@ public class VectorSearchService {
      * @return 搜索结果列表
      */
     public List<SearchResult> searchSimilarDocuments(String query, int topK) {
-        if (topK < 1 || topK > 20) {
-            throw new BizException(ErrorCode.BAD_REQUEST, "topK 必须在 1..20 之间");
+        if (topK < 1 || topK > 100) {
+            throw new BizException(ErrorCode.BAD_REQUEST, "topK 必须在 1..100 之间");
         }
         try {
             logger.info("开始搜索相似文档, 查询: {}, topK: {}", query, topK);
@@ -87,8 +89,17 @@ public class VectorSearchService {
                 Object metadataObj = wrapper.getFieldData("metadata", 0).get(i);
                 if (metadataObj != null) {
                     result.setMetadata(metadataObj.toString());
+                    // 统一标识 source#chunkIndex，便于跨检索模式对齐与引用
+                    try {
+                        JsonObject meta = JsonParser.parseString(result.getMetadata()).getAsJsonObject();
+                        String fileName = meta.has("_file_name") ? meta.get("_file_name").getAsString() : "?";
+                        String idx = meta.has("chunkIndex") ? meta.get("chunkIndex").getAsString() : "?";
+                        result.setRef(fileName + "#" + idx);
+                    } catch (Exception ignore) {
+                        result.setRef("unknown#" + result.getId());
+                    }
                 }
-                
+
                 results.add(result);
             }
 
@@ -108,8 +119,17 @@ public class VectorSearchService {
     public static class SearchResult {
         private String id;
         private String content;
+        /** 向量相似度分（COSINE，越大越相似） */
         private float score;
         private String metadata;
+        /** 统一标识 source#chunkIndex */
+        private String ref;
+        /** 关键词召回分（BM25），未启用为 null */
+        private Float keywordScore;
+        /** RRF 融合分，未启用为 null */
+        private Float fusionScore;
+        /** 重排分，未启用为 null */
+        private Float rerankScore;
 
     }
 }

@@ -1,0 +1,104 @@
+{
+  "stats": {
+    "first/v3": {
+      "full_True": 33,
+      "loss": 19,
+      "omit": 7,
+      "unknown": 16,
+      "partial": 13,
+      "full_None": 80,
+      "all_loss": 19,
+      "full_False": 4,
+      "reverse": 0,
+      "all_omit": 1
+    },
+    "audit/v3": {
+      "full_True": 38,
+      "loss": 19,
+      "omit": 7,
+      "unknown": 23,
+      "all_loss": 13,
+      "full_None": 39,
+      "full_False": 40,
+      "reverse": 1,
+      "mixed": 3,
+      "partial": 21,
+      "all_omit": 1
+    },
+    "first/crossdoc-v1": {
+      "full_True": 37,
+      "loss": 9,
+      "omit": 35,
+      "unknown": 63,
+      "mixed": 1,
+      "partial": 35,
+      "full_False": 4,
+      "reverse": 1,
+      "full_None": 13,
+      "all_omit": 1
+    },
+    "audit/crossdoc-v1": {
+      "full_True": 39,
+      "loss": 33,
+      "omit": 43,
+      "unknown": 35,
+      "all_omit": 2,
+      "mixed": 10,
+      "partial": 25,
+      "full_False": 4,
+      "reverse": 0,
+      "full_None": 11,
+      "all_loss": 2
+    },
+    "audit/crossdoc/2": {
+      "questions": 18,
+      "eligible": 16,
+      "loss": 11,
+      "omit": 12,
+      "unknown": 9
+    },
+    "audit/crossdoc/3": {
+      "questions": 18,
+      "eligible": 13,
+      "loss": 9,
+      "omit": 14,
+      "unknown": 16
+    },
+    "audit/crossdoc/4": {
+      "questions": 18,
+      "eligible": 10,
+      "loss": 13,
+      "omit": 17,
+      "unknown": 10
+    }
+  },
+  "history": {
+    "first": {
+      "None/None": 40,
+      "True/True": 13,
+      "True/None": 10,
+      "False/None": 2,
+      "False/True": 5,
+      "False/False": 1,
+      "True/False": 1
+    },
+    "audit": {
+      "False/False": 11,
+      "True/True": 11,
+      "True/False": 28,
+      "True/None": 14,
+      "False/None": 4,
+      "None/False": 3,
+      "False/True": 1
+    }
+  },
+  "shared_full_drop_transitions": {
+    "None/False": 35,
+    "False/False": 10,
+    "True/True": 42,
+    "None/None": 43,
+    "False/None": 9,
+    "False/True": 6
+  },
+  "pending": []
+}

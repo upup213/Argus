@@ -82,12 +82,21 @@ public class MilvusClientFactory {
      */
     private MilvusServiceClient connectToMilvus() {
         ConnectParam.Builder builder = ConnectParam.newBuilder()
-                .withHost(milvusProperties.getHost())
-                .withPort(milvusProperties.getPort())
-                .withConnectTimeout(milvusProperties.getTimeout(), TimeUnit.MILLISECONDS);
+                .withConnectTimeout(milvusProperties.getTimeout(), TimeUnit.MILLISECONDS)
+                .withDatabaseName(milvusProperties.getDatabase());
 
-        // 如果配置了用户名和密码
-        if (milvusProperties.getUsername() != null && !milvusProperties.getUsername().isEmpty()) {
+        if (milvusProperties.getUri() != null && !milvusProperties.getUri().isBlank()) {
+            builder.withUri(milvusProperties.getUri());
+            if (milvusProperties.getUri().startsWith("https://")) {
+                builder.withSecure(true);
+            }
+        } else {
+            builder.withHost(milvusProperties.getHost()).withPort(milvusProperties.getPort());
+        }
+
+        if (milvusProperties.getToken() != null && !milvusProperties.getToken().isBlank()) {
+            builder.withToken(milvusProperties.getToken());
+        } else if (milvusProperties.getUsername() != null && !milvusProperties.getUsername().isEmpty()) {
             builder.withAuthorization(milvusProperties.getUsername(), milvusProperties.getPassword());
         }
 

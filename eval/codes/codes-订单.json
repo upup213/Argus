@@ -1,0 +1,122 @@
+[
+  {
+    "code": "ORDER_CREATE_FAILED",
+    "httpStatus": 400,
+    "service": "order-service",
+    "meaning": "订单创建失败，基础校验或持久化异常",
+    "commonCause": "用户地址ID不存在、库存服务返回空响应、数据库主键冲突或连接超时",
+    "action": "检查 order_create_fail_total 指标；grep 'OrderCreateException' 和 'SQLIntegrityConstraintViolationException' 在 order-service 日志"
+  },
+  {
+    "code": "ORDER_CREATE_TIMEOUT",
+    "httpStatus": 408,
+    "service": "order-service",
+    "meaning": "订单创建流程超时（含依赖调用总耗时超阈值）",
+    "commonCause": "库存扣减（inventory-service）RT > 3s 或支付渠道预占（payment-gateway）响应延迟，触发全局 timeout=5s",
+    "action": "查看 order_create_duration_seconds_p95 指标；检查 trace 中 inventory-service 和 payment-gateway 的 span duration；搜索日志关键字 'timeout after 5000ms'"
+  },
+  {
+    "code": "ORDER_DUPLICATE_SUBMIT",
+    "httpStatus": 409,
+    "service": "order-service",
+    "meaning": "检测到重复提交订单（同一用户+同一购物车ID在幂等窗口内）",
+    "commonCause": "前端未禁用提交按钮，或客户端重试逻辑未携带唯一 request_id，导致相同 business_key 被多次写入幂等表",
+    "action": "查询 idempotent_record 表中 business_key 和 status='PROCESSED' 记录；检查 access-log 中重复 X-Request-ID；监控 idempotent_duplicate_reject_total"
+  },
+  {
+    "code": "ORDER_STATUS_INVALID_TRANSITION",
+    "httpStatus": 400,
+    "service": "order-service",
+    "meaning": "订单状态非法流转（如已发货订单尝试取消）",
+    "commonCause": "状态机配置缺失 TRANSITION_RULES[SHIPPED→CANCELED]，或 DB 中 order.status 被人工误更新为不一致值",
+    "action": "检查 config-center 中 order.state_machine.rules 配置项；执行 SELECT id,status,updated_at FROM `order` WHERE id='xxx'；搜索日志 'Invalid status transition from SHIPPED to CANCELED'"
+  },
+  {
+    "code": "ORDER_CANCEL_FAILED_LOCK_TIMEOUT",
+    "httpStatus": 409,
+    "service": "order-service",
+    "meaning": "订单取消因分布式锁获取失败而拒绝",
+    "commonCause": "Redis 分布式锁过期时间（30s）小于业务处理耗时，导致锁提前释放并引发多节点并发 cancel 冲突",
+    "action": "检查 redis_lock_acquire_fail_total 指标；监控 order_cancel_lock_wait_seconds；搜索日志 'Failed to acquire lock for order' 和 'Lock expired before release'"
+  },
+  {
+    "code": "ORDER_EXPIRED_BEFORE_PAYMENT",
+    "httpStatus": 410,
+    "service": "order-service",
+    "meaning": "订单已过期（创建后未支付超时），无法再进行支付或取消操作",
+    "commonCause": "定时任务 cleanup-expired-orders 未启用，或订单 TTL 配置错误（如 misconfigured order.ttl.seconds=600 实际应为 1800）",
+    "action": "确认 config-center 中 order.expiry.ttl.seconds 值；检查 job_scheduler_log 表中 last_run_time；查询 order WHERE status='UNPAID' AND created_at < NOW() - INTERVAL 30 MINUTE"
+  },
+  {
+    "code": "ORDER_INVENTORY_SHORTAGE",
+    "httpStatus": 400,
+    "service": "order-service",
+    "meaning": "库存不足导致订单创建失败",
+    "commonCause": "库存服务（inventory-service）返回 STOCK_NOT_ENOUGH，但实际是其缓存与 DB 不一致，或商品维度配置了错误的 stock_threshold",
+    "action": "调用 inventory-service /v1/stock/{skuId} 接口验证实时库存；检查 inventory_cache_hit_ratio 指标；搜索 inventory-service 日志 'cache-miss-after-write'"
+  },
+  {
+    "code": "ORDER_PAYMENT_GATEWAY_UNAVAILABLE",
+    "httpStatus": 503,
+    "service": "order-service",
+    "meaning": "支付网关依赖不可用，无法完成预占或回调注册",
+    "commonCause": "payment-gateway 服务实例全部下线，或其 DNS 解析失败（coredns 返回 NXDOMAIN），或 TLS 证书过期导致 HTTP client 连接被拒绝",
+    "action": "检查 k8s pod 状态及 endpoints；运行 nslookup payment-gateway.default.svc.cluster.local；查看 order-service 日志中 'SSLHandshakeException' 或 'UnknownHostException'"
+  },
+  {
+    "code": "ORDER_COUPON_INVALID",
+    "httpStatus": 400,
+    "service": "order-service",
+    "meaning": "优惠券校验失败（失效、已使用、不匹配订单）",
+    "commonCause": "coupon-service 返回 INVALID_STATUS，原因为 coupon_config.yaml 中 discount_rules 配置了错误的 min_order_amount=1000，但当前订单金额仅 200",
+    "action": "检查 config-center 中 coupon.rule.* 配置；调用 coupon-service /v1/coupons/{id}/validate 接口；搜索日志 'CouponValidationFailed: rule.min_order_amount mismatch'"
+  },
+  {
+    "code": "ORDER_CONCURRENT_UPDATE_CONFLICT",
+    "httpStatus": 409,
+    "service": "order-service",
+    "meaning": "同一订单被多个请求并发修改，DB 乐观锁校验失败",
+    "commonCause": "高并发场景下两个 cancel 请求同时读取 version=5，均以 version=5 提交 update，第二个因 WHERE version=5 不匹配而影响行为为 0",
+    "action": "监控 order_update_conflict_total；检查 SQL UPDATE ... WHERE version=? 影响行数为 0 的日志；分析 trace 中同 order_id 的并发 cancel 调用时间差"
+  },
+  {
+    "code": "ORDER_ADDRESS_NOT_FOUND",
+    "httpStatus": 404,
+    "service": "order-service",
+    "meaning": "订单创建时收货地址不存在或已被删除",
+    "commonCause": "user-service 地址接口返回 404，因 user_address 表中 record_status='DELETED' 但缓存未及时失效，或 address_id 被前端硬编码为测试值",
+    "action": "调用 user-service /v1/users/{uid}/addresses/{aid}；检查 user_address_cache_evict_fail_total；搜索日志 'Address not found for aid=' and 'record_status=DELETED'"
+  },
+  {
+    "code": "ORDER_RISK_REJECTED",
+    "httpStatus": 403,
+    "service": "order-service",
+    "meaning": "风控系统拦截订单（疑似黑产、刷单等）",
+    "commonCause": "risk-engine 服务返回 REJECT，因规则引擎加载了错误的 production-risk-rules-v2.yaml，其中 ip_frequency_limit 设置为 1/min（应为 5/min）",
+    "action": "检查 risk-engine configmap 版本和 checksum；查看 risk-engine audit_log 表中 decision_reason；搜索 'REJECT by rule: ip_frequency_limit_v2'"
+  },
+  {
+    "code": "ORDER_DELIVERY_CONFIG_MISSING",
+    "httpStatus": 500,
+    "service": "order-service",
+    "meaning": "配送配置缺失导致无法生成运单",
+    "commonCause": "delivery-config service 返回 404，因 region_code='CN_SH' 对应的 delivery_method 配置未在 config-center 中录入，或 default_delivery_zone 缺失",
+    "action": "查询 config-center 中 delivery.region.CN_SH.*；检查 delivery_config_load_fail_total；搜索日志 'No delivery config found for region CN_SH'"
+  },
+  {
+    "code": "ORDER_IDEMPOTENT_KEY_EXPIRED",
+    "httpStatus": 410,
+    "service": "order-service",
+    "meaning": "幂等 key 已过期（超过最大保留窗口），拒绝重复处理",
+    "commonCause": "幂等记录 TTL 配置为 24h，但客户端重试周期长达 48h，导致第二次请求时 Redis 中 key 已被自动清理",
+    "action": "检查 idempotent_ttl_seconds 配置值；监控 idempotent_key_not_found_total；搜索日志 'Idempotent key expired' 和 'key not found in redis'"
+  },
+  {
+    "code": "ORDER_NOTIFY_CALLBACK_FAILED",
+    "httpStatus": 502,
+    "service": "order-service",
+    "meaning": "订单状态变更后，向下游服务（如积分、消息中心）发送回调失败且重试耗尽",
+    "commonCause": "message-center 服务健康检查失败（/actuator/health 返回 DOWN），或其 Kafka topic partition 不可用导致 producer.send() 抛出 TimeoutException",
+    "action": "检查 message-center /actuator/health；查看 kafka_topic_partition_unavailable_total；搜索 order-service 日志 'Callback to message-center failed after 3 retries'"
+  }
+]

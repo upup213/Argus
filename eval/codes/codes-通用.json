@@ -1,0 +1,146 @@
+[
+  {
+    "code": "GEN_INVALID_PARAM",
+    "httpStatus": 400,
+    "service": "通用",
+    "meaning": "请求参数格式或语义校验失败",
+    "commonCause": "客户端传入空字符串、非法枚举值、JSON 结构嵌套过深（>16 层）或 timestamp 超出 1970–2100 时间范围",
+    "action": "检查 access_log 中 'param_validation_failed' 日志；监控指标 gen_param_error_rate{service=~'.+'} > 0.5%"
+  },
+  {
+    "code": "GEN_RATE_LIMIT_EXCEEDED",
+    "httpStatus": 429,
+    "service": "通用",
+    "meaning": "当前请求被限流策略拒绝",
+    "commonCause": "网关层 rate_limit_config.yaml 中 per_ip QPS 阈值配置为 5，但压测流量突发至 200 QPS；或 Redis 限流计数器 key 过期时间误设为 1ms 导致频繁重置",
+    "action": "查看 gateway_metrics{metric='rate_limit_rejected_total'}；检查 etcd /config/rate_limit/ 下对应服务配置版本与生效时间"
+  },
+  {
+    "code": "GEN_CIRCUIT_BREAKER_OPEN",
+    "httpStatus": 503,
+    "service": "通用",
+    "meaning": "下游服务熔断器处于开启状态，拒绝转发请求",
+    "commonCause": "依赖服务连续 10s 内错误率超 50%（默认阈值），且 circuit_breaker_config.json 中 failure_threshold=5 未对齐实际 SLA；或 Hystrix/Sentinel 配置中心配置未推送至实例",
+    "action": "查询熔断仪表盘 circuit_breaker_state{target_service='user-svc'} == 1；检查 config-center logs 中 'sentinel_rule_push_success' 是否缺失最近 5 分钟日志"
+  },
+  {
+    "code": "GEN_TIMEOUT_EXCEEDED",
+    "httpStatus": 504,
+    "service": "通用",
+    "meaning": "请求在链路中某环节超时（含网关、RPC、DB 等）",
+    "commonCause": "Feign client connectTimeout=1000ms 但下游 DB 连接池耗尽导致 TCP SYN 等待超 3s；或 SkyWalking trace 中 rpc_timeout_ms 标签值恒为 3000，但服务端实际处理需 8s",
+    "action": "筛选 skywalking_trace_log 中 duration_ms > 3000 AND tag_rpc_timeout_ms=3000；检查 target-service 的 thread_pool_active_count{pool='db-executor'} > 95"
+  },
+  {
+    "code": "GEN_SERIALIZATION_FAILED",
+    "httpStatus": 500,
+    "service": "通用",
+    "meaning": "序列化/反序列化过程异常（JSON/Protobuf/Kryo）",
+    "commonCause": "Protobuf schema 版本不兼容：消费者使用 v2.3.0 解析 v2.4.0 新增的 optional 字段；或 Jackson ObjectMapper 注册了自定义 StdDeserializer 但未处理 null 值导致 NPE",
+    "action": "grep -r 'SerializationException' in application-*.log；检查 metrics jackson_deserialize_error_total{class='com.example.Order'} > 0"
+  },
+  {
+    "code": "GEN_DB_CONNECTION_UNAVAILABLE",
+    "httpStatus": 503,
+    "service": "通用",
+    "meaning": "无法从连接池获取可用数据库连接",
+    "commonCause": "HikariCP maxPoolSize=10 但慢 SQL 持有连接超 30s；或数据库主库 DNS 解析失败（CoreDNS 返回 NXDOMAIN），导致所有连接尝试 resolve 失败",
+    "action": "观察 hikari_pool_active_connections{pool='primary'} == hikari_pool_max_size；检查 corefile 日志中 'NXDOMAIN' 出现频率及对应 domain"
+  },
+  {
+    "code": "GEN_CONFIG_MISMATCH",
+    "httpStatus": 500,
+    "service": "通用",
+    "meaning": "运行时配置与预期不一致，触发安全降级或拒绝服务",
+    "commonCause": "feature_toggle.yaml 中 payment_method_whitelist: [alipay, wechat] 但灰度环境误写为 ['alipay', 'wechat_pay']；或 Nacos 配置 dataId=auth.jwt.issuer 缺失，应用启动时 fallback 值为空字符串导致 JWT 签名验证失败",
+    "action": "执行 curl -s http://localhost:8080/actuator/configprops | jq '.[] | select(.prefix==\"feature-toggle\")'；检查 nacos-client.log 中 'dataId=auth.jwt.issuer not found'"
+  },
+  {
+    "code": "GEN_DEPENDENCY_UNREACHABLE",
+    "httpStatus": 503,
+    "service": "通用",
+    "meaning": "关键依赖服务不可达（HTTP 5xx、TCP 连接拒绝、gRPC UNAVAILABLE）",
+    "commonCause": "Consul service health check 脚本返回 0 但实际 HTTP 探针路径 /health 返回 502；或 Istio Sidecar 中 outbound cluster 'redis-primary' 的 outlier_detection.consecutive_5xx=1 误配为 0 导致故障未被摘除",
+    "action": "查询 consul_health_checks{service='order-svc', status!='passing'}；检查 istio-proxy stats | grep 'cluster.outbound|redis-primary|upstream_rq_5xx'"
+  },
+  {
+    "code": "GEN_SECRET_LOADING_FAILED",
+    "httpStatus": 500,
+    "service": "通用",
+    "meaning": "密钥/证书加载失败（Vault、KMS、本地文件）",
+    "commonCause": "Vault kv-v2 engine 中 secret/data/app/prod/db-password 路径权限不足（token 无 read 权限）；或 KMS Decrypt API 因 region 配置错误（cn-north-1 vs cn-northwest-1）返回 InvalidRegionID",
+    "action": "检查 vault-audit.log 中 'path=secret/data/app/prod/db-password' 的 permission_denied 记录；验证 aws kms decrypt --key-id xxx --region cn-north-1 命令返回"
+  },
+  {
+    "code": "GEN_CONCURRENT_MODIFICATION",
+    "httpStatus": 409,
+    "service": "通用",
+    "meaning": "并发更新冲突（乐观锁校验失败）",
+    "commonCause": "MySQL UPDATE ... WHERE version = ? 影响行数为 0；或 Redis Lua 脚本中 GETSET version_key 新旧值比对失败，因两个请求几乎同时读取到相同初始 version",
+    "action": "检查 db_slow_query_log 中 'UPDATE.*WHERE.*version' 语句的 Rows_affected=0 频次；监控 redis_eval_script_errors_total{script='incr_if_match'} > 10/min"
+  },
+  {
+    "code": "GEN_IDEMPOTENCY_KEY_EXPIRED",
+    "httpStatus": 400,
+    "service": "通用",
+    "meaning": "幂等 Key 已过期，无法校验重复请求",
+    "commonCause": "Redis 幂等 Key TTL 误设为 60s，但业务流程最长耗时 120s；或集群模式下 KEYS 命令被禁用导致 cleanup job 无法扫描过期 key",
+    "action": "执行 redis-cli --scan --pattern 'idempotent:*' | xargs -I{} redis-cli ttl {} | awk '$1 < 30 {print}'；检查 idempotency_cleanup_job_last_duration_seconds > 300"
+  },
+  {
+    "code": "GEN_IDEMPOTENCY_KEY_CONFLICT",
+    "httpStatus": 409,
+    "service": "通用",
+    "meaning": "同一幂等 Key 对应多个不兼容的操作（如创建 vs 删除）",
+    "commonCause": "前端重复提交时携带相同 idempotency-key 但 payload 中 action 字段分别为 'create' 和 'cancel'；或 Kafka 消费者重试导致同一条消息被处理两次，且消息体中 operation_id 不变但 business_type 变更",
+    "action": "检索 kafka_consumer_log 中 'idempotent_conflict' 关键字；检查 mysql.idempotent_record 表中 (key, operation_type) 组合唯一索引冲突日志"
+  },
+  {
+    "code": "GEN_CACHE_STALE_READ",
+    "httpStatus": 200,
+    "service": "通用",
+    "meaning": "读取到已失效的缓存数据（非错误响应，但业务逻辑异常）",
+    "commonCause": "Cache-Aside 模式下 DB 更新成功但缓存删除失败（Redis DEL 返回 0），且未启用 write-through；或 Caffeine local cache refreshAfterWrite=10m 但上游数据变更延迟达 15m",
+    "action": "监控 cache_read_stale_ratio{cache='user-profile'} > 0.05；检查 application.log 中 'cache_delete_failed' + 'UPDATE user SET name' 相邻出现记录"
+  },
+  {
+    "code": "GEN_MESSAGE_REDELIVERY_LOST",
+    "httpStatus": 500,
+    "service": "通用",
+    "meaning": "消息中间件重投递后丢失原始上下文（traceID、tenantID）",
+    "commonCause": "RocketMQ MessageExt 中 userProperties 被消费端错误清空；或 Spring Cloud Stream binder 配置 spring.cloud.stream.bindings.input.consumer.max-attempts=3 但 retryTemplate 未保留 MDC",
+    "action": "抓包分析 broker->consumer 的 message body 中 __headers 字段是否含 'X-B3-TraceId'；检查 consumer_app.log 中 'MDC cleared' 日志与 'Received message' 时间差"
+  },
+  {
+    "code": "GEN_SCHEMA_VALIDATION_FAILED",
+    "httpStatus": 400,
+    "service": "通用",
+    "meaning": "请求体 JSON Schema 校验失败",
+    "commonCause": "OpenAPI 3.0 schema 定义中 address.postal_code 类型为 string，但客户端传入整数 100001；或 json-schema-validator 库版本升级后 stricter boolean coercion 规则启用",
+    "action": "查看 api-gateway-access-log 中 'schema_violation' 字段；检查 openapi_spec_version metric 对应服务版本是否匹配文档仓库 tag"
+  },
+  {
+    "code": "GEN_FILE_UPLOAD_CORRUPTED",
+    "httpStatus": 400,
+    "service": "通用",
+    "meaning": "上传文件内容损坏（MD5/SHA256 校验失败）",
+    "commonCause": "Nginx client_max_body_size=10m 但大文件分片上传时最后一片截断；或 S3 presigned URL 过期后前端仍继续上传，S3 返回 200 但实际只写入部分字节",
+    "action": "对比 request_header X-Original-Content-MD5 与 s3_object_metadata.etag；检查 nginx-error.log 中 'client intended to send too large body'"
+  },
+  {
+    "code": "GEN_TENANT_CONTEXT_MISSING",
+    "httpStatus": 400,
+    "service": "通用",
+    "meaning": "多租户场景下必需的租户标识未提供或无效",
+    "commonCause": "Header X-Tenant-ID 为空字符串；或 JWT token 中 tenant_id claim 值为 'default'，但数据库 tenants 表中无该租户或状态为 INACTIVE",
+    "action": "过滤 access_log 中 'X-Tenant-ID:-' 或 'tenant_id=default'；查询 tenants.status != 'ACTIVE' 的 count"
+  },
+  {
+    "code": "GEN_SYSTEM_CLOCK_SKEW",
+    "httpStatus": 401,
+    "service": "通用",
+    "meaning": "系统时钟偏移过大，影响 JWT 签名时效、分布式锁等",
+    "commonCause": "容器内 chrony 服务未启用，宿主机时钟漂移 > 5s；或 Kubernetes Node 未配置 NTP 且云厂商时间同步服务（如 AWS SSM）被禁用",
+    "action": "执行 chronyc tracking | grep 'System time'；检查 node_exporter:node_timex_offset_seconds{job='kubernetes-nodes'} > 5"
+  }
+]

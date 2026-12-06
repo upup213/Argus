@@ -1,0 +1,78 @@
+{
+  "dataset": {
+    "v3": {
+      "full_True": 33,
+      "loss": 19,
+      "omittable": 7,
+      "uncertain": 16,
+      "full_None": 80,
+      "full_False": 4,
+      "reverse_pass": 0
+    },
+    "crossdoc-v1": {
+      "full_True": 37,
+      "loss": 9,
+      "omittable": 35,
+      "uncertain": 63,
+      "full_False": 4,
+      "reverse_pass": 1,
+      "full_None": 13
+    }
+  },
+  "tiers": {
+    "unresolved": 48,
+    "all_loss": 19,
+    "all_pass": 2,
+    "mixed": 1
+  },
+  "history_correct_support": {
+    "None/None": 40,
+    "True/True": 13,
+    "True/None": 10,
+    "False/None": 2,
+    "False/True": 5,
+    "False/False": 1,
+    "True/False": 1
+  },
+  "empty_correct_pass": {
+    "None/None": 63,
+    "True/False": 74,
+    "False/None": 2,
+    "False/False": 23,
+    "True/None": 7,
+    "True/True": 2
+  },
+  "X001": {
+    "full": [
+      true,
+      true,
+      true,
+      true
+    ],
+    "drop ops-error-codes.md#1": [
+      true,
+      true,
+      true,
+      true
+    ],
+    "drop assets-dependency-topology.md#1": [
+      false,
+      false,
+      false,
+      false
+    ],
+    "empty": [
+      false,
+      false,
+      false,
+      false
+    ],
+    "historical": [
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "complete_original_audits": 171
+}

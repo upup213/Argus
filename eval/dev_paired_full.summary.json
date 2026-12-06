@@ -1,0 +1,359 @@
+{
+  "inputs_sha256": {
+    "chunks-full.csv": "54a9f32bfff0821e9cf1aa107ae4f87a260684382af65caef971b5818511fd83",
+    "gold-set-v3.csv": "1dba5198a704c2febdf8a33e5b3ad10d7a5f2f697f7f8b580660e73b7fd49e56",
+    "dev_paired.py": "5d0c14b9dc541f1badbfd9146e6abe0149f6b9f86e18eee2eeec6b078271544f"
+  },
+  "original_candidate_mismatch_questions": 5,
+  "money": null,
+  "results": [
+    {
+      "arm": "baseline",
+      "subset": "all",
+      "n": 117,
+      "failed": 3,
+      "degraded": 1,
+      "completeness": 0.5470085470085471,
+      "recall": 0.6495726495726496,
+      "precision": 0.1641025641025641,
+      "mrr": 0.5906016822683489,
+      "latency_ms_p50_p95": [
+        5448.04,
+        6026.961999999999
+      ],
+      "cost": {
+        "embedding": {
+          "calls": 117,
+          "reported_tokens": {
+            "prompt_tokens": 4009,
+            "total_tokens": 4009
+          },
+          "usage_missing": 3
+        },
+        "milvus": {
+          "calls": 114,
+          "reported_tokens": {},
+          "usage_missing": 114
+        },
+        "rerank": {
+          "calls": 114,
+          "reported_tokens": {
+            "total_tokens": 924375
+          },
+          "usage_missing": 1
+        },
+        "llm": {
+          "calls": 0,
+          "reported_tokens": {},
+          "usage_missing": 0
+        }
+      }
+    },
+    {
+      "arm": "baseline",
+      "subset": "multi",
+      "n": 45,
+      "failed": 3,
+      "degraded": 1,
+      "completeness": 0.17777777777777778,
+      "recall": 0.4444444444444444,
+      "precision": 0.17777777777777778,
+      "mrr": 0.5173015873015873,
+      "latency_ms_p50_p95": [
+        5403.97,
+        5858.632
+      ],
+      "cost": {
+        "embedding": {
+          "calls": 45,
+          "reported_tokens": {
+            "prompt_tokens": 2210,
+            "total_tokens": 2210
+          },
+          "usage_missing": 3
+        },
+        "milvus": {
+          "calls": 42,
+          "reported_tokens": {},
+          "usage_missing": 42
+        },
+        "rerank": {
+          "calls": 42,
+          "reported_tokens": {
+            "total_tokens": 376537
+          },
+          "usage_missing": 1
+        },
+        "llm": {
+          "calls": 0,
+          "reported_tokens": {},
+          "usage_missing": 0
+        }
+      }
+    },
+    {
+      "arm": "A+D",
+      "subset": "all",
+      "n": 117,
+      "failed": 3,
+      "degraded": 2,
+      "completeness": 0.5384615384615384,
+      "recall": 0.6452991452991453,
+      "precision": 0.1623931623931624,
+      "mrr": 0.5832451499118165,
+      "latency_ms_p50_p95": [
+        5422.43,
+        6104.3859999999995
+      ],
+      "cost": {
+        "embedding": {
+          "calls": 117,
+          "reported_tokens": {
+            "prompt_tokens": 4048,
+            "total_tokens": 4048
+          },
+          "usage_missing": 3
+        },
+        "milvus": {
+          "calls": 114,
+          "reported_tokens": {},
+          "usage_missing": 114
+        },
+        "rerank": {
+          "calls": 114,
+          "reported_tokens": {
+            "total_tokens": 1303188
+          },
+          "usage_missing": 2
+        },
+        "llm": {
+          "calls": 0,
+          "reported_tokens": {},
+          "usage_missing": 0
+        }
+      }
+    },
+    {
+      "arm": "A+D",
+      "subset": "multi",
+      "n": 45,
+      "failed": 2,
+      "degraded": 2,
+      "completeness": 0.15555555555555556,
+      "recall": 0.43333333333333335,
+      "precision": 0.17333333333333334,
+      "mrr": 0.5055820105820106,
+      "latency_ms_p50_p95": [
+        5409.16,
+        5852.0740000000005
+      ],
+      "cost": {
+        "embedding": {
+          "calls": 45,
+          "reported_tokens": {
+            "prompt_tokens": 2270,
+            "total_tokens": 2270
+          },
+          "usage_missing": 2
+        },
+        "milvus": {
+          "calls": 43,
+          "reported_tokens": {},
+          "usage_missing": 43
+        },
+        "rerank": {
+          "calls": 43,
+          "reported_tokens": {
+            "total_tokens": 531741
+          },
+          "usage_missing": 2
+        },
+        "llm": {
+          "calls": 0,
+          "reported_tokens": {},
+          "usage_missing": 0
+        }
+      }
+    },
+    {
+      "arm": "B",
+      "subset": "all",
+      "n": 117,
+      "failed": 6,
+      "degraded": 0,
+      "completeness": 0.5213675213675214,
+      "recall": 0.6196581196581197,
+      "precision": 0.15384615384615385,
+      "mrr": 0.5692952109618776,
+      "latency_ms_p50_p95": [
+        15553.88,
+        17086.825999999997
+      ],
+      "cost": {
+        "embedding": {
+          "calls": 344,
+          "reported_tokens": {
+            "prompt_tokens": 8769,
+            "total_tokens": 8769
+          },
+          "usage_missing": 6
+        },
+        "milvus": {
+          "calls": 338,
+          "reported_tokens": {},
+          "usage_missing": 338
+        },
+        "rerank": {
+          "calls": 111,
+          "reported_tokens": {
+            "total_tokens": 857466
+          },
+          "usage_missing": 0
+        },
+        "llm": {
+          "calls": 115,
+          "reported_tokens": {
+            "total_tokens": 14256,
+            "completion_tokens": 5362,
+            "prompt_tokens": 8894
+          },
+          "usage_missing": 0
+        }
+      }
+    },
+    {
+      "arm": "B",
+      "subset": "multi",
+      "n": 45,
+      "failed": 5,
+      "degraded": 0,
+      "completeness": 0.13333333333333333,
+      "recall": 0.3888888888888889,
+      "precision": 0.15555555555555556,
+      "mrr": 0.48412698412698413,
+      "latency_ms_p50_p95": [
+        15663.58,
+        17308.378
+      ],
+      "cost": {
+        "embedding": {
+          "calls": 128,
+          "reported_tokens": {
+            "prompt_tokens": 4470,
+            "total_tokens": 4470
+          },
+          "usage_missing": 5
+        },
+        "milvus": {
+          "calls": 123,
+          "reported_tokens": {},
+          "usage_missing": 123
+        },
+        "rerank": {
+          "calls": 40,
+          "reported_tokens": {
+            "total_tokens": 353219
+          },
+          "usage_missing": 0
+        },
+        "llm": {
+          "calls": 43,
+          "reported_tokens": {
+            "total_tokens": 6642,
+            "completion_tokens": 2571,
+            "prompt_tokens": 4071
+          },
+          "usage_missing": 0
+        }
+      }
+    },
+    {
+      "arm": "C",
+      "subset": "all",
+      "n": 117,
+      "failed": 12,
+      "degraded": 0,
+      "completeness": 0.5128205128205128,
+      "recall": 0.6111111111111112,
+      "precision": 0.15897435897435896,
+      "mrr": 0.5840930674264007,
+      "latency_ms_p50_p95": [
+        6908.28,
+        7782.143999999998
+      ],
+      "cost": {
+        "embedding": {
+          "calls": 117,
+          "reported_tokens": {
+            "prompt_tokens": 4093,
+            "total_tokens": 4093
+          },
+          "usage_missing": 2
+        },
+        "milvus": {
+          "calls": 115,
+          "reported_tokens": {},
+          "usage_missing": 115
+        },
+        "rerank": {
+          "calls": 0,
+          "reported_tokens": {},
+          "usage_missing": 0
+        },
+        "llm": {
+          "calls": 115,
+          "reported_tokens": {
+            "total_tokens": 875244,
+            "completion_tokens": 4474,
+            "prompt_tokens": 870770
+          },
+          "usage_missing": 2
+        }
+      }
+    },
+    {
+      "arm": "C",
+      "subset": "multi",
+      "n": 45,
+      "failed": 4,
+      "degraded": 0,
+      "completeness": 0.2222222222222222,
+      "recall": 0.4777777777777778,
+      "precision": 0.1911111111111111,
+      "mrr": 0.5624691358024692,
+      "latency_ms_p50_p95": [
+        6956.38,
+        7740.324
+      ],
+      "cost": {
+        "embedding": {
+          "calls": 45,
+          "reported_tokens": {
+            "prompt_tokens": 2315,
+            "total_tokens": 2315
+          },
+          "usage_missing": 1
+        },
+        "milvus": {
+          "calls": 44,
+          "reported_tokens": {},
+          "usage_missing": 44
+        },
+        "rerank": {
+          "calls": 0,
+          "reported_tokens": {},
+          "usage_missing": 0
+        },
+        "llm": {
+          "calls": 44,
+          "reported_tokens": {
+            "total_tokens": 346557,
+            "completion_tokens": 1694,
+            "prompt_tokens": 344863
+          },
+          "usage_missing": 2
+        }
+      }
+    }
+  ]
+}
