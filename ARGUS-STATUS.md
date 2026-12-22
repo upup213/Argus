@@ -1,5 +1,7 @@
 # Argus 当前现状
 
+2026-12-22 [双机 Redis 受控演练](deploy/evidence/asset-uat/20261222-redis-drill/summary.md) 关联和恢复通过，Redis 自动分析未通过。原 13 条规则已还原，活动告警为零，常驻库保留两条已恢复的演练事件。
+
 2026-12-22 [双机监控和真实拓扑回放](deploy/evidence/asset-uat/20261222-monitor/summary.md) 通过。常驻采集覆盖秒杀、Redis、MySQL、RabbitMQ 和 Argus Worker。真实拓扑与抓取标签已用模拟告警验证。自然发生的多服务告警和外部通知送达仍待验证。
 
 2026-12-22 [真实依赖联合验收](deploy/evidence/asset-uat/20261222-joint/summary.md) 已完成限定场景。双云、Prometheus、Loki、Ollama 同应用切换及独立监控本地送达通过。
