@@ -1,0 +1,18 @@
+backup releases/20261222-232920 80218
+UP ec7255c214445900a69159b164c56d8f69d63b798c92a2e8e923bf55f8d5b7d2 unchanged events 29
+queue gauges OK
+ trace_id=e3b1f205-fa85-40cb-9778-ea3ae480d821 path=/api/chat route=ASSET http_status=200 outcome=COMPLETE async_worker=false model=0 planner=0 executor=0 prometheus=0 loki=0
+ trace_id=0c0ab74e-1b9c-4830-aef7-d5fdc53ae24f path=/api/chat_stream route=ASSET http_status=200 outcome=COMPLETE async_worker=true model=0 planner=0 executor=0 prometheus=0 loki=0
+experience 0
+reports 9 related links 0
+assets 12 events 10
+review steps 44
+workspace assets, events, denied scope PASS
+/api/chat ac011e4a-cb3e-442c-8436-5c5876d78808 model intent and denied investigation PASS
+/api/chat_stream 37d719ba-4d28-4ede-adbc-9740ea89242c model intent and denied investigation PASS
+PASS
+
+trace_id=ac011e4a-cb3e-442c-8436-5c5876d78808 path=/api/chat route=DENIED http_status=200 outcome=COMPLETE async_worker=false model=1 planner=0 executor=0 prometheus=0 loki=0
+trace_id=37d719ba-4d28-4ede-adbc-9740ea89242c path=/api/chat_stream route=DENIED http_status=200 outcome=COMPLETE async_worker=true model=1 planner=0 executor=0 prometheus=0 loki=0
+trace_id=2bc7157b-b64a-4a29-8a97-4dcae66fe043 path=/api/chat_stream route=ASSET http_status=200 outcome=COMPLETE async_worker=true model=0 planner=0 executor=0 prometheus=0 loki=0
+trace_id=606578d4-5853-4aca-bdce-5e42025549e1 path=/api/chat route=ASSET http_status=200 outcome=COMPLETE async_worker=false model=0 planner=0 executor=0 prometheus=0 loki=0

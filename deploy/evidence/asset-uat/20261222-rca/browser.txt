@@ -1,0 +1,18 @@
+Chrome / isolated / 24ba416
+chat target no ask live PASS
+chat_stream target no ask live PASS
+chat resume 8a15103d-5087-4574-85b1-452d0f35c583 PASS
+chat_stream resume 4dd4edcf-dcd3-49a9-b32e-c369761944d0 PASS
+cancel PASS
+unsure PASS
+revocation PASS
+expiry PASS
+
+Workspace regression
+admin UI PASS
+chat scoped code, missing scope, missing code and manual PASS
+chat_stream scoped code, missing scope, missing code and manual PASS
+chat live samples PASS
+chat_stream live samples PASS
+model follow-up MODEL + PROMETHEUS PASS
+UI approval PASS
