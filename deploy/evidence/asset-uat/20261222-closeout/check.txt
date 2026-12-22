@@ -1,0 +1,19 @@
+investigator permissions restricted, 3 denied PASS
+approved c0b6778f-f0c2-466a-80e6-273621d3bf4b
+chat 040e070f-dcd0-4bb3-b05c-a08bf7793ced {} ask False
+chat 6877d96a-6e1b-481b-a275-f37c996159a0 {} ask False
+code verified chat
+chat 4f26f334-9085-4801-b9e3-36bb7f95ddf8 {'MODEL': 8, 'PLANNER': 7, 'EXECUTOR': 14, 'PROMETHEUS': 6, 'LOKI': 1} ask False
+model and live tools PASS
+chat_stream 515aa04d-5ed7-4e0e-bbf5-c31c5cbfeb13 {} ask False
+chat_stream 0f98d355-535b-4b10-8200-b4a14f166b00 {} ask False
+code verified chat_stream
+chat_stream ccbe009a-9a0e-45d2-bc00-2f61f22a702f {'MODEL': 5, 'PLANNER': 4, 'EXECUTOR': 6, 'PROMETHEUS': 2, 'LOKI': 1} ask False
+model and live tools PASS
+040e070f-dcd0-4bb3-b05c-a08bf7793ced path=/api/chat route=ASSET http_status=200 outcome=COMPLETE async_worker=false model=0 planner=0 executor=0 prometheus=0 loki=0
+6877d96a-6e1b-481b-a275-f37c996159a0 path=/api/chat route=ERROR_CODE http_status=200 outcome=COMPLETE async_worker=false model=0 planner=0 executor=0 prometheus=0 loki=0
+4f26f334-9085-4801-b9e3-36bb7f95ddf8 path=/api/chat route=WEB_RCA http_status=200 outcome=COMPLETE async_worker=false model=8 planner=7 executor=14 prometheus=6 loki=1
+515aa04d-5ed7-4e0e-bbf5-c31c5cbfeb13 path=/api/chat_stream route=ASSET http_status=200 outcome=COMPLETE async_worker=true model=0 planner=0 executor=0 prometheus=0 loki=0
+0f98d355-535b-4b10-8200-b4a14f166b00 path=/api/chat_stream route=ERROR_CODE http_status=200 outcome=COMPLETE async_worker=true model=0 planner=0 executor=0 prometheus=0 loki=0
+ccbe009a-9a0e-45d2-bc00-2f61f22a702f path=/api/chat_stream route=WEB_RCA http_status=200 outcome=COMPLETE async_worker=true model=5 planner=4 executor=6 prometheus=2 loki=1
+PASS

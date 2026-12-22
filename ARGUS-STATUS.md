@@ -1,5 +1,17 @@
 # Argus 当前现状
 
+## 2026-12-22 至 23 日（北京时间）蓝图收尾 · 已换版，部分现场验收待观察
+
+[本轮报告](deploy/evidence/asset-uat/20261222-closeout/summary.md) · [常驻请求](deploy/evidence/asset-uat/20261222-closeout/check.txt) · [隔离审计](deploy/evidence/asset-uat/20261222-closeout/audit.csv) · [真实模型对照](deploy/evidence/asset-uat/20261222-closeout/cases.csv)
+
+压测机当前应用提交 `481a03a2105834a5bdeadfd9058cf51b6afa65b6`，JAR SHA-256 为 `2b0c7e158eed0ed2f49796fd1339711e8c2c0ca61f9d3b8734116bcc67b7b625`。回退目录为 `/opt/argus/releases/20261223-000232`。原有 29 条事件保留。常驻 investigator 仅限 verified-51 只读调查，凭据只保存在服务器受限配置。以下旧版本记录均按当轮状态解读。
+
+- [x] 普通聊天与 SSE 的资产登记停用已完成影响预览、确认、取消、审计与并发复验。仅在隔离环境写入临时部署，未控制业务进程。
+- [x] 秒杀固定提交重建的 335 个文件内容与运行产物一致。已导入 18 条真实错误码，常驻两入口查码和后续调查均通过。两个包的整体摘要不同，保留事后内容映射的证据边界。
+- [x] 修订版召回、冲突与撤销经真实模型和隔离数据六组对照通过。独立 PostgreSQL 16 回归 237 项通过、6 项跳过，49 个 HTTP 场景全部通过。
+- [ ] 飞书仅一次验收消息获平台受理，未证实已读和真人回复。常驻自动外发关闭。
+- [ ] 尚无非演练事件。自然跨服务故障、真实通知及人工纠正后的自然召回、业务 traceId 与异常栈或锁等待关联，以及长期评测仍需现场证据。
+
 ## 2026-12-22 Web 自主调查与 Ask · 本轮通过
 
 [联合验收报告](deploy/evidence/asset-uat/20261222-rca/summary.md) · [请求级证据](deploy/evidence/asset-uat/20261222-rca/requests.csv)

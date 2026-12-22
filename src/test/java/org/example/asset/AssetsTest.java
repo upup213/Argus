@@ -51,7 +51,7 @@ class AssetsTest {
             db.execute("SET search_path TO " + schema);
             var init = new AlertingDatabaseConfiguration().alertingSchemaInitializer(ds);
             init.afterPropertiesSet();
-            db.execute("DROP TABLE asset_error_revocation, asset_error_candidate, asset_error_dictionary, asset_revision");
+            db.execute("DROP TABLE web_registry_disable, asset_error_revocation, asset_error_candidate, asset_error_dictionary, asset_revision");
             db.execute("INSERT INTO alert_events(id,event_key,fingerprint,alert_name,status,starts_at,first_received_at,last_received_at) VALUES(gen_random_uuid(),'a','f','a','firing',now(),now(),now())");
             init.afterPropertiesSet();
             init.afterPropertiesSet();

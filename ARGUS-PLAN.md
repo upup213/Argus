@@ -1,5 +1,17 @@
 # Argus 运维助手阶段计划
 
+## 2026-12-22 至 23 日（北京时间）蓝图收尾 · 已换版，部分现场验收待观察
+
+[本轮报告](deploy/evidence/asset-uat/20261222-closeout/summary.md) · [常驻请求](deploy/evidence/asset-uat/20261222-closeout/check.txt) · [隔离审计](deploy/evidence/asset-uat/20261222-closeout/audit.csv) · [真实模型对照](deploy/evidence/asset-uat/20261222-closeout/cases.csv)
+
+压测机当前应用提交 `481a03a2105834a5bdeadfd9058cf51b6afa65b6`，JAR SHA-256 为 `2b0c7e158eed0ed2f49796fd1339711e8c2c0ca61f9d3b8734116bcc67b7b625`。回退目录为 `/opt/argus/releases/20261223-000232`。原有 29 条事件保留。常驻 investigator 仅限 verified-51 只读调查，凭据只保存在服务器受限配置。以下旧版本记录均按当轮状态解读。
+
+- [x] 普通聊天与 SSE 的资产登记停用已完成影响预览、确认、取消、审计与并发复验。仅在隔离环境写入临时部署，未控制业务进程。
+- [x] 秒杀固定提交重建的 335 个文件内容与运行产物一致。已导入 18 条真实错误码，常驻两入口查码和后续调查均通过。两个包的整体摘要不同，保留事后内容映射的证据边界。
+- [x] 修订版召回、冲突与撤销经真实模型和隔离数据六组对照通过。独立 PostgreSQL 16 回归 237 项通过、6 项跳过，49 个 HTTP 场景全部通过。
+- [ ] 飞书仅一次验收消息获平台受理，未证实已读和真人回复。常驻自动外发关闭。
+- [ ] 尚无非演练事件。自然跨服务故障、真实通知及人工纠正后的自然召回、业务 traceId 与异常栈或锁等待关联，以及长期评测仍需现场证据。
+
 ## 2026-12-22 Web 自主调查与 Ask · 本轮通过
 
 [联合验收报告](deploy/evidence/asset-uat/20261222-rca/summary.md) · [请求级证据](deploy/evidence/asset-uat/20261222-rca/requests.csv)
@@ -23,9 +35,9 @@
 
 当时压测机常驻应用更新至 `7bda145d0f0c694e02a6192ef2af9e55b4f0cf45`。已修复无服务范围的数字查码猜测，以及知识中心加载期间切换导致待审列表漏查。真实 Chrome、49 个 HTTP 场景和独立 PostgreSQL 16 回归通过。第九阶段的功能验收与全蓝图验收分别记录。
 
-- [ ] 补聊天变更预览、影响提示、二次确认及审计。现状只拒绝变更。
-- [ ] 将业务产物绑定可信 Git 提交，验真实 40400。常驻模型意图已启用，仍需指定有调查权限的常驻账号验证正向追问。
-- [ ] 补齐自然关联告警、飞书实际送达和回复、纠正后再召回及持续评测。外部通知另行授权。
+- [x] 聊天停用资产登记已提供影响预览、二次确认及审计。服务操作继续拒绝。
+- [x] 通过固定 Git 提交重建逐项核对业务产物，验证真实 40400 及常驻调查账号正向追问。
+- [ ] 纠正后再召回已通过隔离对照。自然关联告警、飞书真人回执和长期评测待补。单条测试消息授权已使用。
 
 ## 第九阶段 · Argus 统一运维工作台（2026-12-22 开始）
 
@@ -153,7 +165,7 @@
 
 5.2 复用 5.1 的稳定 ID 增加依赖边、候选导入审核和管理页面，验收跨机中间件与迁移历史。5.3 按部署版本关联授权 Git 仓库，完成错误码同步、精确查询、冲突处理与回滚。以下清单覆盖整个第五阶段。
 
-5.3 已实现按固定 Git 提交导出 Java 错误码、按部署修订人工导入、精确及历史查询。本地真实秒杀仓库的 40400 已通过隔离 HTTP 验证，见 [5.3 操作说明](ARGUS-ERROR-CODES-53.md)和[查询证据](deploy/evidence/asset-uat/20261218-error-code/source-lookup.json)。请求级只读查码工具、同步审核及撤回 API 已通过隔离验证。管理页已通过本地 Chrome 验收，可信正式提交映射和远端 Git 同步仍待推进。
+5.3 已实现按固定 Git 提交导出 Java 错误码、按部署修订人工导入、精确及历史查询。本地真实秒杀仓库的 40400 已通过隔离 HTTP 验证，见 [5.3 操作说明](ARGUS-ERROR-CODES-53.md)和[查询证据](deploy/evidence/asset-uat/20261218-error-code/source-lookup.json)。请求级只读查码工具、同步审核及撤回 API 已通过隔离验证。管理页已通过本地 Chrome 验收，本轮补充业务机 Git 固定提交和运行包内容比对，自动远端同步仍待推进。
 
 #### Tasklist
 - [x] 将版本化错误码查询封装成请求级只读工具 `lookupErrorCode`。隔离 PostgreSQL 用例 CODE-03 通过。
@@ -162,7 +174,7 @@
 - [x] 增加错误词典撤回和审计。隔离验证共 45 项 HTTP 用例通过，见 [CODE-06](deploy/evidence/asset-uat/20261218-error-sync/revocation-case.json)。
 - [x] 管理页接入词典候选提交、列表、审核及撤回，并通过 [页面请求契约测试](deploy/test_asset_error_admin.cjs)。
 - [x] 在真实 Chrome 中验证词典管理页与隔离应用端到端交互。见 [浏览器结果](deploy/evidence/asset-uat/20261218-error-admin-browser/result.json)和[查码终态](deploy/evidence/asset-uat/20261218-error-admin-browser/request-evidence.log)。
-- [ ] 将正式秒杀产物摘要绑定到可信 Git 提交。双机只读检查已执行，当前产物缺少可信提交映射，见[核验报告](deploy/evidence/asset-uat/20261218-error-sync/deployment-commit.md)。
+- [x] 秒杀测试产物与固定 Git 提交建立事后内容映射。保留[早期核验](deploy/evidence/asset-uat/20261218-error-sync/deployment-commit.md)和[本轮差异摘要](deploy/evidence/asset-uat/20261222-closeout/service-build.json)。原始构建未写入 Git 元数据。
 - [ ] 在现有 PostgreSQL 建立主机、服务、别名、部署实例、依赖、仓库、观测标签和版本化错误码表。服务通过实例关联主机，凭据只保存引用。
 - [ ] 提供管理 API 和页面，支持新增、列表、详情、修改、停用、恢复、审计和引用检查。Agent 默认只读，变更需要授权和确认。
 - [ ] 从部署清单、Prometheus 和授权只读 Git 仓库导入候选记录。按部署版本提取 ErrorCode.java 等定义，展示仓库、路径、提交和差异。人工覆盖保留来源，冲突待审核。

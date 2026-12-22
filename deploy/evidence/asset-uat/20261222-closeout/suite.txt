@@ -1,0 +1,43 @@
+chat 37446a3d-c72e-46a5-aa3e-6196cd613306 {'MODEL': 1} 5452ab7a-140b-4a5e-b007-41cb1b78d91c DEPLOYMENT
+chat d9c5bc93-9331-47bf-92a3-e1e16956affe {} 5452ab7a-140b-4a5e-b007-41cb1b78d91c None
+chat 22785c49-09f8-402a-a8ba-2e650653e337 {'MODEL': 1} 2d1ee403-830e-4728-bedd-3b6442892ebf DEPLOYMENT
+chat 5d7795cd-0905-4581-b990-6e88b77873ac {'PLANNER': 4, 'MODEL': 4, 'EXECUTOR': 6, 'PROMETHEUS': 3} 2d1ee403-830e-4728-bedd-3b6442892ebf None
+no target, empty options, unsure, manual deployment, missing logs PASS
+chat 989c5210-daf2-4ea8-bf55-e5f6c2eb7803 {} None None
+chat 567e4dc0-77af-4a37-a42c-6aa7dae1eec7 {'MODEL': 5, 'PLANNER': 4, 'EXECUTOR': 6, 'PROMETHEUS': 2, 'LOKI': 1} 31244f30-ec1a-4430-a72e-96e4bdfc3944 None
+chat_stream 6f0c47e9-4715-4779-9c31-e6e5b1b019ef {} None None
+chat_stream 1246e897-db3b-4f9a-b1be-772e73459287 {'MODEL': 5, 'PLANNER': 4, 'EXECUTOR': 6, 'PROMETHEUS': 2, 'LOKI': 1} b2a7d828-493e-4fa1-b28d-a9823f0eb4ab None
+chat 0a739598-6474-4467-a09b-b9fef20a6fd8 {'MODEL': 1} None None
+chat a130af75-6eda-4c66-ba58-5c86576da0b4 {'MODEL': 1, 'PROMETHEUS': 1} None None
+chat a2f60b34-0521-4ff1-8c5b-f89d27ab8c46 {} None None
+chat e653cba0-174e-464d-9ab9-d1181bb2f6ea {'MODEL': 11, 'PLANNER': 10, 'EXECUTOR': 18, 'PROMETHEUS': 8, 'LOKI': 1} 0e117ca6-4375-4172-a920-d9c9cd28f5be None
+chat_stream 8ad7a9f2-2d02-482b-973b-41477e186a64 {} None None
+chat_stream e17c78de-4f28-4f8e-b4d4-bc2e142fc386 {'MODEL': 1} ff6c0e4d-c620-4f47-ae8f-1fad17aa5cbc INCIDENT
+chat 40d68e0c-fc5d-469a-bbf2-5e6a7889f92c {'PLANNER': 7, 'MODEL': 7, 'EXECUTOR': 14, 'PROMETHEUS': 6, 'LOKI': 1} ff6c0e4d-c620-4f47-ae8f-1fad17aa5cbc None
+PASS
+chat aa8f1790-029a-426e-bebb-9fd92766c57a {} None None
+chat 9899ecd1-56ca-4b9d-8883-d3aa3f7f2705 {'MODEL': 1} 157b8c6f-c694-46b2-826d-fae7e1765ec5 INCIDENT
+chat be0039a5-4e22-43fa-9f71-f7625aeddbfe {} None None
+chat 1914af8b-a1b7-43de-b943-87f9b1ff9eaf {} None None
+chat c50f0278-b13b-42e1-ba11-b97d8226e358 {} None None
+chat bc93fc5f-c4b9-466f-96ab-058fed9557ef {} None None
+chat 045e6112-9cee-441c-9140-d2b148bdf4c4 {} None None
+scope, actor, session, version, option PASS
+chat_stream a092d3c9-69d5-4162-9e6d-bbbda77ffc88 {} None None
+chat 570cb53c-2ecf-4555-8963-4793bf70a9f4 {'PLANNER': 7, 'MODEL': 7, 'EXECUTOR': 14, 'PROMETHEUS': 6, 'LOKI': 1} 157b8c6f-c694-46b2-826d-fae7e1765ec5 None
+duplicate PASS
+chat 7526d007-895b-4c73-97fe-8a73128ced5b {} None None
+chat 4d3a85e3-a070-4025-a375-59f0bdb77c95 {'MODEL': 1} 867847d0-aa27-4229-a175-0ad78d959915 INCIDENT
+chat_stream 1a59f1dc-5cb0-47eb-b3ec-81125351722f {} None None
+revoked PASS
+chat 76f02c69-5630-4224-9f65-4d5cee59983f {} None None
+expired PASS
+chat c7c5976c-c06b-4eeb-81b5-4767ca1bc098 {} None None
+chat 971232d5-f46b-4c3d-86c9-87b57f7d5fa9 {'MODEL': 1} 6c5440d7-1bf9-409c-84f6-8f7befe029eb INCIDENT
+chat c3e4d28e-f21e-4caf-bdf0-03e36d9a7dbf {} 6c5440d7-1bf9-409c-84f6-8f7befe029eb None
+changed PASS
+chat_stream feb05d0e-f311-446c-95ef-a70fc16ba281 {} None None
+chat_stream 58d1e77e-6df1-40c7-a079-45442ad2c417 {'MODEL': 1} eee97254-4390-4f5b-9e48-fabd3ef9d430 INCIDENT
+chat_stream 5d98e859-9518-4eab-be80-6407a6f0a467 {'PLANNER': 4, 'MODEL': 4, 'EXECUTOR': 6, 'PROMETHEUS': 2, 'LOKI': 1} eee97254-4390-4f5b-9e48-fabd3ef9d430 None
+unsure PASS
+terminal evidence matches 34 requests PASS

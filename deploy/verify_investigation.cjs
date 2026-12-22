@@ -113,6 +113,27 @@ const { chromium } = require("../frontend/node_modules/playwright");
     await click("启用并恢复本地历史");
     await see("停用并删除本地历史");
     for (const mode of ["chat", "chat_stream"]) {
+      if (process.argv[3] === "registry") {
+        stage = mode + " registry";
+        await click("新建对话");
+        await page.getByLabel("会话模式").selectOption(mode);
+        await send("Redis 部署在哪？");
+        await see("deployment-redis-01");
+        await send("把旧实例停用");
+        const box = page.locator(".disable-card").last();
+        assert.match(await box.innerText(), /deployment-redis-01/);
+        await click("取消停用");
+        await see("已取消，资产登记未变更");
+        const id = mode === "chat" ? "ui-old-chat" : "ui-old-stream";
+        await send("停用部署 ID " + id + " 的资产登记");
+        await see("停用资产登记 · " + id);
+        assert.match(await box.innerText(), /剩余 .* 个有效实例/);
+        await click("确认停用登记");
+        await see("已停用 verified-51/" + id);
+        assert.equal(await box.getByRole("button").count(), 0);
+        console.log(stage, "previous cancel, named confirmation PASS");
+        continue;
+      }
       stage = mode + " target";
       await start(mode);
       if (process.argv[3] === "single") {
@@ -151,7 +172,7 @@ const { chromium } = require("../frontend/node_modules/playwright");
       assert.equal(await page.locator("article").count(), 6);
       console.log(stage, ask.taskId, "PASS");
     }
-    if (process.argv[3] !== "single") {
+    if (!["single","registry"].includes(process.argv[3])) {
       stage = "cancel";
       await start("chat_stream");
       await click("取消调查");

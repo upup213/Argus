@@ -56,7 +56,7 @@ def verify(jar, fixture, automatic=False, memory=False, real_model=False):
                 assert len(rows) == 6, 'Incomplete model evaluation'
                 return dict(sha256=hashlib.sha256(jar.read_bytes()).hexdigest(),
                             fixtureSha256=hashlib.sha256(fixture.read_bytes()).hexdigest(),
-                            rows=rows, cleaned=True, postgres='16', model='real DashScope',
+                            rows=rows, historyVersion=2, cleaned=True, postgres='16', model='real DashScope',
                             telemetry='loopback metrics and synthetic logs')
             if memory:
                 if 'INCIDENT_RECALL_PASS' not in output or 'INCIDENT_RECALL_SUPERVISOR_PASS' not in output:

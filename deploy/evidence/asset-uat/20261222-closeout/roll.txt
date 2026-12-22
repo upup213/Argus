@@ -1,0 +1,13 @@
+backup releases/20261223-000232 82081
+UP 2b0c7e158eed0ed2f49796fd1339711e8c2c0ca61f9d3b8734116bcc67b7b625 unchanged events 29
+queue gauges OK
+ trace_id=d2f7e2d7-e4fc-46cd-a57c-ef925d7df910 path=/api/chat route=ASSET http_status=200 outcome=COMPLETE async_worker=false model=0 planner=0 executor=0 prometheus=0 loki=0
+ trace_id=5d032ceb-7900-41bb-b0f2-ccc16a6a2341 path=/api/chat_stream route=ASSET http_status=200 outcome=COMPLETE async_worker=true model=0 planner=0 executor=0 prometheus=0 loki=0
+experience 0
+reports 9 related links 0
+assets 12 events 10
+review steps 44
+workspace assets, events, denied scope PASS
+/api/chat 5db67690-d6f1-4631-a059-f1982d6535c1 model intent and denied investigation PASS
+/api/chat_stream ded6ef39-a69e-40b0-a798-b85b4191dce3 model intent and denied investigation PASS
+PASS

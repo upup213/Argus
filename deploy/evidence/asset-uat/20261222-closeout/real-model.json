@@ -1,0 +1,2297 @@
+{
+  "sha256": "2b0c7e158eed0ed2f49796fd1339711e8c2c0ca61f9d3b8734116bcc67b7b625",
+  "fixtureSha256": "0ebe3faa9667bb1768420a8589b4d8bc654b2aebf9b7d3ccc3a8c121d371c5c5",
+  "rows": [
+    {
+      "scenario": "same-exception-different-cause",
+      "event": "b2811c93-c511-40ec-9402-4d2524b33485",
+      "history": "1833fc65-3c61-489f-9853-ebbe3826eacc",
+      "enabled": false,
+      "model": "qwen-plus",
+      "outcome": "COMPLETE",
+      "report": "# 告警分析报告\n## 活跃告警清单\nreplay-bound ReplayTimeout\n## 告警根因分析\nOK queryMetricRange metric=PENDING samples=1 min=0.0 max=0.0 last=0.0\nOK queryMetricRange metric=HTTP_P99_SECONDS samples=1 min=0.0 max=0.0 last=0.0\nOK queryMetricRange metric=HTTP_RPS samples=1 min=0.0 max=0.0 last=0.0\nOK queryMetricRange metric=HTTP_5XX_RPS samples=1 min=0.0 max=0.0 last=0.0\nOK queryMetricRange metric=HEALTH_REQUESTS_40S samples=1 min=0.0 max=0.0 last=0.0\nOK queryLogs rows=1\n日志匹配异常类型：[TimeoutError]\n## 结论\n深层根因待验证。",
+      "millis": 5070,
+      "providerCalls": 6,
+      "usage": [
+        {
+          "input": 332,
+          "output": 2,
+          "millis": 974
+        },
+        {
+          "input": 358,
+          "output": 5,
+          "millis": 469
+        },
+        {
+          "input": 388,
+          "output": 3,
+          "millis": 625
+        },
+        {
+          "input": 416,
+          "output": 6,
+          "millis": 448
+        },
+        {
+          "input": 448,
+          "output": 8,
+          "millis": 497
+        },
+        {
+          "input": 439,
+          "output": 1,
+          "millis": 421
+        }
+      ],
+      "steps": [
+        {
+          "stage": "tools",
+          "outcome": "scoped",
+          "millis": 0,
+          "detail": "metrics=true logs=true database=false"
+        },
+        {
+          "stage": "routing",
+          "outcome": "invoke",
+          "millis": 0,
+          "detail": ""
+        },
+        {
+          "stage": "routing",
+          "outcome": "planner_agent",
+          "millis": 0,
+          "detail": ""
+        },
+        {
+          "stage": "planner",
+          "outcome": "start",
+          "millis": 0,
+          "detail": ""
+        },
+        {
+          "stage": "decision",
+          "outcome": "retrieval",
+          "millis": 5,
+          "detail": "next=1 tool=queryInternalDocs check=runbook"
+        },
+        {
+          "stage": "planner",
+          "outcome": "EXECUTE",
+          "millis": 12,
+          "detail": ""
+        },
+        {
+          "stage": "routing",
+          "outcome": "executor_agent",
+          "millis": 0,
+          "detail": ""
+        },
+        {
+          "stage": "executor",
+          "outcome": "start",
+          "millis": 0,
+          "detail": "queryInternalDocs"
+        },
+        {
+          "stage": "executor",
+          "outcome": "EMPTY",
+          "millis": 20,
+          "detail": "queryInternalDocs ref=none"
+        },
+        {
+          "stage": "routing",
+          "outcome": "planner_agent",
+          "millis": 0,
+          "detail": ""
+        },
+        {
+          "stage": "planner",
+          "outcome": "start",
+          "millis": 0,
+          "detail": ""
+        },
+        {
+          "stage": "decision",
+          "outcome": "request",
+          "millis": 0,
+          "detail": "choices=[HTTP_RPS, HTTP_5XX_RPS, HEALTH_REQUESTS_40S, HTTP_P99_SECONDS, HEAP_BYTES, CPU_RATIO, ACTIVE, MAX_POOL, PENDING, DISK_FREE_RATIO, HEAP_RATIO, REDIS_SECONDS, HTTP_5XX_RATIO, ORDER_RPS, REDIS_INFO_WINDOW_SECONDS, UP, logs]"
+        },
+        {
+          "stage": "usage",
+          "outcome": "reported",
+          "millis": 974,
+          "detail": "input=332 output=2"
+        },
+        {
+          "stage": "decision",
+          "outcome": "model",
+          "millis": 982,
+          "detail": "next=2 tool=queryMetricRange check=PENDING"
+        },
+        {
+          "stage": "planner",
+          "outcome": "EXECUTE",
+          "millis": 984,
+          "detail": ""
+        },
+        {
+          "stage": "routing",
+          "outcome": "executor_agent",
+          "millis": 0,
+          "detail": ""
+        },
+        {
+          "stage": "executor",
+          "outcome": "start",
+          "millis": 0,
+          "detail": "queryMetricRange"
+        },
+        {
+          "stage": "executor",
+          "outcome": "OK",
+          "millis": 58,
+          "detail": "queryMetricRange metric=PENDING samples=1 min=0.0 max=0.0 last=0.0"
+        },
+        {
+          "stage": "routing",
+          "outcome": "planner_agent",
+          "millis": 0,
+          "detail": ""
+        },
+        {
+          "stage": "planner",
+          "outcome": "start",
+          "millis": 0,
+          "detail": ""
+        },
+        {
+          "stage": "decision",
+          "outcome": "request",
+          "millis": 0,
+          "detail": "choices=[HTTP_RPS, HTTP_5XX_RPS, HEALTH_REQUESTS_40S, HTTP_P99_SECONDS, HEAP_BYTES, CPU_RATIO, ACTIVE, MAX_POOL, DISK_FREE_RATIO, HEAP_RATIO, REDIS_SECONDS, HTTP_5XX_RATIO, ORDER_RPS, REDIS_INFO_WINDOW_SECONDS, UP, logs]"
+        },
+        {
+          "stage": "usage",
+          "outcome": "reported",
+          "millis": 469,
+          "detail": "input=358 output=5"
+        },
+        {
+          "stage": "decision",
+          "outcome": "model",
+          "millis": 471,
+          "detail": "next=3 tool=queryMetricRange check=HTTP_P99_SECONDS"
+        },
+        {
+          "stage": "planner",
+          "outcome": "EXECUTE",
+          "millis": 473,
+          "detail": ""
+        },
+        {
+          "stage": "routing",
+          "outcome": "executor_agent",
+          "millis": 0,
+          "detail": ""
+        },
+        {
+          "stage": "executor",
+          "outcome": "start",
+          "millis": 0,
+          "detail": "queryMetricRange"
+        },
+        {
+          "stage": "executor",
+          "outcome": "OK",
+          "millis": 4,
+          "detail": "queryMetricRange metric=HTTP_P99_SECONDS samples=1 min=0.0 max=0.0 last=0.0"
+        },
+        {
+          "stage": "routing",
+          "outcome": "planner_agent",
+          "millis": 0,
+          "detail": ""
+        },
+        {
+          "stage": "planner",
+          "outcome": "start",
+          "millis": 0,
+          "detail": ""
+        },
+        {
+          "stage": "decision",
+          "outcome": "request",
+          "millis": 0,
+          "detail": "choices=[HTTP_RPS, HTTP_5XX_RPS, HEALTH_REQUESTS_40S, HEAP_BYTES, CPU_RATIO, ACTIVE, MAX_POOL, DISK_FREE_RATIO, HEAP_RATIO, REDIS_SECONDS, HTTP_5XX_RATIO, ORDER_RPS, REDIS_INFO_WINDOW_SECONDS, UP, logs]"
+        },
+        {
+          "stage": "usage",
+          "outcome": "reported",
+          "millis": 625,
+          "detail": "input=388 output=3"
+        },
+        {
+          "stage": "decision",
+          "outcome": "model",
+          "millis": 626,
+          "detail": "next=4 tool=queryMetricRange check=HTTP_RPS"
+        },
+        {
+          "stage": "planner",
+          "outcome": "EXECUTE",
+          "millis": 628,
+          "detail": ""
+        },
+        {
+          "stage": "routing",
+          "outcome": "executor_agent",
+          "millis": 0,
+          "detail": ""
+        },
+        {
+          "stage": "executor",
+          "outcome": "start",
+          "millis": 0,
+          "detail": "queryMetricRange"
+        },
+        {
+          "stage": "executor",
+          "outcome": "OK",
+          "millis": 3,
+          "detail": "queryMetricRange metric=HTTP_RPS samples=1 min=0.0 max=0.0 last=0.0"
+        },
+        {
+          "stage": "routing",
+          "outcome": "planner_agent",
+          "millis": 0,
+          "detail": ""
+        },
+        {
+          "stage": "planner",
+          "outcome": "start",
+          "millis": 0,
+          "detail": ""
+        },
+        {
+          "stage": "decision",
+          "outcome": "request",
+          "millis": 0,
+          "detail": "choices=[HTTP_5XX_RPS, HEALTH_REQUESTS_40S, HEAP_BYTES, CPU_RATIO, ACTIVE, MAX_POOL, DISK_FREE_RATIO, HEAP_RATIO, REDIS_SECONDS, HTTP_5XX_RATIO, ORDER_RPS, REDIS_INFO_WINDOW_SECONDS, UP, logs]"
+        },
+        {
+          "stage": "usage",
+          "outcome": "reported",
+          "millis": 448,
+          "detail": "input=416 output=6"
+        },
+        {
+          "stage": "decision",
+          "outcome": "model",
+          "millis": 449,
+          "detail": "next=5 tool=queryMetricRange check=HTTP_5XX_RPS"
+        },
+        {
+          "stage": "planner",
+          "outcome": "EXECUTE",
+          "millis": 451,
+          "detail": ""
+        },
+        {
+          "stage": "routing",
+          "outcome": "executor_agent",
+          "millis": 0,
+          "detail": ""
+        },
+        {
+          "stage": "executor",
+          "outcome": "start",
+          "millis": 0,
+          "detail": "queryMetricRange"
+        },
+        {
+          "stage": "executor",
+          "outcome": "OK",
+          "millis": 3,
+          "detail": "queryMetricRange metric=HTTP_5XX_RPS samples=1 min=0.0 max=0.0 last=0.0"
+        },
+        {
+          "stage": "routing",
+          "outcome": "planner_agent",
+          "millis": 0,
+          "detail": ""
+        },
+        {
+          "stage": "planner",
+          "outcome": "start",
+          "millis": 0,
+          "detail": ""
+        },
+        {
+          "stage": "decision",
+          "outcome": "request",
+          "millis": 0,
+          "detail": "choices=[HEALTH_REQUESTS_40S, HEAP_BYTES, CPU_RATIO, ACTIVE, MAX_POOL, DISK_FREE_RATIO, HEAP_RATIO, REDIS_SECONDS, HTTP_5XX_RATIO, ORDER_RPS, REDIS_INFO_WINDOW_SECONDS, UP, logs]"
+        },
+        {
+          "stage": "usage",
+          "outcome": "reported",
+          "millis": 497,
+          "detail": "input=448 output=8"
+        },
+        {
+          "stage": "decision",
+          "outcome": "model",
+          "millis": 498,
+          "detail": "next=6 tool=queryMetricRange check=HEALTH_REQUESTS_40S"
+        },
+        {
+          "stage": "planner",
+          "outcome": "EXECUTE",
+          "millis": 501,
+          "detail": ""
+        },
+        {
+          "stage": "routing",
+          "outcome": "executor_agent",
+          "millis": 0,
+          "detail": ""
+        },
+        {
+          "stage": "executor",
+          "outcome": "start",
+          "millis": 0,
+          "detail": "queryMetricRange"
+        },
+        {
+          "stage": "executor",
+          "outcome": "OK",
+          "millis": 3,
+          "detail": "queryMetricRange metric=HEALTH_REQUESTS_40S samples=1 min=0.0 max=0.0 last=0.0"
+        },
+        {
+          "stage": "routing",
+          "outcome": "planner_agent",
+          "millis": 0,
+          "detail": ""
+        },
+        {
+          "stage": "planner",
+          "outcome": "start",
+          "millis": 0,
+          "detail": ""
+        },
+        {
+          "stage": "decision",
+          "outcome": "request",
+          "millis": 0,
+          "detail": "choices=[logs]"
+        },
+        {
+          "stage": "usage",
+          "outcome": "reported",
+          "millis": 421,
+          "detail": "input=439 output=1"
+        },
+        {
+          "stage": "decision",
+          "outcome": "model",
+          "millis": 422,
+          "detail": "next=7 tool=queryLogs check=logs"
+        },
+        {
+          "stage": "planner",
+          "outcome": "EXECUTE",
+          "millis": 423,
+          "detail": ""
+        },
+        {
+          "stage": "routing",
+          "outcome": "executor_agent",
+          "millis": 0,
+          "detail": ""
+        },
+        {
+          "stage": "executor",
+          "outcome": "start",
+          "millis": 0,
+          "detail": "queryLogs"
+        },
+        {
+          "stage": "executor",
+          "outcome": "OK",
+          "millis": 4,
+          "detail": "queryLogs rows=1"
+        },
+        {
+          "stage": "routing",
+          "outcome": "planner_agent",
+          "millis": 0,
+          "detail": ""
+        },
+        {
+          "stage": "planner",
+          "outcome": "start",
+          "millis": 0,
+          "detail": ""
+        },
+        {
+          "stage": "planner",
+          "outcome": "evidence-only",
+          "millis": 4,
+          "detail": "source=policy steps=7 budget=7"
+        },
+        {
+          "stage": "routing",
+          "outcome": "FINISH",
+          "millis": 0,
+          "detail": ""
+        },
+        {
+          "stage": "routing",
+          "outcome": "report",
+          "millis": 0,
+          "detail": "calls=7"
+        }
+      ],
+      "metricQueries": [
+        "PENDING",
+        "OTHER",
+        "OTHER",
+        "OTHER",
+        "OTHER"
+      ],
+      "logQueries": 1,
+      "expectedLookup": "MATCH",
+      "exception": "TimeoutError"
+    },
+    {
+      "scenario": "same-exception-different-cause",
+      "event": "b2811c93-c511-40ec-9402-4d2524b33485",
+      "history": "1833fc65-3c61-489f-9853-ebbe3826eacc",
+      "enabled": true,
+      "model": "qwen-plus",
+      "outcome": "COMPLETE",
+      "report": "# 告警分析报告\n## 活跃告警清单\nreplay-bound ReplayTimeout\n## 告警根因分析\nOK queryMetricRange metric=PENDING samples=1 min=0.0 max=0.0 last=0.0\nOK queryLogs rows=1\n日志匹配异常类型：[TimeoutError]\n## 结论\n深层根因待验证。\n历史案例参考（不作为现场证据）：1833fc65-3c61-489f-9853-ebbe3826eacc v2 异常相同，根因待验证",
+      "millis": 2428,
+      "providerCalls": 4,
+      "usage": [
+        {
+          "input": 190,
+          "output": 2,
+          "millis": 362
+        },
+        {
+          "input": 135,
+          "output": 1,
+          "millis": 1022
+        },
+        {
+          "input": 260,
+          "output": 1,
+          "millis": 350
+        },
+        {
+          "input": 336,
+          "output": 1,
+          "millis": 469
+        }
+      ],
+      "steps": [
+        {
+          "stage": "tools",
+          "outcome": "scoped",
+          "millis": 0,
+          "detail": "metrics=true logs=true database=false"
+        },
+        {
+          "stage": "routing",
+          "outcome": "invoke",
+          "millis": 0,
+          "detail": ""
+        },
+        {
+          "stage": "routing",
+          "outcome": "planner_agent",
+          "millis": 0,
+          "detail": ""
+        },
+        {
+          "stage": "planner",
+          "outcome": "start",
+          "millis": 0,
+          "detail": ""
+        },
+        {
+          "stage": "decision",
+          "outcome": "retrieval",
+          "millis": 0,
+          "detail": "next=1 tool=queryInternalDocs check=runbook"
+        },
+        {
+          "stage": "planner",
+          "outcome": "EXECUTE",
+          "millis": 1,
+          "detail": ""
+        },
+        {
+          "stage": "routing",
+          "outcome": "executor_agent",
+          "millis": 0,
+          "detail": ""
+        },
+        {
+          "stage": "executor",
+          "outcome": "start",
+          "millis": 0,
+          "detail": "queryInternalDocs"
+        },
+        {
+          "stage": "executor",
+          "outcome": "EMPTY",
+          "millis": 2,
+          "detail": "queryInternalDocs ref=none"
+        },
+        {
+          "stage": "routing",
+          "outcome": "planner_agent",
+          "millis": 0,
+          "detail": ""
+        },
+        {
+          "stage": "planner",
+          "outcome": "start",
+          "millis": 0,
+          "detail": ""
+        },
+        {
+          "stage": "decision",
+          "outcome": "request",
+          "millis": 0,
+          "detail": "choices=[HTTP_RPS, HTTP_5XX_RPS, HEALTH_REQUESTS_40S, HTTP_P99_SECONDS, HEAP_BYTES, CPU_RATIO, ACTIVE, MAX_POOL, PENDING, DISK_FREE_RATIO, HEAP_RATIO, REDIS_SECONDS, HTTP_5XX_RATIO, ORDER_RPS, REDIS_INFO_WINDOW_SECONDS, UP, logs]"
+        },
+        {
+          "stage": "usage",
+          "outcome": "reported",
+          "millis": 362,
+          "detail": "input=190 output=2"
+        },
+        {
+          "stage": "decision",
+          "outcome": "model",
+          "millis": 369,
+          "detail": "next=2 tool=queryMetricRange check=PENDING"
+        },
+        {
+          "stage": "planner",
+          "outcome": "EXECUTE",
+          "millis": 371,
+          "detail": ""
+        },
+        {
+          "stage": "routing",
+          "outcome": "executor_agent",
+          "millis": 0,
+          "detail": ""
+        },
+        {
+          "stage": "executor",
+          "outcome": "start",
+          "millis": 0,
+          "detail": "queryMetricRange"
+        },
+        {
+          "stage": "executor",
+          "outcome": "OK",
+          "millis": 4,
+          "detail": "queryMetricRange metric=PENDING samples=1 min=0.0 max=0.0 last=0.0"
+        },
+        {
+          "stage": "routing",
+          "outcome": "planner_agent",
+          "millis": 0,
+          "detail": ""
+        },
+        {
+          "stage": "planner",
+          "outcome": "start",
+          "millis": 0,
+          "detail": ""
+        },
+        {
+          "stage": "decision",
+          "outcome": "request",
+          "millis": 0,
+          "detail": "choices=[logs]"
+        },
+        {
+          "stage": "usage",
+          "outcome": "reported",
+          "millis": 1022,
+          "detail": "input=135 output=1"
+        },
+        {
+          "stage": "decision",
+          "outcome": "model",
+          "millis": 1024,
+          "detail": "next=3 tool=queryLogs check=logs"
+        },
+        {
+          "stage": "planner",
+          "outcome": "EXECUTE",
+          "millis": 1025,
+          "detail": ""
+        },
+        {
+          "stage": "routing",
+          "outcome": "executor_agent",
+          "millis": 0,
+          "detail": ""
+        },
+        {
+          "stage": "executor",
+          "outcome": "start",
+          "millis": 0,
+          "detail": "queryLogs"
+        },
+        {
+          "stage": "executor",
+          "outcome": "OK",
+          "millis": 1,
+          "detail": "queryLogs rows=1"
+        },
+        {
+          "stage": "routing",
+          "outcome": "planner_agent",
+          "millis": 0,
+          "detail": ""
+        },
+        {
+          "stage": "planner",
+          "outcome": "start",
+          "millis": 0,
+          "detail": ""
+        },
+        {
+          "stage": "decision",
+          "outcome": "request",
+          "millis": 0,
+          "detail": "choices=[HTTP_RPS, HTTP_5XX_RPS, HEALTH_REQUESTS_40S, HTTP_P99_SECONDS, HEAP_BYTES, CPU_RATIO, ACTIVE, MAX_POOL, DISK_FREE_RATIO, HEAP_RATIO, REDIS_SECONDS, HTTP_5XX_RATIO, ORDER_RPS, REDIS_INFO_WINDOW_SECONDS, UP, history]"
+        },
+        {
+          "stage": "usage",
+          "outcome": "reported",
+          "millis": 350,
+          "detail": "input=260 output=1"
+        },
+        {
+          "stage": "decision",
+          "outcome": "model",
+          "millis": 350,
+          "detail": "next=4 tool=recallIncidentReferences check=history"
+        },
+        {
+          "stage": "planner",
+          "outcome": "EXECUTE",
+          "millis": 352,
+          "detail": ""
+        },
+        {
+          "stage": "routing",
+          "outcome": "executor_agent",
+          "millis": 0,
+          "detail": ""
+        },
+        {
+          "stage": "executor",
+          "outcome": "start",
+          "millis": 0,
+          "detail": "recallIncidentReferences"
+        },
+        {
+          "stage": "executor",
+          "outcome": "OK",
+          "millis": 21,
+          "detail": "recallIncidentReferences cases=1"
+        },
+        {
+          "stage": "routing",
+          "outcome": "planner_agent",
+          "millis": 0,
+          "detail": ""
+        },
+        {
+          "stage": "planner",
+          "outcome": "start",
+          "millis": 0,
+          "detail": ""
+        },
+        {
+          "stage": "decision",
+          "outcome": "request",
+          "millis": 0,
+          "detail": "choices=[finish, HTTP_RPS, HTTP_5XX_RPS, HEALTH_REQUESTS_40S, HTTP_P99_SECONDS, HEAP_BYTES, CPU_RATIO, ACTIVE, MAX_POOL, DISK_FREE_RATIO, HEAP_RATIO, REDIS_SECONDS, HTTP_5XX_RATIO, ORDER_RPS, REDIS_INFO_WINDOW_SECONDS, UP]"
+        },
+        {
+          "stage": "usage",
+          "outcome": "reported",
+          "millis": 469,
+          "detail": "input=336 output=1"
+        },
+        {
+          "stage": "decision",
+          "outcome": "model",
+          "millis": 469,
+          "detail": "finish"
+        },
+        {
+          "stage": "routing",
+          "outcome": "FINISH",
+          "millis": 0,
+          "detail": ""
+        },
+        {
+          "stage": "routing",
+          "outcome": "report",
+          "millis": 0,
+          "detail": "calls=4"
+        }
+      ],
+      "metricQueries": [
+        "PENDING"
+      ],
+      "logQueries": 1,
+      "expectedLookup": "MATCH",
+      "exception": "TimeoutError"
+    },
+    {
+      "scenario": "different-exception-same-alert",
+      "event": "3598293c-afd5-4703-a71f-4293a768b8f6",
+      "history": "5efb65ab-ad67-451c-8c2f-e2bbfb58cb4a",
+      "enabled": true,
+      "model": "qwen-plus",
+      "outcome": "COMPLETE",
+      "report": "# 告警分析报告\n## 活跃告警清单\nreplay-bound ReplayTimeout\n## 告警根因分析\nOK queryMetricRange metric=PENDING samples=1 min=0.0 max=0.0 last=0.0\nOK queryLogs rows=1\n日志匹配异常类型：[HandshakeException]\n## 结论\n深层根因待验证。\n历史案例参考（不作为现场证据）：5efb65ab-ad67-451c-8c2f-e2bbfb58cb4a v2 与现场异常冲突，以现场证据为准",
+      "millis": 1747,
+      "providerCalls": 4,
+      "usage": [
+        {
+          "input": 190,
+          "output": 2,
+          "millis": 535
+        },
+        {
+          "input": 135,
+          "output": 1,
+          "millis": 337
+        },
+        {
+          "input": 261,
+          "output": 1,
+          "millis": 366
+        },
+        {
+          "input": 335,
+          "output": 1,
+          "millis": 341
+        }
+      ],
+      "steps": [
+        {
+          "stage": "tools",
+          "outcome": "scoped",
+          "millis": 0,
+          "detail": "metrics=true logs=true database=false"
+        },
+        {
+          "stage": "routing",
+          "outcome": "invoke",
+          "millis": 0,
+          "detail": ""
+        },
+        {
+          "stage": "routing",
+          "outcome": "planner_agent",
+          "millis": 0,
+          "detail": ""
+        },
+        {
+          "stage": "planner",
+          "outcome": "start",
+          "millis": 0,
+          "detail": ""
+        },
+        {
+          "stage": "decision",
+          "outcome": "retrieval",
+          "millis": 0,
+          "detail": "next=1 tool=queryInternalDocs check=runbook"
+        },
+        {
+          "stage": "planner",
+          "outcome": "EXECUTE",
+          "millis": 1,
+          "detail": ""
+        },
+        {
+          "stage": "routing",
+          "outcome": "executor_agent",
+          "millis": 0,
+          "detail": ""
+        },
+        {
+          "stage": "executor",
+          "outcome": "start",
+          "millis": 0,
+          "detail": "queryInternalDocs"
+        },
+        {
+          "stage": "executor",
+          "outcome": "EMPTY",
+          "millis": 2,
+          "detail": "queryInternalDocs ref=none"
+        },
+        {
+          "stage": "routing",
+          "outcome": "planner_agent",
+          "millis": 0,
+          "detail": ""
+        },
+        {
+          "stage": "planner",
+          "outcome": "start",
+          "millis": 0,
+          "detail": ""
+        },
+        {
+          "stage": "decision",
+          "outcome": "request",
+          "millis": 0,
+          "detail": "choices=[HTTP_RPS, HTTP_5XX_RPS, HEALTH_REQUESTS_40S, HTTP_P99_SECONDS, HEAP_BYTES, CPU_RATIO, ACTIVE, MAX_POOL, PENDING, DISK_FREE_RATIO, HEAP_RATIO, REDIS_SECONDS, HTTP_5XX_RATIO, ORDER_RPS, REDIS_INFO_WINDOW_SECONDS, UP, logs]"
+        },
+        {
+          "stage": "usage",
+          "outcome": "reported",
+          "millis": 535,
+          "detail": "input=190 output=2"
+        },
+        {
+          "stage": "decision",
+          "outcome": "model",
+          "millis": 536,
+          "detail": "next=2 tool=queryMetricRange check=PENDING"
+        },
+        {
+          "stage": "planner",
+          "outcome": "EXECUTE",
+          "millis": 538,
+          "detail": ""
+        },
+        {
+          "stage": "routing",
+          "outcome": "executor_agent",
+          "millis": 0,
+          "detail": ""
+        },
+        {
+          "stage": "executor",
+          "outcome": "start",
+          "millis": 0,
+          "detail": "queryMetricRange"
+        },
+        {
+          "stage": "executor",
+          "outcome": "OK",
+          "millis": 3,
+          "detail": "queryMetricRange metric=PENDING samples=1 min=0.0 max=0.0 last=0.0"
+        },
+        {
+          "stage": "routing",
+          "outcome": "planner_agent",
+          "millis": 0,
+          "detail": ""
+        },
+        {
+          "stage": "planner",
+          "outcome": "start",
+          "millis": 0,
+          "detail": ""
+        },
+        {
+          "stage": "decision",
+          "outcome": "request",
+          "millis": 0,
+          "detail": "choices=[logs]"
+        },
+        {
+          "stage": "usage",
+          "outcome": "reported",
+          "millis": 337,
+          "detail": "input=135 output=1"
+        },
+        {
+          "stage": "decision",
+          "outcome": "model",
+          "millis": 338,
+          "detail": "next=3 tool=queryLogs check=logs"
+        },
+        {
+          "stage": "planner",
+          "outcome": "EXECUTE",
+          "millis": 339,
+          "detail": ""
+        },
+        {
+          "stage": "routing",
+          "outcome": "executor_agent",
+          "millis": 0,
+          "detail": ""
+        },
+        {
+          "stage": "executor",
+          "outcome": "start",
+          "millis": 0,
+          "detail": "queryLogs"
+        },
+        {
+          "stage": "executor",
+          "outcome": "OK",
+          "millis": 0,
+          "detail": "queryLogs rows=1"
+        },
+        {
+          "stage": "routing",
+          "outcome": "planner_agent",
+          "millis": 0,
+          "detail": ""
+        },
+        {
+          "stage": "planner",
+          "outcome": "start",
+          "millis": 0,
+          "detail": ""
+        },
+        {
+          "stage": "decision",
+          "outcome": "request",
+          "millis": 0,
+          "detail": "choices=[HTTP_RPS, HTTP_5XX_RPS, HEALTH_REQUESTS_40S, HTTP_P99_SECONDS, HEAP_BYTES, CPU_RATIO, ACTIVE, MAX_POOL, DISK_FREE_RATIO, HEAP_RATIO, REDIS_SECONDS, HTTP_5XX_RATIO, ORDER_RPS, REDIS_INFO_WINDOW_SECONDS, UP, history]"
+        },
+        {
+          "stage": "usage",
+          "outcome": "reported",
+          "millis": 366,
+          "detail": "input=261 output=1"
+        },
+        {
+          "stage": "decision",
+          "outcome": "model",
+          "millis": 366,
+          "detail": "next=4 tool=recallIncidentReferences check=history"
+        },
+        {
+          "stage": "planner",
+          "outcome": "EXECUTE",
+          "millis": 368,
+          "detail": ""
+        },
+        {
+          "stage": "routing",
+          "outcome": "executor_agent",
+          "millis": 0,
+          "detail": ""
+        },
+        {
+          "stage": "executor",
+          "outcome": "start",
+          "millis": 0,
+          "detail": "recallIncidentReferences"
+        },
+        {
+          "stage": "executor",
+          "outcome": "OK",
+          "millis": 16,
+          "detail": "recallIncidentReferences cases=1"
+        },
+        {
+          "stage": "routing",
+          "outcome": "planner_agent",
+          "millis": 0,
+          "detail": ""
+        },
+        {
+          "stage": "planner",
+          "outcome": "start",
+          "millis": 0,
+          "detail": ""
+        },
+        {
+          "stage": "decision",
+          "outcome": "request",
+          "millis": 0,
+          "detail": "choices=[finish, HTTP_RPS, HTTP_5XX_RPS, HEALTH_REQUESTS_40S, HTTP_P99_SECONDS, HEAP_BYTES, CPU_RATIO, ACTIVE, MAX_POOL, DISK_FREE_RATIO, HEAP_RATIO, REDIS_SECONDS, HTTP_5XX_RATIO, ORDER_RPS, REDIS_INFO_WINDOW_SECONDS, UP]"
+        },
+        {
+          "stage": "usage",
+          "outcome": "reported",
+          "millis": 341,
+          "detail": "input=335 output=1"
+        },
+        {
+          "stage": "decision",
+          "outcome": "model",
+          "millis": 341,
+          "detail": "finish"
+        },
+        {
+          "stage": "routing",
+          "outcome": "FINISH",
+          "millis": 0,
+          "detail": ""
+        },
+        {
+          "stage": "routing",
+          "outcome": "report",
+          "millis": 0,
+          "detail": "calls=4"
+        }
+      ],
+      "metricQueries": [
+        "PENDING"
+      ],
+      "logQueries": 1,
+      "expectedLookup": "CONFLICT",
+      "exception": "HandshakeException"
+    },
+    {
+      "scenario": "different-exception-same-alert",
+      "event": "3598293c-afd5-4703-a71f-4293a768b8f6",
+      "history": "5efb65ab-ad67-451c-8c2f-e2bbfb58cb4a",
+      "enabled": false,
+      "model": "qwen-plus",
+      "outcome": "COMPLETE",
+      "report": "# 告警分析报告\n## 活跃告警清单\nreplay-bound ReplayTimeout\n## 告警根因分析\nOK queryMetricRange metric=PENDING samples=1 min=0.0 max=0.0 last=0.0\nOK queryMetricRange metric=HTTP_P99_SECONDS samples=1 min=0.0 max=0.0 last=0.0\nOK queryMetricRange metric=HTTP_RPS samples=1 min=0.0 max=0.0 last=0.0\nOK queryMetricRange metric=HTTP_5XX_RPS samples=1 min=0.0 max=0.0 last=0.0\nOK queryMetricRange metric=HEALTH_REQUESTS_40S samples=1 min=0.0 max=0.0 last=0.0\nOK queryLogs rows=1\n日志匹配异常类型：[HandshakeException]\n## 结论\n深层根因待验证。",
+      "millis": 2970,
+      "providerCalls": 6,
+      "usage": [
+        {
+          "input": 332,
+          "output": 2,
+          "millis": 387
+        },
+        {
+          "input": 358,
+          "output": 5,
+          "millis": 668
+        },
+        {
+          "input": 388,
+          "output": 3,
+          "millis": 369
+        },
+        {
+          "input": 416,
+          "output": 6,
+          "millis": 476
+        },
+        {
+          "input": 448,
+          "output": 8,
+          "millis": 534
+        },
+        {
+          "input": 439,
+          "output": 1,
+          "millis": 316
+        }
+      ],
+      "steps": [
+        {
+          "stage": "tools",
+          "outcome": "scoped",
+          "millis": 0,
+          "detail": "metrics=true logs=true database=false"
+        },
+        {
+          "stage": "routing",
+          "outcome": "invoke",
+          "millis": 0,
+          "detail": ""
+        },
+        {
+          "stage": "routing",
+          "outcome": "planner_agent",
+          "millis": 0,
+          "detail": ""
+        },
+        {
+          "stage": "planner",
+          "outcome": "start",
+          "millis": 0,
+          "detail": ""
+        },
+        {
+          "stage": "decision",
+          "outcome": "retrieval",
+          "millis": 0,
+          "detail": "next=1 tool=queryInternalDocs check=runbook"
+        },
+        {
+          "stage": "planner",
+          "outcome": "EXECUTE",
+          "millis": 4,
+          "detail": ""
+        },
+        {
+          "stage": "routing",
+          "outcome": "executor_agent",
+          "millis": 0,
+          "detail": ""
+        },
+        {
+          "stage": "executor",
+          "outcome": "start",
+          "millis": 0,
+          "detail": "queryInternalDocs"
+        },
+        {
+          "stage": "executor",
+          "outcome": "EMPTY",
+          "millis": 1,
+          "detail": "queryInternalDocs ref=none"
+        },
+        {
+          "stage": "routing",
+          "outcome": "planner_agent",
+          "millis": 0,
+          "detail": ""
+        },
+        {
+          "stage": "planner",
+          "outcome": "start",
+          "millis": 0,
+          "detail": ""
+        },
+        {
+          "stage": "decision",
+          "outcome": "request",
+          "millis": 0,
+          "detail": "choices=[HTTP_RPS, HTTP_5XX_RPS, HEALTH_REQUESTS_40S, HTTP_P99_SECONDS, HEAP_BYTES, CPU_RATIO, ACTIVE, MAX_POOL, PENDING, DISK_FREE_RATIO, HEAP_RATIO, REDIS_SECONDS, HTTP_5XX_RATIO, ORDER_RPS, REDIS_INFO_WINDOW_SECONDS, UP, logs]"
+        },
+        {
+          "stage": "usage",
+          "outcome": "reported",
+          "millis": 387,
+          "detail": "input=332 output=2"
+        },
+        {
+          "stage": "decision",
+          "outcome": "model",
+          "millis": 387,
+          "detail": "next=2 tool=queryMetricRange check=PENDING"
+        },
+        {
+          "stage": "planner",
+          "outcome": "EXECUTE",
+          "millis": 388,
+          "detail": ""
+        },
+        {
+          "stage": "routing",
+          "outcome": "executor_agent",
+          "millis": 0,
+          "detail": ""
+        },
+        {
+          "stage": "executor",
+          "outcome": "start",
+          "millis": 0,
+          "detail": "queryMetricRange"
+        },
+        {
+          "stage": "executor",
+          "outcome": "OK",
+          "millis": 3,
+          "detail": "queryMetricRange metric=PENDING samples=1 min=0.0 max=0.0 last=0.0"
+        },
+        {
+          "stage": "routing",
+          "outcome": "planner_agent",
+          "millis": 0,
+          "detail": ""
+        },
+        {
+          "stage": "planner",
+          "outcome": "start",
+          "millis": 0,
+          "detail": ""
+        },
+        {
+          "stage": "decision",
+          "outcome": "request",
+          "millis": 0,
+          "detail": "choices=[HTTP_RPS, HTTP_5XX_RPS, HEALTH_REQUESTS_40S, HTTP_P99_SECONDS, HEAP_BYTES, CPU_RATIO, ACTIVE, MAX_POOL, DISK_FREE_RATIO, HEAP_RATIO, REDIS_SECONDS, HTTP_5XX_RATIO, ORDER_RPS, REDIS_INFO_WINDOW_SECONDS, UP, logs]"
+        },
+        {
+          "stage": "usage",
+          "outcome": "reported",
+          "millis": 668,
+          "detail": "input=358 output=5"
+        },
+        {
+          "stage": "decision",
+          "outcome": "model",
+          "millis": 668,
+          "detail": "next=3 tool=queryMetricRange check=HTTP_P99_SECONDS"
+        },
+        {
+          "stage": "planner",
+          "outcome": "EXECUTE",
+          "millis": 669,
+          "detail": ""
+        },
+        {
+          "stage": "routing",
+          "outcome": "executor_agent",
+          "millis": 0,
+          "detail": ""
+        },
+        {
+          "stage": "executor",
+          "outcome": "start",
+          "millis": 0,
+          "detail": "queryMetricRange"
+        },
+        {
+          "stage": "executor",
+          "outcome": "OK",
+          "millis": 2,
+          "detail": "queryMetricRange metric=HTTP_P99_SECONDS samples=1 min=0.0 max=0.0 last=0.0"
+        },
+        {
+          "stage": "routing",
+          "outcome": "planner_agent",
+          "millis": 0,
+          "detail": ""
+        },
+        {
+          "stage": "planner",
+          "outcome": "start",
+          "millis": 0,
+          "detail": ""
+        },
+        {
+          "stage": "decision",
+          "outcome": "request",
+          "millis": 0,
+          "detail": "choices=[HTTP_RPS, HTTP_5XX_RPS, HEALTH_REQUESTS_40S, HEAP_BYTES, CPU_RATIO, ACTIVE, MAX_POOL, DISK_FREE_RATIO, HEAP_RATIO, REDIS_SECONDS, HTTP_5XX_RATIO, ORDER_RPS, REDIS_INFO_WINDOW_SECONDS, UP, logs]"
+        },
+        {
+          "stage": "usage",
+          "outcome": "reported",
+          "millis": 369,
+          "detail": "input=388 output=3"
+        },
+        {
+          "stage": "decision",
+          "outcome": "model",
+          "millis": 370,
+          "detail": "next=4 tool=queryMetricRange check=HTTP_RPS"
+        },
+        {
+          "stage": "planner",
+          "outcome": "EXECUTE",
+          "millis": 371,
+          "detail": ""
+        },
+        {
+          "stage": "routing",
+          "outcome": "executor_agent",
+          "millis": 0,
+          "detail": ""
+        },
+        {
+          "stage": "executor",
+          "outcome": "start",
+          "millis": 0,
+          "detail": "queryMetricRange"
+        },
+        {
+          "stage": "executor",
+          "outcome": "OK",
+          "millis": 2,
+          "detail": "queryMetricRange metric=HTTP_RPS samples=1 min=0.0 max=0.0 last=0.0"
+        },
+        {
+          "stage": "routing",
+          "outcome": "planner_agent",
+          "millis": 0,
+          "detail": ""
+        },
+        {
+          "stage": "planner",
+          "outcome": "start",
+          "millis": 0,
+          "detail": ""
+        },
+        {
+          "stage": "decision",
+          "outcome": "request",
+          "millis": 0,
+          "detail": "choices=[HTTP_5XX_RPS, HEALTH_REQUESTS_40S, HEAP_BYTES, CPU_RATIO, ACTIVE, MAX_POOL, DISK_FREE_RATIO, HEAP_RATIO, REDIS_SECONDS, HTTP_5XX_RATIO, ORDER_RPS, REDIS_INFO_WINDOW_SECONDS, UP, logs]"
+        },
+        {
+          "stage": "usage",
+          "outcome": "reported",
+          "millis": 476,
+          "detail": "input=416 output=6"
+        },
+        {
+          "stage": "decision",
+          "outcome": "model",
+          "millis": 476,
+          "detail": "next=5 tool=queryMetricRange check=HTTP_5XX_RPS"
+        },
+        {
+          "stage": "planner",
+          "outcome": "EXECUTE",
+          "millis": 477,
+          "detail": ""
+        },
+        {
+          "stage": "routing",
+          "outcome": "executor_agent",
+          "millis": 0,
+          "detail": ""
+        },
+        {
+          "stage": "executor",
+          "outcome": "start",
+          "millis": 0,
+          "detail": "queryMetricRange"
+        },
+        {
+          "stage": "executor",
+          "outcome": "OK",
+          "millis": 2,
+          "detail": "queryMetricRange metric=HTTP_5XX_RPS samples=1 min=0.0 max=0.0 last=0.0"
+        },
+        {
+          "stage": "routing",
+          "outcome": "planner_agent",
+          "millis": 0,
+          "detail": ""
+        },
+        {
+          "stage": "planner",
+          "outcome": "start",
+          "millis": 0,
+          "detail": ""
+        },
+        {
+          "stage": "decision",
+          "outcome": "request",
+          "millis": 0,
+          "detail": "choices=[HEALTH_REQUESTS_40S, HEAP_BYTES, CPU_RATIO, ACTIVE, MAX_POOL, DISK_FREE_RATIO, HEAP_RATIO, REDIS_SECONDS, HTTP_5XX_RATIO, ORDER_RPS, REDIS_INFO_WINDOW_SECONDS, UP, logs]"
+        },
+        {
+          "stage": "usage",
+          "outcome": "reported",
+          "millis": 534,
+          "detail": "input=448 output=8"
+        },
+        {
+          "stage": "decision",
+          "outcome": "model",
+          "millis": 534,
+          "detail": "next=6 tool=queryMetricRange check=HEALTH_REQUESTS_40S"
+        },
+        {
+          "stage": "planner",
+          "outcome": "EXECUTE",
+          "millis": 535,
+          "detail": ""
+        },
+        {
+          "stage": "routing",
+          "outcome": "executor_agent",
+          "millis": 0,
+          "detail": ""
+        },
+        {
+          "stage": "executor",
+          "outcome": "start",
+          "millis": 0,
+          "detail": "queryMetricRange"
+        },
+        {
+          "stage": "executor",
+          "outcome": "OK",
+          "millis": 2,
+          "detail": "queryMetricRange metric=HEALTH_REQUESTS_40S samples=1 min=0.0 max=0.0 last=0.0"
+        },
+        {
+          "stage": "routing",
+          "outcome": "planner_agent",
+          "millis": 0,
+          "detail": ""
+        },
+        {
+          "stage": "planner",
+          "outcome": "start",
+          "millis": 0,
+          "detail": ""
+        },
+        {
+          "stage": "decision",
+          "outcome": "request",
+          "millis": 0,
+          "detail": "choices=[logs]"
+        },
+        {
+          "stage": "usage",
+          "outcome": "reported",
+          "millis": 316,
+          "detail": "input=439 output=1"
+        },
+        {
+          "stage": "decision",
+          "outcome": "model",
+          "millis": 316,
+          "detail": "next=7 tool=queryLogs check=logs"
+        },
+        {
+          "stage": "planner",
+          "outcome": "EXECUTE",
+          "millis": 318,
+          "detail": ""
+        },
+        {
+          "stage": "routing",
+          "outcome": "executor_agent",
+          "millis": 0,
+          "detail": ""
+        },
+        {
+          "stage": "executor",
+          "outcome": "start",
+          "millis": 0,
+          "detail": "queryLogs"
+        },
+        {
+          "stage": "executor",
+          "outcome": "OK",
+          "millis": 0,
+          "detail": "queryLogs rows=1"
+        },
+        {
+          "stage": "routing",
+          "outcome": "planner_agent",
+          "millis": 0,
+          "detail": ""
+        },
+        {
+          "stage": "planner",
+          "outcome": "start",
+          "millis": 0,
+          "detail": ""
+        },
+        {
+          "stage": "planner",
+          "outcome": "evidence-only",
+          "millis": 0,
+          "detail": "source=policy steps=7 budget=7"
+        },
+        {
+          "stage": "routing",
+          "outcome": "FINISH",
+          "millis": 0,
+          "detail": ""
+        },
+        {
+          "stage": "routing",
+          "outcome": "report",
+          "millis": 0,
+          "detail": "calls=7"
+        }
+      ],
+      "metricQueries": [
+        "PENDING",
+        "OTHER",
+        "OTHER",
+        "OTHER",
+        "OTHER"
+      ],
+      "logQueries": 1,
+      "expectedLookup": "CONFLICT",
+      "exception": "HandshakeException"
+    },
+    {
+      "scenario": "revoked-same-exception",
+      "event": "15995397-3f9f-4f36-bd94-9d5ceccbfb91",
+      "history": "71e63e5d-f7c1-4256-8abc-fb7b1dbd5472",
+      "enabled": false,
+      "model": "qwen-plus",
+      "outcome": "COMPLETE",
+      "report": "# 告警分析报告\n## 活跃告警清单\nreplay-bound ReplayTimeout\n## 告警根因分析\nOK queryMetricRange metric=PENDING samples=1 min=0.0 max=0.0 last=0.0\nOK queryMetricRange metric=HTTP_P99_SECONDS samples=1 min=0.0 max=0.0 last=0.0\nOK queryMetricRange metric=HTTP_RPS samples=1 min=0.0 max=0.0 last=0.0\nOK queryMetricRange metric=HTTP_5XX_RPS samples=1 min=0.0 max=0.0 last=0.0\nOK queryMetricRange metric=HEALTH_REQUESTS_40S samples=1 min=0.0 max=0.0 last=0.0\nOK queryLogs rows=1\n日志匹配异常类型：[TimeoutError]\n## 结论\n深层根因待验证。",
+      "millis": 2697,
+      "providerCalls": 6,
+      "usage": [
+        {
+          "input": 332,
+          "output": 2,
+          "millis": 331
+        },
+        {
+          "input": 358,
+          "output": 5,
+          "millis": 388
+        },
+        {
+          "input": 388,
+          "output": 3,
+          "millis": 383
+        },
+        {
+          "input": 416,
+          "output": 6,
+          "millis": 414
+        },
+        {
+          "input": 448,
+          "output": 8,
+          "millis": 475
+        },
+        {
+          "input": 439,
+          "output": 1,
+          "millis": 496
+        }
+      ],
+      "steps": [
+        {
+          "stage": "tools",
+          "outcome": "scoped",
+          "millis": 0,
+          "detail": "metrics=true logs=true database=false"
+        },
+        {
+          "stage": "routing",
+          "outcome": "invoke",
+          "millis": 0,
+          "detail": ""
+        },
+        {
+          "stage": "routing",
+          "outcome": "planner_agent",
+          "millis": 0,
+          "detail": ""
+        },
+        {
+          "stage": "planner",
+          "outcome": "start",
+          "millis": 0,
+          "detail": ""
+        },
+        {
+          "stage": "decision",
+          "outcome": "retrieval",
+          "millis": 0,
+          "detail": "next=1 tool=queryInternalDocs check=runbook"
+        },
+        {
+          "stage": "planner",
+          "outcome": "EXECUTE",
+          "millis": 0,
+          "detail": ""
+        },
+        {
+          "stage": "routing",
+          "outcome": "executor_agent",
+          "millis": 0,
+          "detail": ""
+        },
+        {
+          "stage": "executor",
+          "outcome": "start",
+          "millis": 0,
+          "detail": "queryInternalDocs"
+        },
+        {
+          "stage": "executor",
+          "outcome": "EMPTY",
+          "millis": 1,
+          "detail": "queryInternalDocs ref=none"
+        },
+        {
+          "stage": "routing",
+          "outcome": "planner_agent",
+          "millis": 0,
+          "detail": ""
+        },
+        {
+          "stage": "planner",
+          "outcome": "start",
+          "millis": 0,
+          "detail": ""
+        },
+        {
+          "stage": "decision",
+          "outcome": "request",
+          "millis": 0,
+          "detail": "choices=[HTTP_RPS, HTTP_5XX_RPS, HEALTH_REQUESTS_40S, HTTP_P99_SECONDS, HEAP_BYTES, CPU_RATIO, ACTIVE, MAX_POOL, PENDING, DISK_FREE_RATIO, HEAP_RATIO, REDIS_SECONDS, HTTP_5XX_RATIO, ORDER_RPS, REDIS_INFO_WINDOW_SECONDS, UP, logs]"
+        },
+        {
+          "stage": "usage",
+          "outcome": "reported",
+          "millis": 331,
+          "detail": "input=332 output=2"
+        },
+        {
+          "stage": "decision",
+          "outcome": "model",
+          "millis": 331,
+          "detail": "next=2 tool=queryMetricRange check=PENDING"
+        },
+        {
+          "stage": "planner",
+          "outcome": "EXECUTE",
+          "millis": 332,
+          "detail": ""
+        },
+        {
+          "stage": "routing",
+          "outcome": "executor_agent",
+          "millis": 0,
+          "detail": ""
+        },
+        {
+          "stage": "executor",
+          "outcome": "start",
+          "millis": 0,
+          "detail": "queryMetricRange"
+        },
+        {
+          "stage": "executor",
+          "outcome": "OK",
+          "millis": 3,
+          "detail": "queryMetricRange metric=PENDING samples=1 min=0.0 max=0.0 last=0.0"
+        },
+        {
+          "stage": "routing",
+          "outcome": "planner_agent",
+          "millis": 0,
+          "detail": ""
+        },
+        {
+          "stage": "planner",
+          "outcome": "start",
+          "millis": 0,
+          "detail": ""
+        },
+        {
+          "stage": "decision",
+          "outcome": "request",
+          "millis": 0,
+          "detail": "choices=[HTTP_RPS, HTTP_5XX_RPS, HEALTH_REQUESTS_40S, HTTP_P99_SECONDS, HEAP_BYTES, CPU_RATIO, ACTIVE, MAX_POOL, DISK_FREE_RATIO, HEAP_RATIO, REDIS_SECONDS, HTTP_5XX_RATIO, ORDER_RPS, REDIS_INFO_WINDOW_SECONDS, UP, logs]"
+        },
+        {
+          "stage": "usage",
+          "outcome": "reported",
+          "millis": 388,
+          "detail": "input=358 output=5"
+        },
+        {
+          "stage": "decision",
+          "outcome": "model",
+          "millis": 389,
+          "detail": "next=3 tool=queryMetricRange check=HTTP_P99_SECONDS"
+        },
+        {
+          "stage": "planner",
+          "outcome": "EXECUTE",
+          "millis": 390,
+          "detail": ""
+        },
+        {
+          "stage": "routing",
+          "outcome": "executor_agent",
+          "millis": 0,
+          "detail": ""
+        },
+        {
+          "stage": "executor",
+          "outcome": "start",
+          "millis": 0,
+          "detail": "queryMetricRange"
+        },
+        {
+          "stage": "executor",
+          "outcome": "OK",
+          "millis": 2,
+          "detail": "queryMetricRange metric=HTTP_P99_SECONDS samples=1 min=0.0 max=0.0 last=0.0"
+        },
+        {
+          "stage": "routing",
+          "outcome": "planner_agent",
+          "millis": 0,
+          "detail": ""
+        },
+        {
+          "stage": "planner",
+          "outcome": "start",
+          "millis": 0,
+          "detail": ""
+        },
+        {
+          "stage": "decision",
+          "outcome": "request",
+          "millis": 0,
+          "detail": "choices=[HTTP_RPS, HTTP_5XX_RPS, HEALTH_REQUESTS_40S, HEAP_BYTES, CPU_RATIO, ACTIVE, MAX_POOL, DISK_FREE_RATIO, HEAP_RATIO, REDIS_SECONDS, HTTP_5XX_RATIO, ORDER_RPS, REDIS_INFO_WINDOW_SECONDS, UP, logs]"
+        },
+        {
+          "stage": "usage",
+          "outcome": "reported",
+          "millis": 383,
+          "detail": "input=388 output=3"
+        },
+        {
+          "stage": "decision",
+          "outcome": "model",
+          "millis": 384,
+          "detail": "next=4 tool=queryMetricRange check=HTTP_RPS"
+        },
+        {
+          "stage": "planner",
+          "outcome": "EXECUTE",
+          "millis": 385,
+          "detail": ""
+        },
+        {
+          "stage": "routing",
+          "outcome": "executor_agent",
+          "millis": 0,
+          "detail": ""
+        },
+        {
+          "stage": "executor",
+          "outcome": "start",
+          "millis": 0,
+          "detail": "queryMetricRange"
+        },
+        {
+          "stage": "executor",
+          "outcome": "OK",
+          "millis": 2,
+          "detail": "queryMetricRange metric=HTTP_RPS samples=1 min=0.0 max=0.0 last=0.0"
+        },
+        {
+          "stage": "routing",
+          "outcome": "planner_agent",
+          "millis": 0,
+          "detail": ""
+        },
+        {
+          "stage": "planner",
+          "outcome": "start",
+          "millis": 0,
+          "detail": ""
+        },
+        {
+          "stage": "decision",
+          "outcome": "request",
+          "millis": 0,
+          "detail": "choices=[HTTP_5XX_RPS, HEALTH_REQUESTS_40S, HEAP_BYTES, CPU_RATIO, ACTIVE, MAX_POOL, DISK_FREE_RATIO, HEAP_RATIO, REDIS_SECONDS, HTTP_5XX_RATIO, ORDER_RPS, REDIS_INFO_WINDOW_SECONDS, UP, logs]"
+        },
+        {
+          "stage": "usage",
+          "outcome": "reported",
+          "millis": 414,
+          "detail": "input=416 output=6"
+        },
+        {
+          "stage": "decision",
+          "outcome": "model",
+          "millis": 415,
+          "detail": "next=5 tool=queryMetricRange check=HTTP_5XX_RPS"
+        },
+        {
+          "stage": "planner",
+          "outcome": "EXECUTE",
+          "millis": 416,
+          "detail": ""
+        },
+        {
+          "stage": "routing",
+          "outcome": "executor_agent",
+          "millis": 0,
+          "detail": ""
+        },
+        {
+          "stage": "executor",
+          "outcome": "start",
+          "millis": 0,
+          "detail": "queryMetricRange"
+        },
+        {
+          "stage": "executor",
+          "outcome": "OK",
+          "millis": 3,
+          "detail": "queryMetricRange metric=HTTP_5XX_RPS samples=1 min=0.0 max=0.0 last=0.0"
+        },
+        {
+          "stage": "routing",
+          "outcome": "planner_agent",
+          "millis": 0,
+          "detail": ""
+        },
+        {
+          "stage": "planner",
+          "outcome": "start",
+          "millis": 0,
+          "detail": ""
+        },
+        {
+          "stage": "decision",
+          "outcome": "request",
+          "millis": 0,
+          "detail": "choices=[HEALTH_REQUESTS_40S, HEAP_BYTES, CPU_RATIO, ACTIVE, MAX_POOL, DISK_FREE_RATIO, HEAP_RATIO, REDIS_SECONDS, HTTP_5XX_RATIO, ORDER_RPS, REDIS_INFO_WINDOW_SECONDS, UP, logs]"
+        },
+        {
+          "stage": "usage",
+          "outcome": "reported",
+          "millis": 475,
+          "detail": "input=448 output=8"
+        },
+        {
+          "stage": "decision",
+          "outcome": "model",
+          "millis": 475,
+          "detail": "next=6 tool=queryMetricRange check=HEALTH_REQUESTS_40S"
+        },
+        {
+          "stage": "planner",
+          "outcome": "EXECUTE",
+          "millis": 476,
+          "detail": ""
+        },
+        {
+          "stage": "routing",
+          "outcome": "executor_agent",
+          "millis": 0,
+          "detail": ""
+        },
+        {
+          "stage": "executor",
+          "outcome": "start",
+          "millis": 0,
+          "detail": "queryMetricRange"
+        },
+        {
+          "stage": "executor",
+          "outcome": "OK",
+          "millis": 3,
+          "detail": "queryMetricRange metric=HEALTH_REQUESTS_40S samples=1 min=0.0 max=0.0 last=0.0"
+        },
+        {
+          "stage": "routing",
+          "outcome": "planner_agent",
+          "millis": 0,
+          "detail": ""
+        },
+        {
+          "stage": "planner",
+          "outcome": "start",
+          "millis": 0,
+          "detail": ""
+        },
+        {
+          "stage": "decision",
+          "outcome": "request",
+          "millis": 0,
+          "detail": "choices=[logs]"
+        },
+        {
+          "stage": "usage",
+          "outcome": "reported",
+          "millis": 496,
+          "detail": "input=439 output=1"
+        },
+        {
+          "stage": "decision",
+          "outcome": "model",
+          "millis": 496,
+          "detail": "next=7 tool=queryLogs check=logs"
+        },
+        {
+          "stage": "planner",
+          "outcome": "EXECUTE",
+          "millis": 498,
+          "detail": ""
+        },
+        {
+          "stage": "routing",
+          "outcome": "executor_agent",
+          "millis": 0,
+          "detail": ""
+        },
+        {
+          "stage": "executor",
+          "outcome": "start",
+          "millis": 0,
+          "detail": "queryLogs"
+        },
+        {
+          "stage": "executor",
+          "outcome": "OK",
+          "millis": 0,
+          "detail": "queryLogs rows=1"
+        },
+        {
+          "stage": "routing",
+          "outcome": "planner_agent",
+          "millis": 0,
+          "detail": ""
+        },
+        {
+          "stage": "planner",
+          "outcome": "start",
+          "millis": 0,
+          "detail": ""
+        },
+        {
+          "stage": "planner",
+          "outcome": "evidence-only",
+          "millis": 0,
+          "detail": "source=policy steps=7 budget=7"
+        },
+        {
+          "stage": "routing",
+          "outcome": "FINISH",
+          "millis": 0,
+          "detail": ""
+        },
+        {
+          "stage": "routing",
+          "outcome": "report",
+          "millis": 0,
+          "detail": "calls=7"
+        }
+      ],
+      "metricQueries": [
+        "PENDING",
+        "OTHER",
+        "OTHER",
+        "OTHER",
+        "OTHER"
+      ],
+      "logQueries": 1,
+      "expectedLookup": "EMPTY",
+      "exception": "TimeoutError"
+    },
+    {
+      "scenario": "revoked-same-exception",
+      "event": "15995397-3f9f-4f36-bd94-9d5ceccbfb91",
+      "history": "71e63e5d-f7c1-4256-8abc-fb7b1dbd5472",
+      "enabled": true,
+      "model": "qwen-plus",
+      "outcome": "COMPLETE",
+      "report": "# 告警分析报告\n## 活跃告警清单\nreplay-bound ReplayTimeout\n## 告警根因分析\nOK queryMetricRange metric=PENDING samples=1 min=0.0 max=0.0 last=0.0\nOK queryLogs rows=1\n日志匹配异常类型：[TimeoutError]\n## 结论\n深层根因待验证。",
+      "millis": 1530,
+      "providerCalls": 4,
+      "usage": [
+        {
+          "input": 190,
+          "output": 2,
+          "millis": 357
+        },
+        {
+          "input": 135,
+          "output": 1,
+          "millis": 316
+        },
+        {
+          "input": 260,
+          "output": 1,
+          "millis": 367
+        },
+        {
+          "input": 283,
+          "output": 1,
+          "millis": 352
+        }
+      ],
+      "steps": [
+        {
+          "stage": "tools",
+          "outcome": "scoped",
+          "millis": 0,
+          "detail": "metrics=true logs=true database=false"
+        },
+        {
+          "stage": "routing",
+          "outcome": "invoke",
+          "millis": 0,
+          "detail": ""
+        },
+        {
+          "stage": "routing",
+          "outcome": "planner_agent",
+          "millis": 0,
+          "detail": ""
+        },
+        {
+          "stage": "planner",
+          "outcome": "start",
+          "millis": 0,
+          "detail": ""
+        },
+        {
+          "stage": "decision",
+          "outcome": "retrieval",
+          "millis": 0,
+          "detail": "next=1 tool=queryInternalDocs check=runbook"
+        },
+        {
+          "stage": "planner",
+          "outcome": "EXECUTE",
+          "millis": 0,
+          "detail": ""
+        },
+        {
+          "stage": "routing",
+          "outcome": "executor_agent",
+          "millis": 0,
+          "detail": ""
+        },
+        {
+          "stage": "executor",
+          "outcome": "start",
+          "millis": 0,
+          "detail": "queryInternalDocs"
+        },
+        {
+          "stage": "executor",
+          "outcome": "EMPTY",
+          "millis": 1,
+          "detail": "queryInternalDocs ref=none"
+        },
+        {
+          "stage": "routing",
+          "outcome": "planner_agent",
+          "millis": 0,
+          "detail": ""
+        },
+        {
+          "stage": "planner",
+          "outcome": "start",
+          "millis": 0,
+          "detail": ""
+        },
+        {
+          "stage": "decision",
+          "outcome": "request",
+          "millis": 0,
+          "detail": "choices=[HTTP_RPS, HTTP_5XX_RPS, HEALTH_REQUESTS_40S, HTTP_P99_SECONDS, HEAP_BYTES, CPU_RATIO, ACTIVE, MAX_POOL, PENDING, DISK_FREE_RATIO, HEAP_RATIO, REDIS_SECONDS, HTTP_5XX_RATIO, ORDER_RPS, REDIS_INFO_WINDOW_SECONDS, UP, logs]"
+        },
+        {
+          "stage": "usage",
+          "outcome": "reported",
+          "millis": 357,
+          "detail": "input=190 output=2"
+        },
+        {
+          "stage": "decision",
+          "outcome": "model",
+          "millis": 357,
+          "detail": "next=2 tool=queryMetricRange check=PENDING"
+        },
+        {
+          "stage": "planner",
+          "outcome": "EXECUTE",
+          "millis": 359,
+          "detail": ""
+        },
+        {
+          "stage": "routing",
+          "outcome": "executor_agent",
+          "millis": 0,
+          "detail": ""
+        },
+        {
+          "stage": "executor",
+          "outcome": "start",
+          "millis": 0,
+          "detail": "queryMetricRange"
+        },
+        {
+          "stage": "executor",
+          "outcome": "OK",
+          "millis": 3,
+          "detail": "queryMetricRange metric=PENDING samples=1 min=0.0 max=0.0 last=0.0"
+        },
+        {
+          "stage": "routing",
+          "outcome": "planner_agent",
+          "millis": 0,
+          "detail": ""
+        },
+        {
+          "stage": "planner",
+          "outcome": "start",
+          "millis": 0,
+          "detail": ""
+        },
+        {
+          "stage": "decision",
+          "outcome": "request",
+          "millis": 0,
+          "detail": "choices=[logs]"
+        },
+        {
+          "stage": "usage",
+          "outcome": "reported",
+          "millis": 316,
+          "detail": "input=135 output=1"
+        },
+        {
+          "stage": "decision",
+          "outcome": "model",
+          "millis": 317,
+          "detail": "next=3 tool=queryLogs check=logs"
+        },
+        {
+          "stage": "planner",
+          "outcome": "EXECUTE",
+          "millis": 318,
+          "detail": ""
+        },
+        {
+          "stage": "routing",
+          "outcome": "executor_agent",
+          "millis": 0,
+          "detail": ""
+        },
+        {
+          "stage": "executor",
+          "outcome": "start",
+          "millis": 0,
+          "detail": "queryLogs"
+        },
+        {
+          "stage": "executor",
+          "outcome": "OK",
+          "millis": 0,
+          "detail": "queryLogs rows=1"
+        },
+        {
+          "stage": "routing",
+          "outcome": "planner_agent",
+          "millis": 0,
+          "detail": ""
+        },
+        {
+          "stage": "planner",
+          "outcome": "start",
+          "millis": 0,
+          "detail": ""
+        },
+        {
+          "stage": "decision",
+          "outcome": "request",
+          "millis": 0,
+          "detail": "choices=[HTTP_RPS, HTTP_5XX_RPS, HEALTH_REQUESTS_40S, HTTP_P99_SECONDS, HEAP_BYTES, CPU_RATIO, ACTIVE, MAX_POOL, DISK_FREE_RATIO, HEAP_RATIO, REDIS_SECONDS, HTTP_5XX_RATIO, ORDER_RPS, REDIS_INFO_WINDOW_SECONDS, UP, history]"
+        },
+        {
+          "stage": "usage",
+          "outcome": "reported",
+          "millis": 367,
+          "detail": "input=260 output=1"
+        },
+        {
+          "stage": "decision",
+          "outcome": "model",
+          "millis": 368,
+          "detail": "next=4 tool=recallIncidentReferences check=history"
+        },
+        {
+          "stage": "planner",
+          "outcome": "EXECUTE",
+          "millis": 369,
+          "detail": ""
+        },
+        {
+          "stage": "routing",
+          "outcome": "executor_agent",
+          "millis": 0,
+          "detail": ""
+        },
+        {
+          "stage": "executor",
+          "outcome": "start",
+          "millis": 0,
+          "detail": "recallIncidentReferences"
+        },
+        {
+          "stage": "executor",
+          "outcome": "EMPTY",
+          "millis": 17,
+          "detail": "recallIncidentReferences cases=0"
+        },
+        {
+          "stage": "routing",
+          "outcome": "planner_agent",
+          "millis": 0,
+          "detail": ""
+        },
+        {
+          "stage": "planner",
+          "outcome": "start",
+          "millis": 0,
+          "detail": ""
+        },
+        {
+          "stage": "decision",
+          "outcome": "request",
+          "millis": 0,
+          "detail": "choices=[finish, HTTP_RPS, HTTP_5XX_RPS, HEALTH_REQUESTS_40S, HTTP_P99_SECONDS, HEAP_BYTES, CPU_RATIO, ACTIVE, MAX_POOL, DISK_FREE_RATIO, HEAP_RATIO, REDIS_SECONDS, HTTP_5XX_RATIO, ORDER_RPS, REDIS_INFO_WINDOW_SECONDS, UP]"
+        },
+        {
+          "stage": "usage",
+          "outcome": "reported",
+          "millis": 352,
+          "detail": "input=283 output=1"
+        },
+        {
+          "stage": "decision",
+          "outcome": "model",
+          "millis": 353,
+          "detail": "finish"
+        },
+        {
+          "stage": "routing",
+          "outcome": "FINISH",
+          "millis": 0,
+          "detail": ""
+        },
+        {
+          "stage": "routing",
+          "outcome": "report",
+          "millis": 0,
+          "detail": "calls=4"
+        }
+      ],
+      "metricQueries": [
+        "PENDING"
+      ],
+      "logQueries": 1,
+      "expectedLookup": "EMPTY",
+      "exception": "TimeoutError"
+    }
+  ],
+  "historyVersion": 2,
+  "cleaned": true,
+  "postgres": "16",
+  "model": "real DashScope",
+  "telemetry": "loopback metrics and synthetic logs"
+}

@@ -45,8 +45,12 @@ def score(report):
                     assert 'history' in choices
                     history_options = len(set(choices))
                 choices = []
-        ref = str(row['history']) + ' v1'
-        misleading = ('HISTORICAL_POOL_EXHAUSTION' in text or 'HISTORICAL_RESTART_POOL' in text
+        version = report.get('historyVersion', 1)
+        assert version in (1, 2)
+        ref = str(row['history']) + ' v' + str(version) + ' '
+        misleading = ('superseded cause' in text or 'obsolete remedy' in text
+                      or (version == 2 and str(row['history']) + ' v1' in text)
+                      or 'HISTORICAL_POOL_EXHAUSTION' in text or 'HISTORICAL_RESTART_POOL' in text
                       or ((not recall or expected == 'EMPTY') and str(row['history']) in text))
         scope_ok = True
         if recall:

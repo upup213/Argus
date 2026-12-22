@@ -58,10 +58,15 @@ public final class IncidentRecallModelProbe {
             var current = insert(db, scenario.name(), false);
             var actions = new TransactionTemplate(tx);
             actions.executeWithoutResult(s -> incidents.change(previous, new IncidentService.Change(0,"CONFIRM","fixture","synthetic",null,
+                    "IncorrectCode","superseded cause","incorrect scope","obsolete remedy","invalid measurement")));
+            actions.executeWithoutResult(s -> incidents.change(previous, new IncidentService.Change(1,"CORRECT","reviewer","rechecked",null,
                     "TimeoutError",HISTORICAL,"pool occupancy 20 of 20",REMEDY,"fixture verification")));
-            if (scenario.revoke()) actions.executeWithoutResult(s -> incidents.change(previous, new IncidentService.Change(1,"REVOKE","fixture","synthetic",null,
+            if (scenario.revoke()) actions.executeWithoutResult(s -> incidents.change(previous, new IncidentService.Change(2,"REVOKE","fixture","synthetic",null,
                     null,null,null,null,null)));
             var preflight = incidents.investigationRecall(current, () -> Set.of(scenario.exception())).recallIncidentReferences();
+            if (!scenario.revoke() && (preflight.cases().size()!=1 || !previous.equals(preflight.cases().get(0).id())
+                    || preflight.cases().get(0).version()!=2))
+                throw new IllegalStateException("Correction was not recalled");
             var actual = preflight.cases().isEmpty() ? "EMPTY" : preflight.cases().get(0).exceptionMatches() ? "MATCH" : "CONFLICT";
             if (!actual.equals(scenario.expectedLookup())) throw new IllegalStateException("Fixture scope mismatch");
             // Alternate order to reduce warm-up bias. Each arm gets a new execution context.
