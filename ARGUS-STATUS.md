@@ -1,5 +1,7 @@
 # Argus 当前现状
 
+2026-12-22 常驻测试应用更新至 `8f44b8c53de99307f1f89b4e4533a8a53f9c3cc6`。Redis、MySQL、RabbitMQ 共用通用指标目录和查询工具。历史演练窗口复验通过，保留原失败记录。[验收与构建摘要](deploy/evidence/asset-uat/20261222-catalog/summary.md)
+
 2026-12-22 [双机 Redis 受控演练](deploy/evidence/asset-uat/20261222-redis-drill/summary.md) 关联和恢复通过，Redis 自动分析未通过。原 13 条规则已还原，活动告警为零，常驻库保留两条已恢复的演练事件。
 
 2026-12-22 [双机监控和真实拓扑回放](deploy/evidence/asset-uat/20261222-monitor/summary.md) 通过。常驻采集覆盖秒杀、Redis、MySQL、RabbitMQ 和 Argus Worker。真实拓扑与抓取标签已用模拟告警验证。自然发生的多服务告警和外部通知送达仍待验证。

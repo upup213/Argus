@@ -1,0 +1,60 @@
+redis e08a7a16-bb7a-489c-8fb6-e966407f1b00
+analysis|start|investigate=true
+supervisor|start|supervisor
+tools|catalog|metrics=[COLLECTED, HEALTHY, CONNECTED_CLIENTS, USED_MEMORY, EVICTED_KEYS, REJECTED_CONNECTIONS, BLOCKED_CLIENTS]
+decision|retrieval|next=1 tool=queryInternalDocs check=runbook
+executor|start|queryInternalDocs
+executor|EMPTY|queryInternalDocs ref=none
+decision|request|choices=[COLLECTED, HEALTHY, CONNECTED_CLIENTS, USED_MEMORY, EVICTED_KEYS, REJECTED_CONNECTIONS, BLOCKED_CLIENTS]
+decision|model|next=2 tool=queryMetricRange check=COLLECTED
+executor|start|queryMetricRange
+executor|OK|queryMetricRange metric=COLLECTED samples=61 min=0.0 max=1.0 last=0.0
+decision|request|choices=[HEALTHY, CONNECTED_CLIENTS, USED_MEMORY, EVICTED_KEYS, REJECTED_CONNECTIONS, BLOCKED_CLIENTS]
+decision|model|next=3 tool=queryMetricRange check=HEALTHY
+executor|start|queryMetricRange
+executor|OK|queryMetricRange metric=HEALTHY samples=60 min=1.0 max=1.0 last=1.0
+decision|request|choices=[CONNECTED_CLIENTS, USED_MEMORY, EVICTED_KEYS, REJECTED_CONNECTIONS, BLOCKED_CLIENTS, finish]
+decision|model|finish
+supervisor|valid|
+analysis|success|
+resolved e08a7a16-bb7a-489c-8fb6-e966407f1b00
+mysql ffad553c-d099-4a2a-b397-c4dd4eaaf076
+analysis|start|investigate=true
+supervisor|start|supervisor
+tools|catalog|metrics=[COLLECTED, HEALTHY, THREADS_CONNECTED, THREADS_RUNNING, QUESTIONS, SLOW_QUERIES, ABORTED_CONNECTS]
+decision|retrieval|next=1 tool=queryInternalDocs check=runbook
+executor|start|queryInternalDocs
+executor|EMPTY|queryInternalDocs ref=none
+decision|request|choices=[COLLECTED, HEALTHY, THREADS_CONNECTED, THREADS_RUNNING, QUESTIONS, SLOW_QUERIES, ABORTED_CONNECTS]
+decision|model|next=2 tool=queryMetricRange check=THREADS_RUNNING
+executor|start|queryMetricRange
+executor|OK|queryMetricRange metric=THREADS_RUNNING samples=61 min=2.0 max=2.0 last=2.0
+decision|request|choices=[COLLECTED, HEALTHY, THREADS_CONNECTED, QUESTIONS, SLOW_QUERIES, ABORTED_CONNECTS]
+decision|model|next=3 tool=queryMetricRange check=THREADS_CONNECTED
+executor|start|queryMetricRange
+executor|OK|queryMetricRange metric=THREADS_CONNECTED samples=61 min=6.0 max=6.0 last=6.0
+decision|request|choices=[COLLECTED, HEALTHY, QUESTIONS, SLOW_QUERIES, ABORTED_CONNECTS, finish]
+decision|model|finish
+supervisor|valid|
+analysis|success|
+resolved ffad553c-d099-4a2a-b397-c4dd4eaaf076
+rabbitmq 2762ca41-123b-4ca1-be06-a117e98dfd2e
+analysis|start|investigate=true
+supervisor|start|supervisor
+tools|catalog|metrics=[COLLECTED, HEALTHY, CONNECTIONS, QUEUES, CONSUMERS, QUEUE_MESSAGES_READY, QUEUE_MESSAGES_UNACKED]
+decision|retrieval|next=1 tool=queryInternalDocs check=runbook
+executor|start|queryInternalDocs
+executor|EMPTY|queryInternalDocs ref=none
+decision|request|choices=[COLLECTED, HEALTHY, CONNECTIONS, QUEUES, CONSUMERS, QUEUE_MESSAGES_READY, QUEUE_MESSAGES_UNACKED]
+decision|model|next=2 tool=queryMetricRange check=QUEUE_MESSAGES_READY
+executor|start|queryMetricRange
+executor|OK|queryMetricRange metric=QUEUE_MESSAGES_READY samples=61 min=0.0 max=0.0 last=0.0
+decision|request|choices=[COLLECTED, HEALTHY, CONNECTIONS, QUEUES, CONSUMERS, QUEUE_MESSAGES_UNACKED]
+decision|model|next=3 tool=queryMetricRange check=QUEUE_MESSAGES_UNACKED
+executor|start|queryMetricRange
+executor|OK|queryMetricRange metric=QUEUE_MESSAGES_UNACKED samples=61 min=0.0 max=0.0 last=0.0
+decision|request|choices=[COLLECTED, HEALTHY, CONNECTIONS, QUEUES, CONSUMERS, finish]
+decision|model|finish
+supervisor|valid|
+analysis|success|
+resolved 2762ca41-123b-4ca1-be06-a117e98dfd2e
