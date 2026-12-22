@@ -1,0 +1,64 @@
+Starting candidate.jar argus_boot_worker worker
+isolated app UP
+real qwen-plus UP
+read prometheus series 1
+real deepseek-flash logs
+read loki series 1
+webhook|firing
+dispatch|claimed
+analysis|start
+supervisor|start
+managed-manual|unbound
+tools|scoped
+routing|invoke
+routing|planner_agent
+planner|start
+decision|retrieval
+planner|EXECUTE
+routing|executor_agent
+executor|start
+executor|UNAVAILABLE
+routing|planner_agent
+planner|start
+decision|request
+provider|success
+usage|reported
+decision|model
+planner|EXECUTE
+routing|executor_agent
+executor|start
+executor|OK
+routing|planner_agent
+planner|start
+decision|request
+provider|credentials
+provider|success
+usage|reported
+decision|model
+planner|EXECUTE
+routing|executor_agent
+executor|start
+log-window|COMPLETE
+log-file|DISABLED
+executor|OK
+routing|planner_agent
+planner|start
+decision|request
+provider|cooldown
+provider|rate_limit
+decision|cloud-exhausted
+routing|FINISH
+routing|report
+investigation|degraded
+provider|success
+memory|ok
+supervisor|valid
+persist|saved
+analysis|success {'/primary': 2, 'prometheus': 1, '/backup': 2, 'loki': 1, '/local': 1}
+PASS joint investigation and recovery
+PASS worker scrape and 3 rules
+receiver ['firing', 'resolved']
+am targets 1
+errors []
+errors []
+PASS isolated Alertmanager to local receiver ['firing', 'resolved']

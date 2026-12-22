@@ -1,0 +1,7 @@
+Starting candidate.jar argus_boot_worker api
+synthetic seckill related ['redis', 'rabbitmq', 'mysql']
+synthetic redis related ['seckill']
+synthetic rabbitmq related ['seckill']
+synthetic mysql related ['seckill']
+synthetic other related []
+PASS HTTP assets, webhook, bidirectional suggestions, unrelated excluded, access denied, zero merges

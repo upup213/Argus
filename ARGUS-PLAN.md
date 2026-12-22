@@ -2,6 +2,8 @@
 
 [目标蓝图](ARGUS-BLUEPRINT.md) · [代码现状与演练依据](ARGUS-STATUS.md) · [新窗口交接](ARGUS-HANDOFF.md) · [2026-12-20 蓝图与发布审计](ARGUS-RELEASE-AUDIT.md)
 
+2026-12-22 [真实依赖联合验收](deploy/evidence/asset-uat/20261222-joint/summary.md) 已完成限定场景。双云、Prometheus、Loki、Ollama 同应用切换及独立监控本地送达通过。真实多服务告警、常驻监控接入和外部送达仍待验证。
+
 2026-12-22 压测机常驻测试版已升级至 `c8849178fb6f1f568f09f809a8653eb7a2f11811`，JAR SHA-256 为 `554ad382206d8b8dd91bdf6fed35f76f46eab6ae5dc704db6c151416db72c227`。健康 UP，飞书关闭，调查容灾默认关闭。[自主调查与跨服务关联验收](deploy/evidence/asset-uat/20261222-investigation/summary.md)
 
 上一轮记录 · 2026-12-22 压测机常驻测试版已升级至 `d854946bf83f464e6608b31e302215376c4a8992`，JAR SHA-256 为 `721e632164ec619831e752b8f5a96781fd3c4b44e0cdf3a998bc1827cbed12fc`。健康 UP，飞书关闭。[上一版记录](deploy/evidence/asset-uat/20261222-155239/summary.md) · [本轮验收、开关与回退说明](deploy/evidence/asset-uat/20261222-alert-reliability/summary.md)
@@ -30,7 +32,10 @@
 - [x] 按事件时间和直接依赖提出只读关联建议。隔离应用通过 HTTP 验证双向查询、无关服务、权限和零合并。历史修订、边界与歧义由 PostgreSQL 16 回归覆盖。
 - [x] 自主调查模型切换共用剩余预算，保留工具上下文。模拟中途切换未重复取证，双云耗尽后停止追加工具，真实 Ollama 简报通过。共享部署维持固定授权调查，无模型调用。
 - [ ] 真实跨服务业务验收。常驻库仅一个服务且无依赖边，待有可信拓扑和匹配的真实告警标签后核对命中及误关联。
-- [ ] 同一隔离应用使用真实双云、真实 Prometheus/Loki 和 Ollama 验证连续切换。独立监控抓取与通知送达另验，禁止自循环。
+- [x] 业务机三条 Compose 依赖按真实方向建模。隔离应用使用合成标签验证双向建议、无关服务排除、权限和零合并。
+- [x] 同一隔离应用连续调用真实双云、Prometheus、Loki、Ollama，合成受限决策及代理拒绝信号下完成同事件恢复。
+- [x] 隔离 Prometheus 真实抓取、三条规则健康，测试规则经独立 Alertmanager 向本地接收器送达触发及恢复，未自循环。
+- [ ] 常驻独立监控接入、三条规则触发和外部渠道送达。外部通知须另行授权。
 
 ## 执行顺序与验收口径
 

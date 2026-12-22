@@ -2,6 +2,7 @@
 import datetime
 import json
 from pathlib import Path
+import sys
 import time
 import urllib.error
 import urllib.request
@@ -37,7 +38,7 @@ def save(kind, name, **kwargs):
 def alarm(service):
     start = datetime.datetime.now(datetime.timezone.utc).isoformat().replace('+00:00', 'Z')
     event = dict(status='firing', startsAt=start, fingerprint=service,
-                 labels=dict(environment='lab', service=service, job=service, instance='box',
+                 labels=dict(environment='lab', service=service, job=service, instance=service+'-01',
                              alertname=service+'Down', drill='true'))
     return call('/api/alerts', dict(status='firing', alerts=[event]), 'POST')['data']['eventIds'][0]
 
@@ -53,17 +54,23 @@ with fixture.application(Path('candidate.jar'), db, settings, False) as base:
     else:
         raise AssertionError('startup')
     save('HOST', 'host')
-    for svc in ['cart', 'cache', 'other']:
+    source, targets = ('seckill', ['redis','rabbitmq','mysql']) if '--seckill' in sys.argv else ('cart',['cache'])
+    services = [source, *targets, 'other']
+    for svc in services:
         save('SERVICE', svc)
-        save('DEPLOYMENT', svc+'01', service=svc, host='host', prometheus=dict(job=svc, instance='box'))
-    save('DEPENDENCY', 'calls', service='cart', targetService='cache')
-    cart, cache, other = [alarm(s) for s in ['cart', 'cache', 'other']]
-    for anchor, expected in [(cart, cache), (cache, cart), (other, None)]:
+        save('DEPLOYMENT', svc+'01', service=svc, host='host', prometheus=dict(job=svc, instance=svc+'-01'))
+    for target in targets:
+        save('DEPENDENCY', 'calls-'+target, service=source, targetService=target)
+    events = {svc: alarm(svc) for svc in services}
+    for svc, anchor in events.items():
+        expected = targets if svc==source else [source] if svc in targets else []
         path = '/api/incidents/'+anchor+'/dependencies?environment='
         data = call(path+'lab')['data']
-        assert [row['eventId'] for row in data] == ([expected] if expected else [])
-        if data:
-            assert data[0]['sourceDeployment'] == 'cart01' and data[0]['targetDeployment'] == 'cache01'
+        assert sorted(row['eventId'] for row in data) == sorted(events[name] for name in expected)
+        for row in data:
+            target = next(t for t in targets if events[t]==row['eventId']) if svc==source else svc
+            assert row['sourceDeployment'] == source+'01' and row['targetDeployment'] == target+'01'
+        print('synthetic',svc,'related',expected)
         try:
             assert call(path+'other')['code'] == 403
         except urllib.error.HTTPError as error:
