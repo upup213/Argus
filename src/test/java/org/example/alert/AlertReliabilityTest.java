@@ -4,6 +4,8 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.sun.net.httpserver.HttpServer;
 import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import org.junit.jupiter.api.Test;
+import org.example.asset.WorkspacePolicy;
+import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.ai.chat.messages.*;
 import org.springframework.ai.chat.prompt.Prompt;
 import org.springframework.ai.model.tool.ToolCallingChatOptions;
@@ -17,6 +19,46 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
 class AlertReliabilityTest {
+    @Test void policyChangesNextInvestigationAndReportIndependently() throws Exception {
+        var server=HttpServer.create(new InetSocketAddress("127.0.0.1",0),0);
+        var paths=new java.util.concurrent.CopyOnWriteArrayList<String>();
+        server.createContext("/",exchange -> {
+            var path=exchange.getRequestURI().getPath();
+            paths.add(path);
+            exchange.getRequestBody().readAllBytes();
+            String body=path.equals("/local")
+                    ? """
+                      {"message":{"content":"brief"}}
+                      """
+                    : """
+                      {"choices":[{"message":{"role":"assistant","content":"ok"}}]}
+                      """;
+            var bytes=body.getBytes(java.nio.charset.StandardCharsets.UTF_8);
+            exchange.sendResponseHeaders(200,bytes.length);
+            exchange.getResponseBody().write(bytes);
+            exchange.close();
+        });
+        server.start();
+        var registry=new SimpleMeterRegistry();
+        try {
+            String base="http://127.0.0.1:"+server.getAddress().getPort();
+            var router=new AlertReportRouter(new ObjectMapper(),registry,base+"/primary","cloud","secret",
+                    base+"/backup","backup","secret2",base+"/local","small",10);
+            var policy=mock(WorkspacePolicy.class);
+            ReflectionTestUtils.setField(router,"policy",policy);
+            var initial=new AlertReportRouter.Choice("","");
+            var updated=new AlertReportRouter.Choice("backup","ollama");
+            when(policy.current("models","global",AlertReportRouter.Choice.class,initial))
+                    .thenReturn(new WorkspacePolicy.Revision<>(0,initial))
+                    .thenReturn(new WorkspacePolicy.Revision<>(1,updated));
+            var trace=mock(AgentTrace.class);
+            for(int i=0;i<2;i++)
+                assertEquals("ok",router.new Investigation(System.nanoTime(),trace).call("question"));
+            assertTrue(router.report("private","UP OK",trace).isValid());
+            assertEquals(List.of("/primary","/backup","/local"),paths);
+        } finally { registry.close(); server.stop(0); }
+    }
+
     @Test void protocolPreservesToolContextWithoutInvokingCallbacks() throws Exception {
         var mapper=new ObjectMapper();
         var callback=mock(ToolCallback.class);

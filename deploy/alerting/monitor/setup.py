@@ -93,6 +93,10 @@ def configure():
     am=read(backup/'alertmanager.yml')
     rules=read(backup/'rules.yml')
     assert [x['job_name'] for x in prom['scrape_configs']]==['seckill']
+    targets=prom['scrape_configs'][0]['static_configs']
+    assert len(targets)==1 and targets[0]['labels']['instance']=='seckill-01'
+    assert targets[0]['labels'].get('argus_env','verified-51')=='verified-51'
+    targets[0]['labels']['argus_env']='verified-51'
     assert not am['route'].get('routes')
     am['route']['routes']=[dict(receiver='worker-local',matchers=['component="argus-worker"'])]
     am['receivers'].append(dict(name='worker-local',webhook_configs=[
