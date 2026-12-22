@@ -45,6 +45,7 @@ public class PlanCaptureInterceptor extends ModelInterceptor {
             context.trace("planner", "evidence-only", started, "source=deployment-scope");
             return ModelResponse.of(AssistantMessage.builder().content(context.deploymentReport()).build());
         }
+        if (context.cloudExhausted()) return stopCloudInvestigation(started);
         var limited = context.limitedReport();
         if (limited.isPresent()) {
             context.updatePlan(null);
@@ -76,6 +77,8 @@ public class PlanCaptureInterceptor extends ModelInterceptor {
             var choiceRequest = ModelRequest.builder(request).messages(java.util.List.of(
                     new org.springframework.ai.chat.messages.UserMessage(question))).build();
             var proposal = handler.call(choiceRequest);
+            // The framework can convert an exception into a model message. Do not pick a default tool.
+            if (context.cloudExhausted()) return stopCloudInvestigation(started);
             String raw = proposal.getMessage() instanceof AssistantMessage message ? message.getText() : null;
             String choice = raw == null ? "" : raw.strip();
             var selected = candidates.stream().filter(candidate -> candidate.step().equals(choice)).findFirst();
@@ -99,6 +102,7 @@ public class PlanCaptureInterceptor extends ModelInterceptor {
             response = dispatch(plan,selected.isPresent()?"model":"invalid-fallback",started);
         } else {
             response = handler.call(request);
+            if (context.cloudExhausted()) return stopCloudInvestigation(started);
         }
 
         if (response.getMessage() instanceof AssistantMessage assistantMessage) {
@@ -133,5 +137,11 @@ public class PlanCaptureInterceptor extends ModelInterceptor {
                 +plan.expectedTools().get(0)+" check="+plan.step());
         return ModelResponse.of(AssistantMessage.builder()
                 .content(new com.fasterxml.jackson.databind.ObjectMapper().valueToTree(plan).toString()).build());
+    }
+    private ModelResponse stopCloudInvestigation(long started) {
+        context.updatePlan(null);
+        context.reportReady(true);
+        context.trace("decision","cloud-exhausted",started,"stop-tools");
+        return ModelResponse.of(AssistantMessage.builder().content(context.fallbackEvidenceReport()).build());
     }
 }

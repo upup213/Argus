@@ -309,7 +309,12 @@ public class AiOpsExecutionContext {
     }
 
     private long investigationDeadline;
-    public void limitInvestigationTime(long milliseconds) {
+    private java.util.function.BooleanSupplier cloudExhausted = () -> false;
+
+    boolean cloudExhausted() { return cloudExhausted.getAsBoolean(); }
+
+    public void limitInvestigationTime(long milliseconds, java.util.function.BooleanSupplier exhausted) {
+        cloudExhausted = exhausted;
         investigationDeadline = System.nanoTime() + TimeUnit.MILLISECONDS.toNanos(milliseconds);
     }
 

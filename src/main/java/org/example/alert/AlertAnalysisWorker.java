@@ -262,7 +262,7 @@ public class AlertAnalysisWorker {
     private AiOpsReportResult investigateWithModel(long started, AgentTrace trace, ToolCallback[] callbacks,
                                                    String input, AiOpsExecutionContext execution) throws Exception {
         var session = router != null && investigationFailover ? router.new Investigation(started,trace) : null;
-        if (session != null) execution.limitInvestigationTime(session.remainingMillis());
+        if (session != null) execution.limitInvestigationTime(session.remainingMillis(),session::exhausted);
         try {
             var result = aiOpsService.executeAiOpsAnalysis(session == null ? chatModel : session, callbacks,input,execution);
             if (session == null || !session.exhausted()) return aiOpsService.extractFinalReport(result.orElseThrow());

@@ -30,6 +30,14 @@ if '--stub' in sys.argv:
             data = self.rfile.read(int(self.headers['Content-Length']))
             mode = Path('/mode').read_text().strip()
             counts[self.path] += 1
+            if mode == 'agent':
+                if self.path == '/primary' and counts['/primary'] == 1:
+                    return self.reply(dict(choices=[dict(message=dict(content='PENDING'))]))
+                if self.path == '/local':
+                    payload = json.loads(data)
+                    assert 'tools' not in payload and 'seckill-01' not in str(payload)
+                    assert '工具执行记录数' in str(payload)
+                    mode = 'local'
             if self.path == '/primary':
                 return self.reply({}, 401)
             if self.path == '/backup' and mode == 'backup':
@@ -112,6 +120,26 @@ def gauge(name):
                 if line.startswith('argus_alert_queue_'+name+' '))
 
 related = ['Redis','HTTP5xx','Threads','Logs']
+if '--agent' in sys.argv:
+    mode.write_text('agent')
+    options = json.loads(settings['SPRING_APPLICATION_JSON'])
+    options['alerting']['analysis'].update({'event-only':False,'investigation-failover':True})
+    settings['SPRING_APPLICATION_JSON'] = json.dumps(options)
+    settings['ARGUS_LOGGING_PROVIDER'] = 'none'
+    with fixture.application(Path('candidate.jar'), db, settings, True) as base:
+        wait(lambda: json.loads(request('/actuator/health'))['status']=='UP')
+        first = send(['PoolFull'])
+        item = first['eventIds'][0]
+        wait(lambda: event(item)['analysisStatus'] in ('succeeded','retry','dead'))
+        counts = stats()
+        print('agent', counts, event(item)['analysisStatus'],flush=True)
+        print(fixture.sql(db,"select stage,outcome from alert_trace_steps order by sequence_id"),flush=True)
+        assert counts['metrics']==1 and counts['/primary']==2 and counts['/backup']==2 and counts['/local']==1
+        assert event(item)['analysisStatus']=='succeeded' and '降级分析' in event(item)['analysisReport']
+        assert send(['PoolFull'],'resolved')['eventIds']==[item]
+        print('PASS mid-investigation local fallback, single sample and same event recovery',flush=True)
+    sys.exit(0)
+
 with fixture.application(Path('candidate.jar'), db, settings, True) as base:
     wait(lambda: json.loads(request('/actuator/health'))['status']=='UP')
     first = send(related+['Other','Third'])
