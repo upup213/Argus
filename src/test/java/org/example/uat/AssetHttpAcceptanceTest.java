@@ -39,6 +39,7 @@ public class AssetHttpAcceptanceTest {
     @EnableWebMvc @EnableTransactionManagement @EnableConfigurationProperties
     @Import({ServletWebServerFactoryAutoConfiguration.class,DispatcherServletAutoConfiguration.class,
             HttpMessageConvertersAutoConfiguration.class,Assets.class,AssetApi.class,ChatController.class,WebFocus.class,WebIntentClassifier.class,
+            org.example.agent.tool.OfficialDocsSearchTool.class,
             ManualCatalog.class,ManualApi.class,ManualVectors.class,DocumentChunkConfig.class,
             AlertingDatabaseConfiguration.class,ApiKeyAuthFilter.class,GlobalExceptionHandler.class,TraceIdFilter.class})
     static class Harness {
@@ -416,6 +417,9 @@ public class AssetHttpAcceptanceTest {
                 require(types.equals(List.of("session","content","done")) && stream.contains(answer),
                         "SSE sequence or answer differed");
                 for (String path : List.of("/api/chat", "/api/chat_stream")) {
+                    for (String bare : List.of("40400 是什么？", "错误码 40400 什么意思？"))
+                        require(call("POST",path,"reader-a",Map.of("question",bare),200)
+                                .body().contains("请提供错误码对应的服务名称"),"missing scope guessed");
                     require(call("POST",path,"reader-a",Map.of("question","秒杀系统的 40400 是什么意思？"),200)
                             .body().contains("请指定部署"),"ambiguity guessed");
                     require(call("POST",path,"reader-a",Map.of("question","秒杀系统的 40400 是什么意思？ 环境=uat-b"),200)

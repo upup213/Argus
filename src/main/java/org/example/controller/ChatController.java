@@ -112,6 +112,9 @@ public class ChatController {
         };
     }
 
+    // A standalone numeric lookup has no trustworthy service name in the question itself.
+    private static final java.util.regex.Pattern CODE_ONLY = java.util.regex.Pattern.compile(
+            "^(?:错误码\\s*)?([0-9]{1,20})\\s*(?:是)?什么(?:意思)?[？?]?$");
     private static final java.util.regex.Pattern ERROR_CODE_QUESTION = java.util.regex.Pattern.compile(
             "^(.{1,160}?)(?:的\\s*|\\s+)(?:错误码\\s*)?([0-9]{1,20})\\s*(?:是)?什么(?:意思)?[？?]?"
             + "(?:\\s+环境=([A-Za-z0-9_.-]{1,64}))?(?:\\s+部署=([A-Za-z0-9_.-]{1,64}))?[？?]?$");
@@ -125,8 +128,12 @@ public class ChatController {
         }
         var manual = MANUAL_QUESTION.matcher(text);
         if (manual.matches()) return manualAnswer(session, manual.group(1), manual.group(2), false);
+        var codeOnly = CODE_ONLY.matcher(text);
+        if (codeOnly.matches())
+            return immediate(errorCodeAnswer(null, codeOnly.group(1), null, null, session, context));
         var errorCode = ERROR_CODE_QUESTION.matcher(text);
-        if (errorCode.matches()) return immediate(errorCodeAnswer(errorCode));
+        if (errorCode.matches()) return immediate(errorCodeAnswer(errorCode.group(1).strip(), errorCode.group(2),
+                errorCode.group(3), errorCode.group(4), session, context));
         var intent = ChatIntent.parse(text);
         if (modelIntent && intent.kind() != ChatIntent.Kind.ASSET && intent.kind() != ChatIntent.Kind.INVESTIGATE)
             return null;
@@ -152,12 +159,25 @@ public class ChatController {
         return () -> answer;
     }
 
-    private String errorCodeAnswer(java.util.regex.Matcher match) {
+    private String errorCodeAnswer(String service, String number, String environment, String deployment,
+                                   String session, IntentContext context) {
         RequestEvidence.route("ERROR_CODE");
         if (assetApi == null) return "错误码查询未启用。";
         try {
-            var result = assetApi.errorCodeTool().lookup(match.group(1).strip(), Integer.parseInt(match.group(2)),
-                    match.group(3), match.group(4), null);
+            if (service == null) {
+                var access = context == null ? null : context.assets();
+                var snapshot = context == null ? null : context.focus();
+                if (access == null || snapshot == null || snapshot.target() == null
+                        || !webFocus.current(access.actor(), session, snapshot))
+                    return "请提供错误码对应的服务名称和环境。如果有多个版本，请同时指定部署。";
+                var prior = snapshot.target();
+                var match = access.pinned(prior.environment(), prior.serviceId(), prior.deploymentId(), false);
+                if (match == null) return "会话里的部署已失效。请重新指定服务和部署。";
+                service = match.service().name();
+                environment = prior.environment();
+                deployment = prior.deploymentId();
+            }
+            var result = assetApi.errorCodeTool().lookup(service, Integer.parseInt(number), environment, deployment, null);
             return switch (result.status()) {
                 case "FOUND" -> {
                     var value = result.definition();
