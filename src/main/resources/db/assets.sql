@@ -106,3 +106,22 @@ CREATE TABLE IF NOT EXISTS knowledge_manual_vector (
     PRIMARY KEY (version,ordinal),
     FOREIGN KEY (version,ordinal) REFERENCES knowledge_manual_chunk(version,ordinal) ON DELETE CASCADE
 );
+
+-- Each decision is scoped to a single authenticated conversation and an immutable preview.
+CREATE TABLE IF NOT EXISTS web_registry_disable (
+    id uuid PRIMARY KEY,
+    actor text NOT NULL,
+    session_id text NOT NULL,
+    focus_version text NOT NULL,
+    environment text NOT NULL,
+    deployment text NOT NULL,
+    expected_revision bigint NOT NULL,
+    impact jsonb NOT NULL,
+    preview_trace text NOT NULL,
+    created_at timestamptz NOT NULL DEFAULT clock_timestamp(),
+    expires_at timestamptz NOT NULL DEFAULT clock_timestamp() + interval '10 minutes',
+    decision text,
+    decision_trace text,
+    decided_at timestamptz,
+    applied_revision bigint REFERENCES asset_revision(revision)
+);

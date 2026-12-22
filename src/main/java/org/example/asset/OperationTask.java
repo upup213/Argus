@@ -11,10 +11,10 @@ import static org.example.asset.DeploymentInvestigation.Source;
 public record OperationTask(Source source, String actor, String requestId, String session, UUID eventId,
                             Intent intent, String environment, String service, String deployment,
                             Instant start, Instant end) {
-    public enum Scope { MANUAL_READ, ASSET_READ, EVENT_READ, REVIEW_WRITE, PROMETHEUS_UP, DEPLOYMENT_EVIDENCE, NONE }
+    public enum Scope { REGISTRY_DISABLE, MANUAL_READ, ASSET_READ, EVENT_READ, REVIEW_WRITE, PROMETHEUS_UP, DEPLOYMENT_EVIDENCE, NONE }
     public enum Intent {
         CONSULT(Scope.MANUAL_READ), ASSET(Scope.ASSET_READ), REVIEW(Scope.EVENT_READ),
-        REVIEW_EDIT(Scope.REVIEW_WRITE), INVESTIGATE(Scope.PROMETHEUS_UP), RCA(Scope.DEPLOYMENT_EVIDENCE), CHANGE(Scope.NONE);
+        REVIEW_EDIT(Scope.REVIEW_WRITE), INVESTIGATE(Scope.PROMETHEUS_UP), RCA(Scope.DEPLOYMENT_EVIDENCE), CHANGE(Scope.NONE), DISABLE(Scope.REGISTRY_DISABLE);
         private final Scope scope;
         Intent(Scope scope) { this.scope = scope; }
     }

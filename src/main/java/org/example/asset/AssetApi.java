@@ -259,6 +259,14 @@ public class AssetApi {
             return env == null ? Set.copyOf(grant.environments()) : Set.of(env);
         }
 
+        public String writerEnvironment(String env) {
+            var allowed = scope(env, false);
+            var grant = effective(actor);
+            if (allowed.size() != 1 || grant == null || !grant.writer())
+                throw new ResponseStatusException(FORBIDDEN);
+            return allowed.iterator().next();
+        }
+
         public String investigationEnvironment(String requested) {
             String env = requested != null ? requested : selected;
             if (env == null) {

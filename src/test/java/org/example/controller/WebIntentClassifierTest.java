@@ -82,4 +82,19 @@ class WebIntentClassifierTest {
         assertNull(focus.begin("alice", "session"));
         assertThrows(IllegalStateException.class, () -> focus.clear("alice", "session"));
     }
+
+    @Test void disableRequiresOneGroundedTargetAndNoOtherAction() {
+        String previous = """
+                {"kind":"DEACTIVATE","target":"PREVIOUS"}
+                """;
+        String named = """
+                {"kind":"DEACTIVATE","target":"NAMED","deployment":"app-01"}
+                """;
+        assertEquals(WebIntentClassifier.Kind.DEACTIVATE, classifier.parse(previous,"把旧实例停用").kind());
+        assertEquals(WebIntentClassifier.Kind.DEACTIVATE, classifier.parse(named,"停用 app-01 的登记").kind());
+        assertEquals(WebIntentClassifier.Kind.CLARIFY, classifier.parse(named,"停用 app-010").kind());
+        assertEquals(WebIntentClassifier.Kind.CLARIFY, classifier.parse(previous,"先不要停用").kind());
+        assertEquals(WebIntentClassifier.Kind.CLARIFY, classifier.parse(named.replace("NAMED","PREVIOUS"),"停用 app-01").kind());
+        assertEquals(WebIntentClassifier.Kind.CLARIFY, classifier.parse(previous.replace("}",",\"action\":\"CONFIRM\"}"),"确认").kind());
+    }
 }

@@ -17,7 +17,14 @@ import { marked } from "marked";
 import purify from "dompurify";
 import { useDesk, headers, check } from "./store";
 import InvestigationAsk, { type Ask, type Reply } from "./InvestigationAsk.vue";
-type Message = { user: boolean; text: string; steps?: string[]; ask?: Ask; closed?: boolean };
+type Change = {
+  id: string;
+  expiresAt: string;
+  impact: {environment: string; deployment: string; host: string; service: string;
+    revision: number; remaining: number; dependencies: string[]};
+};
+type Decision = {id: string; action: "CONFIRM" | "CANCEL"};
+type Message = { change?: Change; user: boolean; text: string; steps?: string[]; ask?: Ask; closed?: boolean };
 type Thread = {
   id: string;
   title: string;
@@ -150,6 +157,7 @@ async function stream(
   write: (s: string) => void,
   steps: (calls: string[]) => void,
   ask: (card: Ask) => void,
+  change: (card: Change) => void,
 ) {
   const reader = r.body!.pipeThrough(new TextDecoderStream()).getReader();
   let buf = "";
@@ -166,6 +174,7 @@ async function stream(
         const m = JSON.parse(raw);
         if (m.type === "done") return;
         if (m.type === "error") throw Error(m.data || "分析失败");
+        if (m.type === "change") change(m.data);
         if (m.type === "ask") ask(m.data);
         if (m.type === "steps") steps(m.data);
         if (m.type === "content") write(m.data);
@@ -176,21 +185,28 @@ async function stream(
     await reader.cancel().catch(() => {});
   }
 }
-async function send(original?: Message, reply?: Reply, label?: string) {
+function decide(message: Message, action: Decision["action"]) {
+  const card = message.change;
+  if (!card || message.closed || pending.value || card.impact.environment !== d.env) return;
+  const target = card.impact.environment + "/" + card.impact.deployment;
+  if (action === "CONFIRM" && !confirm("确认停用 " + target + " 的资产登记？实际服务将继续运行。")) return;
+  return send(message, undefined, (action === "CONFIRM" ? "确认停用 " : "取消停用 ") + target, {id:card.id, action});
+}
+async function send(original?: Message, reply?: Reply, label?: string, decision?: Decision) {
   if (pending.value) return;
   if (!d.cred.key) {
     d.page = "系统设置";
     return;
   }
   if (reply && (original?.closed || reply.environment!==d.env)) return;
-  const endpoint = reply && mode.value==="ai_ops" ? "chat_stream" : mode.value;
+  const endpoint = (reply || decision) && mode.value==="ai_ops" ? "chat_stream" : mode.value;
   const ops = endpoint === "ai_ops";
   if (ops && !confirm("执行全局告警分析？该操作不限定当前环境。")) return;
   const t = thread.value,
     q = label || (ops ? "全局告警分析" : input.value.trim());
   if (!q) return;
   const question =
-    (t.context && !reply ? "环境 " + d.env + "，" + t.context + "。" : "") + q;
+    (t.context && !original ? "环境 " + d.env + "，" + t.context + "。" : "") + q;
   if (question.length > 4096) {
     d.notice = "问题和上下文合计不能超过 4096 字";
     return;
@@ -199,7 +215,7 @@ async function send(original?: Message, reply?: Reply, label?: string) {
     t.title = q.slice(0, 36);
     history.value.unshift(t);
   }
-  if (!reply) input.value = "";
+  if (!original) input.value = "";
   pending.value = true;
   abort = new AbortController();
   t.messages.push({ user: true, text: q }, { user: false, text: "" });
@@ -220,6 +236,7 @@ async function send(original?: Message, reply?: Reply, label?: string) {
               id: t.id,
               question,
               reply,
+              decision,
               preset: d.preset,
               includeSteps: true,
             }),
@@ -231,6 +248,7 @@ async function send(original?: Message, reply?: Reply, label?: string) {
       answer.text = data.answer;
       answer.steps = data.steps;
       answer.ask = data.ask;
+      answer.change = data.change;
     } else
       await stream(
         r,
@@ -240,6 +258,7 @@ async function send(original?: Message, reply?: Reply, label?: string) {
         },
         (calls) => (answer.steps = calls),
         (card) => (answer.ask = card),
+        (card) => (answer.change = card),
       );
     if (original) original.closed = true;
   } catch (e) {
@@ -304,6 +323,19 @@ const suggestions = [
             </details>
             <div class="markdown" v-html="render(m.text || '正在获取响应…')"
           />
+          <section v-if="m.change" class="disable-card stack" aria-label="停用资产登记">
+            <b>停用资产登记 · {{ m.change.impact.deployment }}</b>
+            <div>{{ m.change.impact.environment }} · {{ m.change.impact.service }} · {{ m.change.impact.host }}</div>
+            <div>版本 {{ m.change.impact.revision }}　启用 → 停用</div>
+            <div>停用后该实例将从有效部署查询与调查范围移除。服务剩余 {{ m.change.impact.remaining }} 个有效实例。</div>
+            <strong v-if="!m.change.impact.remaining">这是最后一个有效实例，后续调查可能无法定位服务。</strong>
+            <div>相关依赖　{{ m.change.impact.dependencies.join("、") || "未登记" }}</div>
+            <small>预览有效至 {{ new Date(m.change.expiresAt).toLocaleString() }}</small>
+            <div v-if="!m.closed" class="row">
+              <button :disabled="pending || m.change.impact.environment !== d.env" @click="decide(m,'CANCEL')">取消停用</button>
+              <button class="primary" :disabled="pending || m.change.impact.environment !== d.env" @click="decide(m,'CONFIRM')">确认停用登记</button>
+            </div>
+          </section>
           <InvestigationAsk v-if="m.ask && !m.closed" :ask="m.ask" :busy="pending"
             @answer="(reply, label) => send(m, reply, label)" />
           </template>
@@ -394,3 +426,9 @@ const suggestions = [
     </div>
   </div>
 </template>
+
+<style scoped>
+.disable-card { border: 1px solid #c38a4070; border-radius: 12px; padding: 16px; margin-top: 12px; overflow-wrap: anywhere; }
+.disable-card strong { color: #b75718; }
+.disable-card .row { flex-wrap: wrap; }
+</style>

@@ -266,7 +266,11 @@ public class ChatController {
         }
     }
 
+    @Autowired(required=false)
+    private RegistryDisable registryDisable;
+
     private static final class Turn {
+        RegistryDisable.Preview change;
         WebInvestigation.Result result;
     }
 
@@ -280,6 +284,11 @@ public class ChatController {
     }
 
     private Supplier<String> direct(ChatRequest request, String session, IntentContext context, Turn turn) {
+        if (request.getDecision()!=null) {
+            if (registryDisable==null || context==null || context.assets()==null || request.getReply()!=null)
+                return immediate("无可用变更授权。");
+            return () -> registryDisable.decide(context.assets(),session,request.getDecision());
+        }
         if (request.getReply()!=null)
             return investigate(turn,context,session,null,null,null,request.getReply());
         return prepareAnswer(request.getQuestion(),session,context);
@@ -332,6 +341,19 @@ public class ChatController {
         if (prior != null && ((choice.environment() != null && !choice.environment().equals(prior.environment()))
                 || (choice.deployment() != null && !choice.deployment().equals(prior.deploymentId()))))
             return clarification("指定范围与会话里的部署不同。请明确你要查询的部署。");
+        if (choice.kind()==WebIntentClassifier.Kind.DEACTIVATE) {
+            RequestEvidence.route("DISABLE_REJECTED");
+            if (registryDisable==null || access==null) return immediate("需要资产写入权限。");
+            try {
+                turn.change = registryDisable.preview(access,session,context.focus(),
+                        prior==null ? choice.environment() : prior.environment(),
+                        prior==null ? choice.deployment() : prior.deploymentId(),prior==null ? null : prior.serviceId());
+                if (turn.change==null) return immediate("无法确认有效部署，请重新查询并指定唯一的部署 ID。");
+                return immediate("请核对停用预览。确认后仅停用资产登记，不会停止实际服务。");
+            } catch (org.springframework.web.server.ResponseStatusException denied) {
+                return immediate("请核对环境和资产写入权限。");
+            }
+        }
         if (choice.kind()==WebIntentClassifier.Kind.RCA)
             return investigate(turn,context,session,question,choice,prior,null);
         String env = prior == null ? choice.environment() : prior.environment();
@@ -510,6 +532,7 @@ public class ChatController {
             if (answer == null && modelIntent) answer = interpret(request.getQuestion(), sessionId, context,turn);
             if (answer != null) {
                 var response=ChatResponse.success(answer.get(), sessionId,request.isIncludeSteps());
+                response.setChange(turn.change);
                 if (turn.result!=null) {
                     response.setAsk(turn.result.ask());
                     response.setTaskId(turn.result.taskId());
@@ -620,6 +643,9 @@ public class ChatController {
                         .data(SseMessage.session(sessionId), MediaType.APPLICATION_JSON));
                 if (answer != null) {
                     emitter.send(SseEmitter.event().name("message").data(SseMessage.content(answer.get()), MediaType.APPLICATION_JSON));
+                    if (turn.change!=null)
+                        emitter.send(SseEmitter.event().name("change").data(Map.of("type","change","data",turn.change),
+                                MediaType.APPLICATION_JSON));
                     if (turn.result!=null && turn.result.taskId()!=null) {
                         var ask=turn.result.ask();
                         String type=ask==null ? "task" : "ask";
@@ -926,6 +952,7 @@ public class ChatController {
         private String Id;
         private boolean includeSteps;
         private WebInvestigation.Reply reply;
+        private RegistryDisable.Decision decision;
         @jakarta.validation.constraints.Pattern(regexp="standard|precise")
         private String preset;
 
@@ -970,6 +997,8 @@ public class ChatController {
         private String errorMessage;
         @com.fasterxml.jackson.annotation.JsonInclude(com.fasterxml.jackson.annotation.JsonInclude.Include.NON_NULL)
         private WebInvestigation.Ask ask;
+        @com.fasterxml.jackson.annotation.JsonInclude(com.fasterxml.jackson.annotation.JsonInclude.Include.NON_NULL)
+        private RegistryDisable.Preview change;
         @com.fasterxml.jackson.annotation.JsonInclude(com.fasterxml.jackson.annotation.JsonInclude.Include.NON_NULL)
         private UUID taskId;
         @com.fasterxml.jackson.annotation.JsonInclude(com.fasterxml.jackson.annotation.JsonInclude.Include.NON_NULL)
