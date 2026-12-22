@@ -81,6 +81,7 @@ public class AiOpsExecutionContext {
     }
     private org.example.agent.tool.AssetMetricCatalog.Bound catalog;
     public void bindMetrics(org.example.agent.tool.AssetMetricCatalog.Bound bound) { catalog = bound; }
+    public boolean catalogScoped() { return catalog != null; }
     org.example.agent.tool.AssetMetricCatalog.Bound catalog() { return catalog; }
 
     private List<String> metricNames() {
@@ -253,6 +254,14 @@ public class AiOpsExecutionContext {
         queried.add(tool);
         if ("queryMetricRange".equals(tool) && "OK".equals(status)) metricSampled = true;
         if (tool.startsWith("queryLog") || tool.equals("queryErrorLogs")) emptyLogs = "EMPTY".equals(status);
+        if (catalog != null && "queryMetricRange".equals(tool)) {
+            for (var entry : catalog.listMetrics().entrySet()) {
+                if (summary.contains(" metric="+entry.getKey()+" ")) {
+                    summary += "（"+entry.getValue()+"）";
+                    break;
+                }
+            }
+        }
         if (observations.size() < MAX_TOOL_RECORDS) observations.add(summary);
     }
 

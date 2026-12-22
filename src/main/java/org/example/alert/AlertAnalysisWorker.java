@@ -284,8 +284,8 @@ public class AlertAnalysisWorker {
         if (execution.isTerminated() || execution.toolExecutions().isEmpty() || !execution.acceptReport(verified))
             throw new IllegalStateException("Insufficient investigation evidence");
         trace.step("investigation","degraded",0,started,"verified-evidence");
-        // Shared deployments only permit the exact, deterministic availability report.
-        if (deploymentScoped) return AiOpsReportValidator.validate(verified);
+        // Both scoped paths accept only the exact report derived from observed samples.
+        if (deploymentScoped || execution.catalogScoped()) return AiOpsReportValidator.validate(verified);
         var brief = session.brief(execution.fallbackStatistics());
         return AiOpsReportValidator.validate(verified + "\n\n" + brief);
     }
