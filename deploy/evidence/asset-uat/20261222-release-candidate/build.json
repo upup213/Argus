@@ -1,0 +1,19 @@
+{
+  "commit": "9a2906e4745b1a757e8aac12df59fb8f046bbe4a",
+  "branch": "codex/release-candidate-20261221",
+  "buildCommand": "mvn -B clean verify",
+  "buildWorktree": "D:\\代码\\argus-rc-build-9a2906e",
+  "jar": "target/argus-1.0-SNAPSHOT.jar",
+  "jarSha256": "19840e10f638fdae62b0e2881ea99bee1e7e84df63474bec71f48b5cf129fdbc",
+  "jarBytes": 118019217,
+  "sourceManifest": "source-manifest.txt",
+  "sourceManifestSha256": "9204c14be64850c7fdaa353d4097335ec8ad0245b5be6a5d2fc7536c8e013764",
+  "testSummary": "221 tests, 0 failures, 0 errors, 18 skipped",
+  "result": "PASS",
+  "builtAt": "2026-12-22T15:44:18+08:00",
+  "notes": [
+    "构建在固定提交的独立 worktree 执行",
+    "未使用正式部署资源",
+    "JaCoCo 输出有 Java 版本兼容警告，但 coverage check 和 Maven verify 均成功"
+  ]
+}

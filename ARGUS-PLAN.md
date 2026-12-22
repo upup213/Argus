@@ -22,7 +22,7 @@
 2026-12-20 审计后的执行顺序如下。正式部署保持现状，历史验收保留各自范围和构建摘要。
 
 1. 已修复告警 Worker 缺失时，恢复事件的过期任务可能一直处于 `running` 的问题。本地独立 PostgreSQL 通过 7 项，见[租约回归](deploy/evidence/asset-uat/20261220-alert-lease/summary.md)。2026-12-21 已通过[PostgreSQL 16 复验](deploy/evidence/asset-uat/20261221-pg16/summary.md)，包括 7 项仓储回归和真实进程重启。
-2. 2026-12-21 `mvn clean verify` 已通过，`service` 71.09%，`agent.tool` 73.49%，门槛保持 70%。隔离空库、5.1 升级、重复启动及升级前后备份恢复通过。写入生效依赖后只换回 5.1 仍会造成资产查询 HTTP 500。随后在压测机独立 Compose 栈完成 [Milvus、Redis、Prometheus、Loki 和告警链路验收](deploy/evidence/asset-uat/20261221-compose/summary.md)，无宿主端口发布，应用重建后会话、向量和告警状态均保留。正式部署未改动。下一步固定源码提交并按部署文档核验新环境复现。候选日志采用 `logging.pattern.level=%5p` 或经复验的等效单行格式，检查每个请求 ID 仅一条终态。
+2. 2026-12-21 `mvn clean verify` 已通过，`service` 71.09%，`agent.tool` 73.49%，门槛保持 70%。隔离空库、5.1 升级、重复启动及升级前后备份恢复通过。写入生效依赖后只换回 5.1 仍会造成资产查询 HTTP 500。随后在压测机独立 Compose 栈完成 [Milvus、Redis、Prometheus、Loki 和告警链路验收](deploy/evidence/asset-uat/20261221-compose/summary.md)，无宿主端口发布，应用重建后会话、向量和告警状态均保留。正式部署未改动。已在固定提交 `9a2906e4745b1a757e8aac12df59fb8f046bbe4a` 上完成独立 worktree 构建，JAR SHA-256 为 `19840e10f638fdae62b0e2881ea99bee1e7e84df63474bec71f48b5cf129fdbc`，源码清单见 [发布候选固化复验](deploy/evidence/asset-uat/20261222-release-candidate/summary.md)。Maven verify 通过，正式部署未改动。候选日志采用 `logging.pattern.level=%5p` 或经复验的等效单行格式，检查每个请求 ID 仅一条终态。
 3. 联通跨入口深度调查、历史时点资产和经验复用，用同一候选回归全入口权限及知识生命周期。真实业务信号、人工确认和外部通知留待获准的隔离演练。
 
 原四阶段覆盖告警接收、自主查证、复盘记忆和飞书交互。自动调查已通过部分真实演练，未勾选项仍待验收。普通对话、手动分析、飞书命令和 Webhook 已共用只读部署调查，咨询、资产和复盘等意图已纳入统一任务。下面新增第五至第八阶段，原四阶段及历史记录保留在后文。
@@ -363,3 +363,4 @@
 - [x] 复用事件步骤生成只读复盘。真实演练 fa023bbf-d057-476e-8bb2-34b6221da74d 返回 7 条证据，旧演练 44d14545-b050-452d-b847-8cb703f13696 返回 4 条。两者版本均为 0。
 - [x] 独立 PostgreSQL 验证合并拆分、演练隔离、版本冲突、确认召回、纠正和撤销。测试库已清理。
 - [ ] 飞书群实际发送 argus 复盘 事件UUID 验证回执。待真实事件由有权限的复盘人确认后，再验证后续相似告警的历史案例引用。
+
