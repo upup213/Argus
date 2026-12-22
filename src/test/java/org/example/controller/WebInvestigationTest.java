@@ -40,6 +40,8 @@ class WebInvestigationTest {
         var c=new WebIntentClassifier();
         String raw="{\"kind\":\"RCA\",\"target\":\"PREVIOUS\"}";
         assertEquals(WebIntentClassifier.Kind.RCA,c.parse(raw,"帮我查这次超时的原因").kind());
+        var event=raw.replace("}",",\"eventId\":\""+root+"\"}");
+        assertEquals(WebIntentClassifier.Kind.CLARIFY,c.parse(event,"查原因 "+root+"extra").kind());
         assertEquals(WebIntentClassifier.Kind.DECLINE,c.parse(raw,"不要查原因").kind());
         assertEquals(WebIntentClassifier.Kind.CLARIFY,c.parse(raw,"调查过去90分钟").kind());
         assertEquals(WebIntentClassifier.Kind.CLARIFY,c.parse(raw.replace("PREVIOUS","NAMED"),"查原因").kind());

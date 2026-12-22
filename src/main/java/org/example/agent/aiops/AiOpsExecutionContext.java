@@ -271,16 +271,18 @@ public class AiOpsExecutionContext {
 
     public void setLockWaitObserved(boolean observed) { lockWaitObserved = observed; }
     private boolean pendingTouchedZero;
-    private final Set<String> findings = new java.util.LinkedHashSet<>();
+    private final Set<String> findings = new java.util.concurrent.CopyOnWriteArraySet<>();
     void webSample(String metric,double min,double max) {
         if (!webInvestigation() || !Double.isFinite(min) || !Double.isFinite(max)) return;
         String finding = switch(metric) {
-            case "PENDING" -> max>0 ? "观测到连接池排队，连接等待可能增加请求耗时，尚缺同请求的调用链证据。" : null;
-            case "UP" -> min==0 ? "存在抓取失败，需区分采集链路和服务可用性。" : null;
+            case "PENDING" -> max>0 ? "观测到连接池排队，连接等待可能增加请求耗时，尚缺同请求的调用链证据。" : "采样点未发现连接池排队，采样间隔内的短时等待仍有可能。";
+            case "UP" -> min==0 ? "存在抓取失败，需区分采集链路和服务可用性。" : min==1 && max==1 ? "抓取样本全部成功，业务请求仍可能超时。" : null;
             case "HTTP_5XX_RPS", "HTTP_5XX_RATIO" -> max>0 ? "窗口内出现服务端错误，需结合对应请求日志定位失败环节。" : null;
             case "HEALTHY" -> min==0 ? "存在容器健康检查异常，尚不能确定故障起点。" : null;
             case "COLLECTED" -> min==0 ? "采集存在缺口，不能用缺失样本排除依赖异常。" : null;
-            case "BLOCKED_CLIENTS" -> max>0 ? "存在阻塞客户端，阻塞是否涉及本次请求仍待验证。" : null;
+            case "BLOCKED_CLIENTS" -> max>0 ? "存在阻塞客户端，阻塞是否涉及本次请求仍待验证。" : "采样点未见阻塞客户端，尚不能排除瞬时阻塞。";
+            case "HTTP_P99_SECONDS" -> "窗口内各采样点的请求 P99 延迟最高为 "+max+" 秒，尚需请求链路定位耗时环节。";
+            case "REDIS_SECONDS" -> "客户端 Redis 命令平均耗时的采样峰值为 "+max+" 秒，仅凭该值不能区分网络与服务端耗时。";
             default -> null;
         };
         if (finding!=null) findings.add(finding);
@@ -300,6 +302,10 @@ public class AiOpsExecutionContext {
 
     void observe(String tool, String status, String summary) {
         if (probe!=null && tool.equals("queryAssetEvidence")) {
+            if (webInvestigation() && summary.contains("queryAssetEvidence logs ")) {
+                if ("EMPTY".equals(status)) findings.add("日志查询没有返回错误样本，无法据此排除异常。");
+                else if (!"OK".equals(status)) findings.add("未取得可用的日志证据。");
+            }
             if (observations.size()<MAX_TOOL_RECORDS) observations.add(summary);
             queried.add(tool);
             return;

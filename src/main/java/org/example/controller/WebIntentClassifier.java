@@ -80,14 +80,10 @@ public class WebIntentClassifier {
             if (c.kind() == Kind.REVIEW) {
                 if (c.target() != Target.NONE || c.service() != null || c.environment() != null || c.deployment() != null
                         || c.minutes() != null || c.timeText() != null) return CLARIFY;
-                if (c.eventId() != null && (!c.eventId().matches("(?i)[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}")
-                        || !java.util.regex.Pattern.compile("(?<![A-Za-z0-9_-])" + java.util.regex.Pattern.quote(c.eventId())
-                                + "(?![A-Za-z0-9_-])").matcher(question).find())) return CLARIFY;
+                if (!validEvent(c.eventId(),question)) return CLARIFY;
                 return c;
             }
-            if (c.eventId() != null && (c.kind() != Kind.RCA ||
-                    !c.eventId().matches("(?i)[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}") ||
-                    !question.contains(c.eventId()))) return CLARIFY;
+            if (c.eventId()!=null && (c.kind()!=Kind.RCA || !validEvent(c.eventId(),question))) return CLARIFY;
             if (!grounded(c.service(), question, 128, false) || !grounded(c.environment(), question, 64, true)
                     || !grounded(c.deployment(), question, 64, true)) return CLARIFY;
             if ((c.target() == Target.NAMED) != (c.service() != null)) return CLARIFY;
@@ -103,6 +99,12 @@ public class WebIntentClassifier {
         } catch (Exception e) {
             return CLARIFY;
         }
+    }
+
+    private static boolean validEvent(String id,String question) {
+        return id==null || id.matches("(?i)[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}")
+                && java.util.regex.Pattern.compile("(?<![A-Za-z0-9_-])" + java.util.regex.Pattern.quote(id)
+                + "(?![A-Za-z0-9_-])").matcher(question).find();
     }
 
     private static boolean grounded(String text, String question, int max, boolean id) {

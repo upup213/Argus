@@ -41,12 +41,14 @@ class WebEvidence {
     String collect(ChatAccess access,String session,Task task,Group group,Target target) {
         long deadline=System.nanoTime()+TimeUnit.MILLISECONDS.toNanos(task.budgetMillis());
         var targets=group==null ? List.of(target) : group.members().stream().map(Event::target).distinct().toList();
-        var out=new StringBuilder("## 只读调查 · ").append(task.env()).append("\n\n")
+        List<String> findings=new ArrayList<>();
+        var out=new StringBuilder("### 调查范围 · ").append(task.env()).append("\n\n")
                 .append(task.start()).append(" 至 ").append(task.end()).append("\n\n");
         if (group==null) out.append(task.field()==WebInvestigation.Field.INCIDENT
                 ? "未选择具体事件，仅核对已明确的部署。\n" : "未定位到唯一匹配的告警，按部署取证。\n");
         else for (var e:group.members()) out.append("- ").append(e.name()).append(" · ").append(e.id())
                 .append(" · ").append(e.target().id()).append(" · ").append(e.at()).append("\n");
+        int verified=0;
         for (int i=0;i<targets.size();i++) {
             long remaining=TimeUnit.NANOSECONDS.toMillis(deadline-System.nanoTime());
             if (i>=3 || remaining<1000) {
@@ -79,7 +81,12 @@ class WebEvidence {
             String goal=task.goal()+" 部署="+t.id()+" 事件="+(group==null ? "无" :
                     group.members().stream().map(Event::name).distinct().limit(10).toList());
             context.investigateWeb(goal);
-            context.limitInvestigationTime(remaining/(Math.min(targets.size(),3)-i),() -> System.nanoTime()>=deadline);
+            long available=TimeUnit.NANOSECONDS.toMillis(deadline-System.nanoTime());
+            if (available<1) {
+                out.append("调查时间已用完，未继续取证。\n");
+                break;
+            }
+            context.limitInvestigationTime(available/(Math.min(targets.size(),3)-i),() -> System.nanoTime()>=deadline);
             try {
                 service.executeAiOpsAnalysis(model,new ToolCallback[0],goal,context);
             } catch (Exception failure) {
@@ -90,14 +97,23 @@ class WebEvidence {
                 return "部署已失效，调查终止。";
             if (!bound.start().equals(task.start())) out.append("部署版本生效后开始采样 · ").append(bound.start()).append("\n\n");
             // Only the interceptor's observed facts and server-owned conclusions reach the UI.
-            for (String fact:context.verifiedObservations()) out.append("- ").append(fact).append("\n");
+            for (String fact:context.verifiedObservations()) out.append("- ").append(fact
+                    .replace("（UP）","（抓取状态）").replace("queryMetricRange metric=","指标 ")
+                    .replace("queryAssetEvidence logs ","日志 ").replace("queryAssetEvidence dep","直接依赖 dep")
+                    .replace("NO_FINITE_DATA","无有效样本").replace("EMPTY","无匹配记录")).append("\n");
+            if (context.hasMetricSamples()) verified++;
             if (!context.hasMetricSamples()) out.append("\n未取得有效指标样本。");
             if (context.probe()==null || !context.probe().hasLogs()) out.append("\n未配置可用日志绑定。");
             else if (context.verifiedObservations().stream().noneMatch(s -> s.contains("queryAssetEvidence logs ")))
                 out.append("\n缺少日志证据。");
             if (context.isTerminated()) out.append("\n调查提前终止，证据不完整。");
-            out.append("\n").append(context.webFindings()).append("\n");
+            if (!context.webFindings().isBlank()) findings.add("- "+t.id()+"　"+context.webFindings());
+            out.append("\n");
         }
-        return out.append("\n**结论**　现有证据不足以认定唯一根因。时间接近和依赖关系不能单独证明因果。").toString();
+        String summary = verified==0 ? "未取得有效的部署指标，无法判断故障原因。"
+                : "已核实 "+verified+" 个部署的指标。"+(targets.size()>1
+                  ? "已按事件关联和依赖关系联合取证，尚无证据证明它们有共同根因。"
+                  : "当前证据尚不能确定唯一根因。");
+        return "## 只读调查 · "+task.env()+"\n\n"+summary+"\n\n"+String.join("\n",findings)+"\n\n"+out;
     }
 }

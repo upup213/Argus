@@ -109,6 +109,7 @@ public class WebInvestigation {
     }
 
     private Result pause(ChatAccess access,String session,Task task) throws Exception {
+        access.investigationEnvironment(task.env);
         Ask ask=card(task,UUID.randomUUID());
         db.update("""
                 insert into web_investigation_wait(question_id,task_id,revision,actor,session_id,environment,expires_at,state)
