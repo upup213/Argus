@@ -33,7 +33,7 @@ try {
     if (path === "chat_stream")
       return route.fulfill({
         contentType: "text/event-stream",
-        body: 'data: {"type":"session","data":"x"}\r\n\r\ndata: {"type":"content","data":"流式成功<img src=x>"}\n\ndata: {"type":"done"}\n\n',
+        body: 'data: {"type":"session","data":"x"}\r\n\r\ndata: {"type":"content","data":"流式成功<img src=x>"}\n\ndata: {"type":"steps","data":["MODEL@3","LOKI@42"]}\n\ndata: {"type":"done"}\n\n',
       });
     if (path === "chat")
       return route.fulfill({
@@ -77,9 +77,18 @@ try {
     if (path === "workspace/events/e1")
       return route.fulfill({
         json: {
+          report: "已脱敏分析",
           review: "已恢复",
           steps: [{ at: "2026-01-01", stage: "取证完成", elapsed: 120 }],
         },
+      });
+    if (path === "workspace/experience")
+      return route.fulfill({
+        json: [{ id: "e1", name: "案例", version: 2, cause: "缓存故障" }],
+      });
+    if (path === "assets/history/cache")
+      return route.fulfill({
+        json: [{ revision: 1, actor: "editor", asset: { id: "cache" } }],
       });
     if (path === "manuals")
       return route.fulfill({
@@ -107,11 +116,21 @@ try {
     await page.getByLabel(k).fill(v);
   await click("连接工作台");
   await page.getByLabel("切换环境").waitFor();
+  await click("系统设置");
+  await click("启用并恢复本地历史");
+  await see("停用并删除本地历史");
+  await page.getByLabel("通用对话模型参数").selectOption("precise");
   await click("服务管理");
   await see("dev应用");
   await click("AI 调查");
   await click("发送");
   await see("流式成功");
+  await page.locator(".calls summary").click();
+  await see("LOKI");
+  assert.equal(
+    JSON.parse(calls.find((c) => c[0] === "chat_stream")[1]).preset,
+    "precise",
+  );
   assert.equal(await page.locator("article img").count(), 0);
   assert.match(calls.find((c) => c[0] === "chat_stream")[1], /dev应用/);
   await page.getByLabel("会话模式").selectOption("chat");
@@ -120,12 +139,15 @@ try {
   await see("普通成功");
   await click("告警事件");
   await see("取证完成");
+  await see("已脱敏分析");
   await click("继续调查");
   await see("事件 e1");
   await click("依赖拓扑");
   await page.locator("canvas").waitFor();
   await click("缓存");
   await see("资产版本");
+  await click("资产历史");
+  await see("editor");
   await click("编辑");
   page.once("dialog", (x) => x.accept());
   await click("保存");
@@ -138,11 +160,22 @@ try {
   await page.waitForFunction(
     () => document.querySelector(".editor")?.value === "正文",
   );
+  await click("历史经验");
+  await see("缓存故障");
+  const data = await page.evaluate(() => JSON.stringify(localStorage));
+  assert.match(data, /argus.history/);
+  assert.doesNotMatch(data, /test-token|普通成功|dev应用/);
   await page.getByLabel("切换环境").selectOption("lab");
   await see("本次连接暂无会话");
   await click("服务管理");
   await see("lab应用");
   assert.equal(await page.getByText("dev应用").count(), 0);
+  await page.getByLabel("切换环境").selectOption("dev");
+  await click("系统设置");
+  await click("启用并恢复本地历史");
+  await see("停用并删除本地历史");
+  await page.locator(".history .cut").first().click();
+  await see("普通成功");
   await page.setViewportSize({ width: 390, height: 844 });
   await click("菜单");
   await click("智能助手");

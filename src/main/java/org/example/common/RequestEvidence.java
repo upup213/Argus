@@ -21,6 +21,25 @@ public final class RequestEvidence {
     private volatile String route = "UNCLASSIFIED";
     private volatile String asyncFailure;
     private volatile boolean worker;
+    private final java.util.List<String> calls = new java.util.ArrayList<>();
+    private final long start = System.nanoTime();
+
+    public synchronized java.util.List<String> calls() { return java.util.List.copyOf(calls); }
+
+    private volatile java.util.function.Consumer<java.util.List<String>> progress;
+    public void onProgress(java.util.function.Consumer<java.util.List<String>> observer) { progress=observer; }
+
+    private void record(Entry entry) {
+        synchronized(this) {
+            if (calls.size() >= 100) return;
+            calls.add(entry.name() + "@" + (System.nanoTime()-start)/1_000_000);
+        }
+        var listener = progress;
+        if (listener != null) {
+            try { listener.accept(calls()); }
+            catch (RuntimeException ignored) { progress=null; }
+        }
+    }
 
     RequestEvidence(String id, String path) { this.id=id; this.path=path; }
     public static void alertAttempt(java.util.UUID event, int attempt, Runnable task) {
@@ -38,6 +57,7 @@ public final class RequestEvidence {
     public static void hit(Entry entry) {
         var scope=capture();
         if (scope!=null) {
+            scope.record(entry);
             scope.counts.incrementAndGet(entry.ordinal());
             if (scope.finished.get()) LOG.warn("argus_request_late_call trace_id={} entry={}",scope.id,entry);
         }
@@ -47,6 +67,7 @@ public final class RequestEvidence {
     int count(Entry entry) { return counts.get(entry.ordinal()); }
     void finish(int status, String outcome) {
         if (!finished.compareAndSet(false,true)) return;
+        progress=null;
         var c=new EnumMap<Entry,Integer>(Entry.class);
         for (var e:Entry.values()) c.put(e,counts.get(e.ordinal()));
         LOG.info("argus_request_evidence trace_id={} path={} route={} http_status={} outcome={} async_worker={} model={} planner={} executor={} prometheus={} loki={}",

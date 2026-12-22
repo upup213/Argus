@@ -442,6 +442,11 @@ public class ChatController {
     /**
      * 普通对话接口（支持工具调用）
      */
+    private static void sendCalls(SseEmitter emitter, RequestEvidence evidence) throws java.io.IOException {
+        if (evidence != null) emitter.send(SseEmitter.event().name("message").data(
+                java.util.Map.of("type","steps","data",evidence.calls()), MediaType.APPLICATION_JSON));
+    }
+
     @PostMapping("/chat")
     public ResponseEntity<ApiResponse<ChatResponse>> chat(@RequestBody @jakarta.validation.Valid ChatRequest request) {
         try {
@@ -457,7 +462,7 @@ public class ChatController {
             var context = modelIntent ? captureIntentContext(sessionId) : null;
             var answer = prepareAnswer(request.getQuestion(), sessionId, context);
             if (answer == null && modelIntent) answer = interpret(request.getQuestion(), sessionId, context);
-            if (answer != null) return ResponseEntity.ok(ApiResponse.success(ChatResponse.success(answer.get(), sessionId)));
+            if (answer != null) return ResponseEntity.ok(ApiResponse.success(ChatResponse.success(answer.get(), sessionId,request.isIncludeSteps())));
 
             // 获取历史消息
             List<SessionStore.MessageEntry> history = sessionStore.getMessages(sessionId);
@@ -470,7 +475,7 @@ public class ChatController {
             String systemPrompt = chatService.buildSystemPrompt(history);
 
             // 创建 ReactAgent — 直接使用注入的 standardChatModel Bean
-            ReactAgent agent = chatService.createReactAgent(standardChatModel, systemPrompt);
+            ReactAgent agent = chatService.createReactAgent("precise".equals(request.getPreset()) ? aiOpsChatModel : standardChatModel, systemPrompt);
 
             // 执行对话
             String fullAnswer = chatService.executeChat(agent, request.getQuestion());
@@ -482,7 +487,7 @@ public class ChatController {
             logger.info("已更新会话历史 - SessionId: {}, 当前消息对数: {}",
                     sessionId, sessionStore.getMessages(sessionId).size() / 2);
 
-            return ResponseEntity.ok(ApiResponse.success(ChatResponse.success(fullAnswer, sessionId)));
+            return ResponseEntity.ok(ApiResponse.success(ChatResponse.success(fullAnswer, sessionId,request.isIncludeSteps())));
 
         } catch (Exception e) {
             logger.error("对话失败", e);
@@ -541,6 +546,15 @@ public class ChatController {
 
         String sessionId = getOrCreateSession(request.getId());
         var context = modelIntent ? captureIntentContext(sessionId) : null;
+        var evidence = request.isIncludeSteps() ? RequestEvidence.capture() : null;
+        if (evidence != null) evidence.onProgress(calls -> {
+            try {
+                emitter.send(SseEmitter.event().name("message").data(
+                        java.util.Map.of("type","steps","data",calls), MediaType.APPLICATION_JSON));
+            } catch (java.io.IOException failure) {
+                evidence.onProgress(null);
+            }
+        });
         var direct = prepareAnswer(request.getQuestion(), sessionId, context);
         Runnable work = RequestEvidence.wrap(() -> {
             RequestEvidence.worker();
@@ -551,6 +565,7 @@ public class ChatController {
                         .data(SseMessage.session(sessionId), MediaType.APPLICATION_JSON));
                 if (answer != null) {
                     emitter.send(SseEmitter.event().name("message").data(SseMessage.content(answer.get()), MediaType.APPLICATION_JSON));
+                    sendCalls(emitter, evidence);
                     emitter.send(SseEmitter.event().name("message").data(SseMessage.done(), MediaType.APPLICATION_JSON));
                     sseActiveSessions.decrementAndGet();
                     emitter.complete();
@@ -568,7 +583,7 @@ public class ChatController {
                 String systemPrompt = chatService.buildSystemPrompt(history);
 
                 // 创建 ReactAgent — 直接使用注入的 standardChatModel Bean
-                ReactAgent agent = chatService.createReactAgent(standardChatModel, systemPrompt);
+                ReactAgent agent = chatService.createReactAgent("precise".equals(request.getPreset()) ? aiOpsChatModel : standardChatModel, systemPrompt);
 
                 // 用于累积完整答案（StringBuffer 保证线程安全）
                 StringBuffer fullAnswerBuilder = new StringBuffer();
@@ -628,7 +643,7 @@ public class ChatController {
                             logger.info("已更新会话历史 - SessionId: {}, 当前消息对数: {}",
                                     sessionId, sessionStore.getMessages(sessionId).size() / 2);
 
-                            // 发送完成标记
+                            sendCalls(emitter, evidence);
                             emitter.send(SseEmitter.event()
                                     .name("message")
                                     .data(SseMessage.done(), MediaType.APPLICATION_JSON));
@@ -848,6 +863,9 @@ public class ChatController {
         @com.fasterxml.jackson.annotation.JsonAlias({"id", "ID"})
         @jakarta.validation.constraints.Size(max = 64, message = "会话ID过长")
         private String Id;
+        private boolean includeSteps;
+        @jakarta.validation.constraints.Pattern(regexp="standard|precise")
+        private String preset;
 
         @com.fasterxml.jackson.annotation.JsonProperty(value = "Question")
         @com.fasterxml.jackson.annotation.JsonAlias({"question", "QUESTION"})
@@ -888,9 +906,16 @@ public class ChatController {
         private String answer;
         private String sessionId;
         private String errorMessage;
+        @com.fasterxml.jackson.annotation.JsonInclude(com.fasterxml.jackson.annotation.JsonInclude.Include.NON_NULL)
+        private java.util.List<String> steps;
 
         public static ChatResponse success(String answer, String sessionId) {
+            return success(answer,sessionId,false);
+        }
+
+        public static ChatResponse success(String answer, String sessionId,boolean includeSteps) {
             ChatResponse response = new ChatResponse();
+            if (includeSteps && RequestEvidence.capture()!=null) response.steps=RequestEvidence.capture().calls();
             response.setSuccess(true);
             response.setAnswer(answer);
             response.setSessionId(sessionId);

@@ -12,6 +12,7 @@ import {
   X,
   PanelRight,
 } from "@lucide/vue";
+import { vault } from "./vault";
 import { marked } from "marked";
 import purify from "dompurify";
 import { useDesk, headers, check } from "./store";
@@ -19,7 +20,7 @@ type Thread = {
   id: string;
   title: string;
   context: string;
-  messages: { user: boolean; text: string }[];
+  messages: { user: boolean; text: string; steps?: string[] }[];
 };
 const d = useDesk();
 function fresh(context = ""): Thread {
@@ -56,9 +57,50 @@ function resume(h: Thread) {
 function remove(h: Thread) {
   if (pending.value) return;
   history.value = history.value.filter((x) => x.id !== h.id);
+  void persist();
   if (h.id === thread.value.id) d.ask();
 }
-defineExpose({ history, resume, remove });
+const saved = ref(false);
+let archive: Awaited<ReturnType<typeof vault>> | undefined;
+const owner = d.epoch;
+async function toggle() {
+  if (pending.value) return;
+  if (saved.value) {
+    if (confirm("删除此浏览器当前账号和环境的加密历史？")) {
+      archive?.clear();
+      archive = undefined;
+      saved.value = false;
+    }
+    return;
+  }
+  if (!crypto.subtle) throw Error("本地加密需要 HTTPS 或 localhost");
+  const db = await vault({ ...d.cred }, d.env);
+  let older: Thread[];
+  try {
+    older = await db.read();
+  } catch {
+    if (!confirm("无法解密历史。删除旧存档并重新开始？")) return;
+    db.clear();
+    older = [];
+  }
+  if (owner !== d.epoch) return;
+  archive = db;
+  history.value = [
+    ...history.value,
+    ...older.filter((h) => !history.value.some((x) => x.id === h.id)),
+  ];
+  saved.value = true;
+  await persist();
+}
+async function persist() {
+  if (archive && owner === d.epoch)
+    try {
+      await archive.save(JSON.stringify(history.value.slice(0, 50)));
+    } catch {
+      d.notice = "本地会话保存失败，请检查浏览器存储空间";
+    }
+}
+defineExpose({ history, resume, remove, toggle, saved, pending });
 const linked = computed(() => {
   const text =
     thread.value.context +
@@ -101,7 +143,11 @@ async function scroll() {
   await nextTick();
   if (list.value) list.value.scrollTop = list.value.scrollHeight;
 }
-async function stream(r: Response, write: (s: string) => void) {
+async function stream(
+  r: Response,
+  write: (s: string) => void,
+  steps: (calls: string[]) => void,
+) {
   const reader = r.body!.pipeThrough(new TextDecoderStream()).getReader();
   let buf = "";
   try {
@@ -117,6 +163,7 @@ async function stream(r: Response, write: (s: string) => void) {
         const m = JSON.parse(raw);
         if (m.type === "done") return;
         if (m.type === "error") throw Error(m.data || "分析失败");
+        if (m.type === "steps") steps(m.data);
         if (m.type === "content") write(m.data);
       }
       if (part.done) throw Error("响应提前中断");
@@ -161,23 +208,36 @@ async function send() {
         method: "POST",
         headers: h,
         signal: abort.signal,
-        body: ops ? undefined : JSON.stringify({ id: t.id, question }),
+        body: ops
+          ? undefined
+          : JSON.stringify({
+              id: t.id,
+              question,
+              preset: d.preset,
+              includeSteps: true,
+            }),
       }),
     );
     if (mode.value === "chat") {
       const data = (await r.json()).data;
       if (!data?.success) throw Error(data?.errorMessage || "问答失败");
       answer.text = data.answer;
+      answer.steps = data.steps;
     } else
-      await stream(r, (s) => {
-        answer.text += s;
-        if (thread.value.id === t.id) scroll();
-      });
+      await stream(
+        r,
+        (s) => {
+          answer.text += s;
+          if (thread.value.id === t.id) scroll();
+        },
+        (calls) => (answer.steps = calls),
+      );
   } catch (e) {
     answer.text +=
       "\n\n" + (abort.signal.aborted ? "已停止接收" : (e as Error).message);
   } finally {
     pending.value = false;
+    void persist();
     scroll();
   }
 }
@@ -220,6 +280,18 @@ const suggestions = [
           <template v-if="m.user">{{ m.text }}</template>
           <template v-else
             ><b class="row"><Activity /> Argus</b>
+            <details v-if="m.steps" class="calls">
+              <summary>调用记录 · {{ m.steps.length }} 次</summary>
+              <p v-if="!m.steps.length">
+                模型、规划、执行、Prometheus、Loki 均未调用
+              </p>
+              <div class="step" v-for="(step, i) in m.steps" :key="i">
+                {{ i + 1 }} · {{ step.split("@")[0] }}　+{{
+                  step.split("@")[1]
+                }}
+                ms
+              </div>
+            </details>
             <div class="markdown" v-html="render(m.text || '正在获取响应…')"
           /></template>
         </article>

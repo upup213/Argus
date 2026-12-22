@@ -35,7 +35,44 @@ const related = computed(() =>
       [a.value?.host, a.value?.service, a.value?.targetService].includes(x.id),
   ),
 );
+const selectedIds = ref<string[]>([]);
+const revisions = ref<{ revision: number; actor: string; asset: Asset }[]>([]);
+async function history() {
+  const id = a.value!.id;
+  const items = await d.request("assets/history/" + id);
+  if (a.value?.id === id) revisions.value = items;
+}
+async function restore(revision: number) {
+  const id = a.value!.id;
+  if (!confirm("将 " + id + " v" + revision + " 提交为恢复候选？")) return;
+  await d.request(
+    "assets/history/" + id + "/restore-candidate",
+    "POST",
+    undefined,
+    { revision: String(revision) },
+  );
+  d.notice = "已提交恢复候选";
+}
+async function reviewSelection(approve: boolean) {
+  const ids = selectedIds.value.filter((id) =>
+    candidates.value.some((c) => c.id === id && c.decision === "PENDING"),
+  );
+  if (
+    !ids.length ||
+    !confirm(
+      (approve ? "批准" : "拒绝") + d.env + " 的 " + ids.length + " 项候选？",
+    )
+  )
+    return;
+  await d.request("assets/candidates/review-batch", "POST", ids, {
+    approve: String(approve),
+  });
+  selectedIds.value = [];
+  candidates.value = await d.request("assets/candidates");
+  await d.refresh();
+}
 function select(row?: Row, edit = false) {
+  revisions.value = [];
   a.value = row
     ? JSON.parse(JSON.stringify(row.asset))
     : { id: "", name: "", kind: kind.value || "SERVICE", active: true };
@@ -216,6 +253,14 @@ async function batch() {
           编辑
         </button>
       </div>
+      <button v-if="d.profile?.writer" class="outline" @click="d.run(history)">
+        资产历史
+      </button>
+      <details v-for="v in revisions" :key="v.revision">
+        <summary>v{{ v.revision }} · {{ v.actor }}</summary>
+        <pre>{{ v.asset }}</pre>
+        <button @click="d.run(() => restore(v.revision))">提交恢复候选</button>
+      </details>
       <h3>关联资产</h3>
       <button
         class="entry"
@@ -334,10 +379,25 @@ async function batch() {
   </div>
   <template v-if="tab === '审核'"
     ><p v-if="!candidates.length">暂无候选</p>
-    <div class="card" v-for="c in candidates">
+    <div class="row" v-if="selectedIds.length">
+      <button
+        v-for="ok in [true, false]"
+        @click="d.run(() => reviewSelection(ok))"
+      >
+        批量{{ ok ? "批准" : "拒绝" }} ({{ selectedIds.length }})
+      </button>
+    </div>
+    <div class="card" v-for="c in candidates" :key="c.id">
+      <input
+        aria-label="选择候选"
+        type="checkbox"
+        v-if="c.decision === 'PENDING'"
+        v-model="selectedIds"
+        :value="c.id"
+      />
       <b>{{ c.actor }} · {{ c.source }} · {{ c.decision }}</b>
       <pre>{{ c.asset }}</pre>
-      <div class="row">
+      <div class="row" v-if="c.decision === 'PENDING'">
         <button
           v-for="ok in [true, false]"
           @click="d.run(() => review(c.id, ok))"

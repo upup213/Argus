@@ -29,7 +29,48 @@ async function search() {
     query: query.value,
   });
 }
+const compare = ref(""),
+  compareVersion = ref(0);
+const cases = ref<
+  {
+    id: string;
+    name: string;
+    version: number;
+    cause: string;
+    applies: string;
+    remedy: string;
+    verification: string;
+  }[]
+>([]);
+async function older() {
+  const page = await d.request(
+    "manuals/" + id.value + "/versions",
+    "GET",
+    undefined,
+    { before: String(versions.value.at(-1)!.version) },
+  );
+  versions.value.push(...page);
+  if (!page.length) d.notice = "已到最早版本";
+}
+async function compareWith() {
+  compare.value = "";
+  if (compareVersion.value)
+    compare.value = (
+      await d.request(
+        "manuals/" + id.value + "/versions/" + compareVersion.value,
+      )
+    ).markdown;
+}
+async function reviewError(uuid: string, approve: boolean) {
+  if (!confirm((approve ? "批准" : "拒绝") + "词典候选 " + uuid + "？")) return;
+  await d.request("assets/error-sync/" + uuid + "/review", "POST", undefined, {
+    approve: String(approve),
+  });
+  await errors("候选列表");
+}
 function clear() {
+  compare.value = "";
+  compareVersion.value = 0;
   id.value = title.value = markdown.value = "";
   version.value = 0;
   versions.value = [];
@@ -103,9 +144,15 @@ async function errors(action: string) {
 <template>
   <div class="row">
     <button
-      v-for="t in ['手册', '错误码词典']"
+      v-for="t in ['手册', '错误码词典', '历史经验']"
       :class="{ active: tab === t }"
-      @click="tab = t"
+      @click="
+        tab = t;
+        if (t === '历史经验')
+          d.run(async () => {
+            cases = await d.request('workspace/experience');
+          });
+      "
     >
       {{ t }}
     </button>
@@ -161,6 +208,30 @@ async function errors(action: string) {
           v{{ v.version }} · {{ v.title }}
         </option>
       </select>
+      <template v-if="versions.length">
+        <button v-if="versions.length % 20 === 0" @click="d.run(older)">
+          加载更早版本
+        </button>
+        <label
+          >对照版本<select
+            v-model.number="compareVersion"
+            @change="d.run(compareWith)"
+          >
+            <option :value="0">关闭对照</option>
+            <option v-for="v in versions" :value="v.version">
+              v{{ v.version }} · {{ v.title }}
+            </option>
+          </select></label
+        >
+        <div class="grid" v-if="compare">
+          <pre>
+v{{ compareVersion }}
+{{ compare }}</pre>
+          <pre>
+当前编辑内容
+{{ markdown }}</pre>
+        </div></template
+      >
       <input
         v-model="title"
         placeholder="标题"
@@ -185,7 +256,7 @@ async function errors(action: string) {
       </div>
     </div>
   </div>
-  <div v-if="tab !== '手册'" class="card stack">
+  <div v-if="tab === '错误码词典'" class="card stack">
     <select
       v-model="dep"
       @change="
@@ -220,6 +291,40 @@ async function errors(action: string) {
         </button>
       </div></template
     >
-    <pre v-if="result">{{ result }}</pre>
+    <template v-if="Array.isArray(result)"
+      ><p v-if="!result.length">暂无候选</p>
+      <div v-for="item in result" :key="item.id">
+        <pre>{{ item }}</pre>
+        <div class="row" v-if="item.decision === 'PENDING'">
+          <button
+            v-for="ok in [true, false]"
+            @click="d.run(() => reviewError(item.id, ok))"
+          >
+            {{ ok ? "批准" : "拒绝" }}
+          </button>
+        </div>
+      </div></template
+    >
+    <pre v-else-if="result">{{ result }}</pre>
   </div>
+  <template v-if="tab === '历史经验'"
+    ><p>最近 100 条已确认或纠正的非演练经验</p>
+    <p v-if="!cases.length">暂无已确认经验</p>
+    <div class="card stack" v-for="c in cases" :key="c.id">
+      <h3>{{ c.name }} · v{{ c.version }}</h3>
+      <p>适用条件　{{ c.applies }}</p>
+      <p>根因　{{ c.cause }}</p>
+      <p>处理　{{ c.remedy }}</p>
+      <p>验证　{{ c.verification }}</p>
+      <button
+        class="outline"
+        @click="
+          d.incident = c.id;
+          d.page = '告警事件';
+        "
+      >
+        查看原始事件
+      </button>
+    </div></template
+  >
 </template>

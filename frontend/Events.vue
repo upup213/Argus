@@ -5,8 +5,17 @@ const d = useDesk(),
   rows = ref<Incident[]>([]),
   q = ref(""),
   detail = ref<{
+    report?: string;
+    related?: { id: string; alert_name: string }[];
     review: string;
-    steps: { at: string; stage: string; outcome: string; elapsed: number }[];
+    steps: {
+      attempt: number;
+      round: number;
+      at: string;
+      stage: string;
+      outcome: string;
+      elapsed: number;
+    }[];
   }>(),
   current = ref<Incident>();
 const visible = computed(() =>
@@ -22,10 +31,15 @@ async function show(x: Incident) {
   detail.value = undefined;
   detail.value = await d.request("workspace/events/" + x.id);
 }
+async function jump(id: string) {
+  let event = rows.value.find((x) => x.id === id);
+  if (!event) event = await d.request("workspace/events/" + id + "/summary");
+  if (event) await show(event);
+}
 async function load() {
   rows.value = await d.request("workspace/events");
-  if (rows.value.length)
-    await show(rows.value.find((x) => x.id === d.incident) || rows.value[0]);
+  if (d.incident) await jump(d.incident);
+  else if (rows.value.length) await show(rows.value[0]);
   else current.value = undefined;
 }
 onMounted(() => d.run(load));
@@ -76,10 +90,26 @@ onMounted(() => d.run(load));
       <template v-if="detail"
         ><h3>事件复盘</h3>
         <pre>{{ detail.review }}</pre>
-        <h3>取证时间线</h3>
+        <h3>模型分析报告</h3>
+        <pre v-if="detail.report">{{ detail.report }}</pre>
+        <p v-else>暂无成功分析报告</p>
+        <template v-if="detail.related?.length"
+          ><h3>同一事件的其他告警</h3>
+          <button
+            class="outline"
+            v-for="r in detail.related"
+            :key="r.id"
+            @click="d.run(() => jump(r.id))"
+          >
+            {{ r.alert_name }} · {{ r.id.slice(0, 8) }}
+          </button></template
+        >
+        <h3>取证时间线 · {{ detail.steps.length }} 步</h3>
         <p v-if="!detail.steps.length">暂无取证步骤</p>
         <div class="step" v-for="s in detail.steps">
-          {{ s.stage }} · {{ s.outcome
+          <small v-if="s.attempt"
+            >尝试 {{ s.attempt }} · 轮次 {{ s.round }}</small
+          >{{ s.stage }} · {{ s.outcome
           }}<small
             >{{ new Date(s.at).toLocaleString() }} · {{ s.elapsed }} ms</small
           >

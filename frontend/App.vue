@@ -106,8 +106,10 @@ function go(name: string) {
               go(names[0]);
             "
           >
-            {{ h.title }}</button
-          ><button aria-label="删除对话" @click="chat?.remove(h)">
+            {{ h.title }}</button><button
+            aria-label="删除对话"
+            @click="chat?.remove(h)"
+          >
             <Trash2 />
           </button>
         </div>
@@ -134,8 +136,7 @@ function go(name: string) {
         <button @click="go(names[6])">
           <i class="avatar">{{
             d.cred.user.slice(0, 1).toUpperCase() || "A"
-          }}</i
-          >{{ d.cred.user || (d.cred.key ? "仅聊天" : "连接账号")
+          }}</i>{{ d.cred.user || (d.cred.key ? "仅聊天" : "连接账号")
           }}<ChevronDown />
         </button>
       </header>
@@ -149,7 +150,7 @@ function go(name: string) {
           <form class="card stack" @submit.prevent="d.run(connect)">
             <h3>连接 Argus</h3>
             <p>
-              凭据仅在当前页面内存中使用。切换身份、环境或刷新会清空本次会话。请通过
+              凭据仅在当前页面内存中使用。切换身份、环境或刷新会关闭当前会话。请通过
               HTTPS 或本机访问。
             </p>
             <label
@@ -179,6 +180,30 @@ function go(name: string) {
             <p>身份　{{ d.cred.user || (d.cred.key ? "仅聊天" : "未连接") }}</p>
             <p>资产写入　{{ d.profile?.writer ? "已授权" : "未授权" }}</p>
             <p>现场调查　{{ d.profile?.investigate ? "已授权" : "未授权" }}</p>
+            <label
+              >通用对话模型参数<select v-model="d.preset">
+                <option value="standard">标准 · 温度 0.7 · 2000 tokens</option>
+                <option value="precise">低温 · 温度 0.3 · 8000 tokens</option>
+              </select></label
+            >
+            <small>仅用于通用对话，意图分类和告警分析保持原配置。</small>
+            <template v-if="d.cred.key"
+              ><button
+                class="outline"
+                :disabled="d.busy || chat?.pending"
+                @click="
+                  d.run(async () => {
+                    await chat?.toggle();
+                  })
+                "
+              >
+                {{ chat?.saved ? "停用并删除本地历史" : "启用并恢复本地历史" }}
+              </button>
+              <small
+                >自选加密保存最近 50
+                个会话。下次连接后用相同凭据和环境恢复，服务端上下文可能已过期。</small
+              ></template
+            >
             <p>RAG 模型　{{ d.profile?.model || "未读取" }}</p>
             <button class="outline" @click="d.run(probe)">
               检查服务健康 {{ health }}
@@ -191,7 +216,7 @@ function go(name: string) {
                 d.reset();
               "
             >
-              断开并清空会话
+              断开连接
             </button>
           </div>
         </div>

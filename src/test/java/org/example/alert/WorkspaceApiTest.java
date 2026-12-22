@@ -10,6 +10,12 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
 class WorkspaceApiTest {
+    @Test void reportsRemoveSensitiveLinesAndNetworkDetails() {
+        String text = WorkspaceApi.redact("正常结论\nAuthorization: Bearer unsafe\n10.1.1.2:123 https://user:pw@internal/a user@example.com\n密码=private");
+        assertTrue(text.contains("正常结论"));
+        for (String secret : List.of("unsafe","10.1","internal","user","private"))
+            assertFalse(text.contains(secret));
+    }
     @Test void selectionSurvivesAsyncHandoff() {
         var req = new MockHttpServletRequest();
         req.addHeader("X-Asset-User","reader");

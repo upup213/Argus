@@ -57,6 +57,7 @@ export async function check(r: Response) {
   return r;
 }
 export const useDesk = defineStore("desk", () => {
+  const preset = ref("standard");
   const page = ref("智能助手"),
     env = ref(""),
     cred = ref(empty()),
@@ -76,6 +77,7 @@ export const useDesk = defineStore("desk", () => {
   let scope = new AbortController();
   function reset(c = empty(), p?: Profile, e = "") {
     scope.abort();
+    preset.value = "standard";
     scope = new AbortController();
     epoch.value++;
     cred.value = c;
@@ -145,6 +147,7 @@ export const useDesk = defineStore("desk", () => {
     page.value = "智能助手";
   }
   return {
+    preset,
     page,
     env,
     cred,

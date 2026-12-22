@@ -16,6 +16,20 @@ import reactor.core.scheduler.Schedulers;
 import static org.junit.jupiter.api.Assertions.*;
 
 class RequestEvidenceTest {
+    @Test void liveProgressIsRequestScopedAndFailureDoesNotInterruptTools() {
+        var e = new RequestEvidence("req","/api/chat_stream");
+        var updates = new CopyOnWriteArrayList<java.util.List<String>>();
+        e.onProgress(updates::add);
+        var task = RequestEvidence.invoke(e,()-> RequestEvidence.wrap(()->RequestEvidence.hit(RequestEvidence.Entry.LOKI)));
+        CompletableFuture.runAsync(task).join();
+        assertEquals(1,updates.size());
+        assertTrue(updates.get(0).get(0).startsWith("LOKI@"));
+        e.onProgress(steps->{throw new IllegalStateException("disconnected");});
+        task.run();
+        assertEquals(2,e.count(RequestEvidence.Entry.LOKI));
+        assertEquals(1,updates.get(0).size());
+        assertNull(RequestEvidence.capture());
+    }
     @Test void positiveCallsUseCapturedScopeAcrossThreads() throws Exception {
         var ids = new CopyOnWriteArrayList<String>();
         var server = HttpServer.create(new InetSocketAddress("127.0.0.1",0),0);
