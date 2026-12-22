@@ -49,7 +49,8 @@ class AlertReliabilityTest {
             exchange.close();
         });
         server.start();
-        try (var registry=new SimpleMeterRegistry()) {
+        var registry=new SimpleMeterRegistry();
+        try {
             String base="http://127.0.0.1:"+server.getAddress().getPort();
             var router=new AlertReportRouter(new ObjectMapper(),registry,base+"/primary","cloud","secret",
                     base+"/backup","backup","secret2",base+"/local","small",10);
@@ -59,6 +60,6 @@ class AlertReliabilityTest {
             assertEquals(2,local.size());
             assertTrue(local.stream().allMatch(s -> s.startsWith("null|") && s.contains("UP OK")
                     && !s.contains("secret") && !s.contains("private-event")));
-        } finally { server.stop(0); }
+        } finally { registry.close(); server.stop(0); }
     }
 }
