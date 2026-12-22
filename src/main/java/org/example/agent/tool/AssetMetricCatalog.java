@@ -132,19 +132,43 @@ public class AssetMetricCatalog {
         return true;
     }
 
+    public record WebTools(Bound metrics, Optional<AssetProbe> probe) {}
+
+    /** Web uses the same reviewed bindings, with a fresh user grant check before every read. */
+    public Optional<WebTools> webTools(JsonNode labels, Instant from, Instant end,
+                                        Optional<LogQueryProvider> logs, java.util.function.BooleanSupplier grant) {
+        if (!from.isBefore(end) || from.isBefore(end.minusSeconds(3600))) return Optional.empty();
+        var policy = config.policies.stream().filter(p -> matches(p.source,labels)).findFirst();
+        var binding = policy.map(Policy::source).or(() -> config.bindings.stream().filter(b -> matches(b,labels)).findFirst());
+        if (binding.isEmpty() || !grant.getAsBoolean() || !authorized(binding.get(),end)) return Optional.empty();
+        var probe = policy.map(p -> new AssetProbe(p,end,logs,assets,b -> grant.getAsBoolean() && authorized(b,end),
+                link -> target(p,link), b -> new Bound(b,end,from,grant),from));
+        return Optional.of(new WebTools(new Bound(binding.get(),end,from,grant),probe));
+    }
+
     public final class Bound {
         private final Binding binding;
         private final Instant start, end;
         private final Map<String,Entry> entries = new LinkedHashMap<>();
 
+        private final java.util.function.BooleanSupplier grant;
+
         private Bound(Binding b, Instant at) {
+            this(b,at,at.minusSeconds(900),() -> true);
+        }
+
+        private Bound(Binding b, Instant at, Instant earliest, java.util.function.BooleanSupplier grant) {
+            this.grant = grant;
             binding = b;
             end = at;
             var rows = assets.list(b.environment,at);
             var deployment = rows.get(b.deployment).asset();
-            start = java.util.stream.Stream.of(at.minusSeconds(900), rows.get(b.deployment).since(),
+            start = java.util.stream.Stream.of(earliest, rows.get(b.deployment).since(),
                     rows.get(b.service).since(), rows.get(deployment.host()).since()).max(Instant::compareTo).orElseThrow();
-            config.profiles.get(b.profile).forEach(e -> entries.put(e.id,e));
+            if ("application".equals(b.profile) && "seckill".equals(b.job)) {
+                for (var metric : PrometheusMetrics.Metric.values())
+                    entries.put(metric.name(), new Entry(metric.name(),"",metric.name()));
+            } else config.profiles.get(b.profile).forEach(e -> entries.put(e.id,e));
         }
 
         public Instant start() { return start; }
@@ -168,8 +192,10 @@ public class AssetMetricCatalog {
 
         PrometheusMetrics.Result read(String metric, Instant from) {
             Entry entry = entries.get(metric);
-            if (entry==null || from.isBefore(start) || !from.isBefore(end) || !authorized(binding,end))
+            if (!grant.getAsBoolean() || entry==null || from.isBefore(start) || !from.isBefore(end) || !authorized(binding,end))
                 return new PrometheusMetrics.Result("INVALID_SCOPE","",List.of());
+            if (entry.series.isEmpty())
+                return client.scopedQuery(PrometheusMetrics.Metric.valueOf(metric),binding.job,binding.instance,binding.environment,from,end);
             String query = entry.series+"{environment=\""+binding.environment+"\",service=\""+binding.service
                     +"\",job=\""+binding.job+"\",instance=\""+binding.instance+"\"}";
             return client.fetch(query,from,end);

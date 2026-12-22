@@ -58,6 +58,8 @@ import java.util.concurrent.atomic.AtomicInteger;
 public class ChatController {
     @Autowired(required = false)
     private AssetApi assetApi;
+    @Autowired(required=false)
+    private WebInvestigation investigations;
     @Autowired(required = false)
     private org.example.alert.IncidentService incidentService;
     @Autowired
@@ -264,7 +266,26 @@ public class ChatController {
         }
     }
 
-    private Supplier<String> interpret(String question, String session, IntentContext context) {
+    private static final class Turn {
+        WebInvestigation.Result result;
+    }
+
+    private Supplier<String> investigate(Turn turn, IntentContext context, String session, String question,
+                                          WebIntentClassifier.Choice choice, WebFocus.Target prior, WebInvestigation.Reply reply) {
+        if (investigations==null || context==null) return immediate("现场调查未启用。");
+        return () -> {
+            turn.result=investigations.run(context.assets(),session,question,choice,prior,reply);
+            return turn.result.text();
+        };
+    }
+
+    private Supplier<String> direct(ChatRequest request, String session, IntentContext context, Turn turn) {
+        if (request.getReply()!=null)
+            return investigate(turn,context,session,null,null,null,request.getReply());
+        return prepareAnswer(request.getQuestion(),session,context);
+    }
+
+    private Supplier<String> interpret(String question, String session, IntentContext context, Turn turn) {
         if (context == null) return null;
         var choice = intentClassifier.classify(standardChatModel, question);
         var access = context.assets();
@@ -291,7 +312,9 @@ public class ChatController {
                 return immediate("没有权限查看该复盘。");
             }
         }
-        var snapshot = choice.target() == WebIntentClassifier.Target.PREVIOUS ? context.focus() : null;
+        var snapshot = choice.target() == WebIntentClassifier.Target.PREVIOUS
+                || (choice.kind()==WebIntentClassifier.Kind.RCA && choice.target()==WebIntentClassifier.Target.NONE
+                    && choice.deployment()==null && choice.eventId()==null) ? context.focus() : null;
         var prior = snapshot == null ? null : snapshot.target();
         if (choice.kind() == WebIntentClassifier.Kind.DECLINE) {
             RequestEvidence.route("DECLINED");
@@ -302,13 +325,15 @@ public class ChatController {
             return null;
         }
         if (choice.kind() == WebIntentClassifier.Kind.CLARIFY) return clarification("请明确你要查手册、部署位置还是现场抓取状态，并提供对象和所需范围。");
-        if (choice.target() == WebIntentClassifier.Target.PREVIOUS && prior == null)
+        if (choice.kind()!=WebIntentClassifier.Kind.RCA && choice.target() == WebIntentClassifier.Target.PREVIOUS && prior == null)
             return clarification("本会话没有已确认的唯一部署。请明确服务和环境。");
         if (prior != null && !webFocus.current(access.actor(), session, snapshot))
             return clarification("会话目标已变化。请明确服务和环境。");
         if (prior != null && ((choice.environment() != null && !choice.environment().equals(prior.environment()))
                 || (choice.deployment() != null && !choice.deployment().equals(prior.deploymentId()))))
             return clarification("指定范围与会话里的部署不同。请明确你要查询的部署。");
+        if (choice.kind()==WebIntentClassifier.Kind.RCA)
+            return investigate(turn,context,session,question,choice,prior,null);
         String env = prior == null ? choice.environment() : prior.environment();
         if (choice.kind() == WebIntentClassifier.Kind.INVESTIGATE) {
             if (env == null) return clarification("请明确现场查询的环境。");
@@ -480,9 +505,17 @@ public class ChatController {
 
             String sessionId = getOrCreateSession(request.getId());
             var context = modelIntent ? captureIntentContext(sessionId) : null;
-            var answer = prepareAnswer(request.getQuestion(), sessionId, context);
-            if (answer == null && modelIntent) answer = interpret(request.getQuestion(), sessionId, context);
-            if (answer != null) return ResponseEntity.ok(ApiResponse.success(ChatResponse.success(answer.get(), sessionId,request.isIncludeSteps())));
+            var turn = new Turn();
+            var answer = direct(request,sessionId,context,turn);
+            if (answer == null && modelIntent) answer = interpret(request.getQuestion(), sessionId, context,turn);
+            if (answer != null) {
+                var response=ChatResponse.success(answer.get(), sessionId,request.isIncludeSteps());
+                if (turn.result!=null) {
+                    response.setAsk(turn.result.ask());
+                    response.setTaskId(turn.result.taskId());
+                }
+                return ResponseEntity.ok(ApiResponse.success(response));
+            }
 
             // 获取历史消息
             List<SessionStore.MessageEntry> history = sessionStore.getMessages(sessionId);
@@ -533,6 +566,7 @@ public class ChatController {
 
             var access = captureAccess();
             if (webFocus != null && access != null) webFocus.clear(access.actor(), request.getId());
+            if (investigations!=null && access!=null) investigations.clear(access.actor(),request.getId());
             sessionStore.clearSession(request.getId());
             activeSessions.remove(request.getId());
             return ResponseEntity.ok(ApiResponse.success("会话历史已清空"));
@@ -575,16 +609,23 @@ public class ChatController {
                 evidence.onProgress(null);
             }
         });
-        var direct = prepareAnswer(request.getQuestion(), sessionId, context);
+        var turn = new Turn();
+        var direct = direct(request,sessionId,context,turn);
         Runnable work = RequestEvidence.wrap(() -> {
             RequestEvidence.worker();
             sseActiveSessions.incrementAndGet();
             try {
-                var answer = direct != null ? direct : interpret(request.getQuestion(), sessionId, context);
+                var answer = direct != null ? direct : interpret(request.getQuestion(), sessionId, context,turn);
                 emitter.send(SseEmitter.event().name(answer == null ? "session" : "message")
                         .data(SseMessage.session(sessionId), MediaType.APPLICATION_JSON));
                 if (answer != null) {
                     emitter.send(SseEmitter.event().name("message").data(SseMessage.content(answer.get()), MediaType.APPLICATION_JSON));
+                    if (turn.result!=null && turn.result.taskId()!=null) {
+                        var ask=turn.result.ask();
+                        String type=ask==null ? "task" : "ask";
+                        emitter.send(SseEmitter.event().name(type).data(Map.of("type",type,"data",
+                                ask==null ? turn.result.taskId() : ask),MediaType.APPLICATION_JSON));
+                    }
                     sendCalls(emitter, evidence);
                     emitter.send(SseEmitter.event().name("message").data(SseMessage.done(), MediaType.APPLICATION_JSON));
                     sseActiveSessions.decrementAndGet();
@@ -884,6 +925,7 @@ public class ChatController {
         @jakarta.validation.constraints.Size(max = 64, message = "会话ID过长")
         private String Id;
         private boolean includeSteps;
+        private WebInvestigation.Reply reply;
         @jakarta.validation.constraints.Pattern(regexp="standard|precise")
         private String preset;
 
@@ -926,6 +968,10 @@ public class ChatController {
         private String answer;
         private String sessionId;
         private String errorMessage;
+        @com.fasterxml.jackson.annotation.JsonInclude(com.fasterxml.jackson.annotation.JsonInclude.Include.NON_NULL)
+        private WebInvestigation.Ask ask;
+        @com.fasterxml.jackson.annotation.JsonInclude(com.fasterxml.jackson.annotation.JsonInclude.Include.NON_NULL)
+        private UUID taskId;
         @com.fasterxml.jackson.annotation.JsonInclude(com.fasterxml.jackson.annotation.JsonInclude.Include.NON_NULL)
         private java.util.List<String> steps;
 

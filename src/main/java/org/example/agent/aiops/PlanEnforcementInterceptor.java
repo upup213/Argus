@@ -103,6 +103,7 @@ public class PlanEnforcementInterceptor extends ToolInterceptor {
                     points.forEach(point -> stats.accept(point.path("value").asDouble()));
                     if ("OK".equals(outcome) || "EMPTY".equals(outcome) || "NO_FINITE_DATA".equals(outcome))
                         context.sampled(metric,stats.getMin());
+                    if ("OK".equals(outcome)) context.webSample(metric,stats.getMin(),stats.getMax());
                     detail += " samples=" + points.size();
                     if (!points.isEmpty()) detail += " min=" + stats.getMin() + " max=" + stats.getMax()
                             + " last=" + points.get(points.size()-1).path("value").asDouble();

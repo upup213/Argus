@@ -153,3 +153,15 @@ CREATE TABLE IF NOT EXISTS workspace_proposal (
     decided_at timestamptz
 );
 CREATE INDEX IF NOT EXISTS workspace_pending ON workspace_proposal(environment,created_at) WHERE decision='PENDING';
+
+CREATE TABLE IF NOT EXISTS web_investigation_wait (
+    question_id uuid PRIMARY KEY,
+    task_id uuid NOT NULL UNIQUE,
+    revision integer NOT NULL,
+    actor text NOT NULL,
+    session_id text NOT NULL,
+    environment text NOT NULL,
+    expires_at timestamptz NOT NULL,
+    state jsonb NOT NULL
+);
+CREATE INDEX IF NOT EXISTS web_wait_expiry ON web_investigation_wait(expires_at);

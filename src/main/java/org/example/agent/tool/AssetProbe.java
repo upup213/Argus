@@ -25,6 +25,11 @@ public final class AssetProbe {
 
     AssetProbe(Policy policy, Instant end, Optional<LogQueryProvider> logs, Assets assets,
                Predicate<Binding> authorized, Function<Link,Binding> target, Function<Binding,Bound> bind) {
+        this(policy,end,logs,assets,authorized,target,bind,end.minusSeconds(900));
+    }
+
+    AssetProbe(Policy policy, Instant end, Optional<LogQueryProvider> logs, Assets assets,
+               Predicate<Binding> authorized, Function<Link,Binding> target, Function<Binding,Bound> bind, Instant earliest) {
         this.policy = policy;
         this.end = end;
         this.logs = logs;
@@ -34,7 +39,7 @@ public final class AssetProbe {
         var source = policy.source();
         var rows = assets.list(source.environment(),end);
         var d = rows.get(source.deployment()).asset();
-        start = Collections.max(List.of(end.minusSeconds(900),rows.get(d.id()).since(),
+        start = Collections.max(List.of(earliest,rows.get(d.id()).since(),
                 rows.get(d.host()).since(),rows.get(d.service()).since()));
         if (policy.logs()) addLog("logs",source,"",start,d.loki());
         int index = 0;

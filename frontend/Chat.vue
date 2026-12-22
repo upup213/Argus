@@ -16,11 +16,13 @@ import { vault } from "./vault";
 import { marked } from "marked";
 import purify from "dompurify";
 import { useDesk, headers, check } from "./store";
+import InvestigationAsk, { type Ask, type Reply } from "./InvestigationAsk.vue";
+type Message = { user: boolean; text: string; steps?: string[]; ask?: Ask; closed?: boolean };
 type Thread = {
   id: string;
   title: string;
   context: string;
-  messages: { user: boolean; text: string; steps?: string[] }[];
+  messages: Message[];
 };
 const d = useDesk();
 function fresh(context = ""): Thread {
@@ -147,6 +149,7 @@ async function stream(
   r: Response,
   write: (s: string) => void,
   steps: (calls: string[]) => void,
+  ask: (card: Ask) => void,
 ) {
   const reader = r.body!.pipeThrough(new TextDecoderStream()).getReader();
   let buf = "";
@@ -163,6 +166,7 @@ async function stream(
         const m = JSON.parse(raw);
         if (m.type === "done") return;
         if (m.type === "error") throw Error(m.data || "分析失败");
+        if (m.type === "ask") ask(m.data);
         if (m.type === "steps") steps(m.data);
         if (m.type === "content") write(m.data);
       }
@@ -172,19 +176,21 @@ async function stream(
     await reader.cancel().catch(() => {});
   }
 }
-async function send() {
+async function send(original?: Message, reply?: Reply, label?: string) {
   if (pending.value) return;
   if (!d.cred.key) {
     d.page = "系统设置";
     return;
   }
-  const ops = mode.value === "ai_ops";
+  if (reply && (original?.closed || reply.environment!==d.env)) return;
+  const endpoint = reply && mode.value==="ai_ops" ? "chat_stream" : mode.value;
+  const ops = endpoint === "ai_ops";
   if (ops && !confirm("执行全局告警分析？该操作不限定当前环境。")) return;
   const t = thread.value,
-    q = ops ? "全局告警分析" : input.value.trim();
+    q = label || (ops ? "全局告警分析" : input.value.trim());
   if (!q) return;
   const question =
-    (t.context ? "环境 " + d.env + "，" + t.context + "。" : "") + q;
+    (t.context && !reply ? "环境 " + d.env + "，" + t.context + "。" : "") + q;
   if (question.length > 4096) {
     d.notice = "问题和上下文合计不能超过 4096 字";
     return;
@@ -193,7 +199,7 @@ async function send() {
     t.title = q.slice(0, 36);
     history.value.unshift(t);
   }
-  input.value = "";
+  if (!reply) input.value = "";
   pending.value = true;
   abort = new AbortController();
   t.messages.push({ user: true, text: q }, { user: false, text: "" });
@@ -204,7 +210,7 @@ async function send() {
     h.set("Content-Type", "application/json");
     if (d.env && !ops) h.set("X-Asset-Environment", d.env);
     const r = await check(
-      await fetch("/api/" + mode.value, {
+      await fetch("/api/" + endpoint, {
         method: "POST",
         headers: h,
         signal: abort.signal,
@@ -213,16 +219,18 @@ async function send() {
           : JSON.stringify({
               id: t.id,
               question,
+              reply,
               preset: d.preset,
               includeSteps: true,
             }),
       }),
     );
-    if (mode.value === "chat") {
+    if (endpoint === "chat") {
       const data = (await r.json()).data;
       if (!data?.success) throw Error(data?.errorMessage || "问答失败");
       answer.text = data.answer;
       answer.steps = data.steps;
+      answer.ask = data.ask;
     } else
       await stream(
         r,
@@ -231,7 +239,9 @@ async function send() {
           if (thread.value.id === t.id) scroll();
         },
         (calls) => (answer.steps = calls),
+        (card) => (answer.ask = card),
       );
+    if (original) original.closed = true;
   } catch (e) {
     answer.text +=
       "\n\n" + (abort.signal.aborted ? "已停止接收" : (e as Error).message);
@@ -293,7 +303,10 @@ const suggestions = [
               </div>
             </details>
             <div class="markdown" v-html="render(m.text || '正在获取响应…')"
-          /></template>
+          />
+          <InvestigationAsk v-if="m.ask && !m.closed" :ask="m.ask" :busy="pending"
+            @answer="(reply, label) => send(m, reply, label)" />
+          </template>
         </article>
       </div>
       <div class="welcome" v-else>
@@ -356,7 +369,7 @@ const suggestions = [
             @click="abort?.abort()"
           >
             <Square /></button
-          ><button class="primary" aria-label="发送" v-else @click="send">
+          ><button class="primary" aria-label="发送" v-else @click="send()">
             <ArrowUp />
           </button>
         </div>

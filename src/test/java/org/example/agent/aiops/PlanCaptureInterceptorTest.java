@@ -90,4 +90,18 @@ class PlanCaptureInterceptorTest {
         assertThat(traces).contains("decision/model","decision/rejected","decision/invalid-fallback");
         assertThat(ctx.evidenceReport()).contains("SQLTransientConnectionException");
     }
+
+    @Test void webPlannerCannotAskUsersToDiagnoseOrSelectTools() {
+        var ctx=new AiOpsExecutionContext((s,o,r,t,d)->{},
+                java.util.Map.of("instance","test","start","s","end","e"));
+        ctx.investigateWeb("查连接超时原因");
+        ctx.enableFollowUp(false);
+        var response=newInterceptor(ctx).interceptModel(ModelRequest.builder().build(),req ->
+                ModelResponse.of(new AssistantMessage("根因是数据库吗？请你选择工具")));
+        assertThat(((AssistantMessage)response.getMessage()).getText()).doesNotContain("根因","选择工具");
+        assertThat(ctx.plan().orElseThrow().expectedTools()).containsExactly("queryMetricRange");
+        assertThat(ctx.verifiedObservations()).isEmpty();
+        ctx.webSample("PENDING",0,3);
+        assertThat(ctx.webFindings()).contains("排队").doesNotContain("？");
+    }
 }

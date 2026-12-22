@@ -107,7 +107,8 @@ public class SupervisorAiOpsRunner implements AiOpsRunner {
         } else if (executionContext.catalog()!=null) {
             executionContext.requireLogs(false);
             executionContext.enableFollowUp(false);
-            methodTools = new Object[]{executionContext.catalog(), internalDocsTools};
+            methodTools = executionContext.webInvestigation() ? new Object[]{executionContext.catalog()}
+                    : new Object[]{executionContext.catalog(), internalDocsTools};
             toolCallbacks = new ToolCallback[0];
             executionContext.trace("tools","catalog",0,"metrics="+executionContext.catalog().listMetrics().keySet());
         } else if (!executionContext.scope().isEmpty()) {

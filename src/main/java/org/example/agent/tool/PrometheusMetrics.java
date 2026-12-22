@@ -61,7 +61,7 @@ public class PrometheusMetrics {
         return scopedQuery(Metric.UP, job, instance, environment, start, end);
     }
 
-    private Result scopedQuery(Metric metric, String job, String instance, String environment, Instant start, Instant end) {
+    Result scopedQuery(Metric metric, String job, String instance, String environment, Instant start, Instant end) {
         if (metric == null || job == null || !job.matches("[A-Za-z0-9_.-]{1,64}") || !instances.contains(instance) || !instance.matches("[A-Za-z0-9_.:-]{1,100}") ||
                 end == null || (start != null && (!start.isBefore(end) ||
                 Duration.between(start,end).compareTo(Duration.ofHours(1)) > 0))) {
@@ -69,7 +69,7 @@ public class PrometheusMetrics {
         }
         String labels = "job=\"" + job + "\",instance=\"" + instance + "\"";
         if (environment != null) labels += ",argus_env=\"" + environment + "\"";
-        String promql = environment == null ? metric.template.formatted(labels) : "up{" + labels + "}";
+        String promql = environment != null && metric == Metric.UP ? "up{" + labels + "}" : metric.template.formatted(labels);
         return fetch(promql,start,end);
     }
 
