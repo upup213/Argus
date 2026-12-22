@@ -25,8 +25,8 @@ public class WorkspaceApi {
     }
 
     // Match webReview's environment resolution. Never expose unscoped or ambiguous alerts.
-    private static final String FROM = " from alert_events e join incident_scope s using(id) ";
-    private static final String FILTER = """
+    static final String FROM = " from alert_events e join incident_scope s using(id) ";
+    static final String FILTER = """
             where coalesce(nullif(e.labels->>'environment',''),e.labels->>'argus_env') = ?
             and coalesce(nullif(e.labels->>'argus_env',''),?) = ?
             and coalesce(nullif(e.labels->>'env',''),?) = ?

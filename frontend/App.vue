@@ -16,6 +16,7 @@ import {
   Activity,
 } from "@lucide/vue";
 import { useDesk, empty, headers, check } from "./store";
+import Management from "./Management.vue";
 import Chat from "./Chat.vue";
 import Assets from "./Assets.vue";
 import Events from "./Events.vue";
@@ -220,6 +221,7 @@ function go(name: string) {
             </button>
           </div>
         </div>
+        <Management v-if="d.profile?.admin" :key="d.epoch" />
       </section>
       <section
         class="scroll"

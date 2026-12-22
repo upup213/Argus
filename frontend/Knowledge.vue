@@ -31,6 +31,35 @@ async function search() {
 }
 const compare = ref(""),
   compareVersion = ref(0);
+type Proposal = {
+  id: string;
+  event: string;
+  author: string;
+  draft: {
+    action: string;
+    version: number;
+    reason: string;
+    errorCode: string;
+    cause: string;
+    appliesWhen: string;
+    remedy: string;
+    verification: string;
+  };
+};
+const proposals = ref<Proposal[]>([]);
+async function experience() {
+  cases.value = await d.request("workspace/experience");
+  if (d.profile?.writer)
+    proposals.value = await d.request("workspace/proposals");
+}
+async function decide(id: string, approve: boolean) {
+  if (!confirm(approve ? "批准并立即生效？" : "拒绝这次变更？")) return;
+  await d.request("workspace/proposals/" + id + "/review", "POST", undefined, {
+    approve: String(approve),
+  });
+  await experience();
+  d.notice = "审核完成";
+}
 const cases = ref<
   {
     id: string;
@@ -150,7 +179,7 @@ async function errors(action: string) {
         tab = t;
         if (t === '历史经验')
           d.run(async () => {
-            cases = await d.request('workspace/experience');
+            await experience();
           });
       "
     >
@@ -308,7 +337,45 @@ v{{ compareVersion }}
     <pre v-else-if="result">{{ result }}</pre>
   </div>
   <template v-if="tab === '历史经验'"
-    ><p>最近 100 条已确认或纠正的非演练经验</p>
+    ><template v-if="d.profile?.writer"
+      ><h3>待审核经验 · {{ proposals.length }}</h3>
+      <div class="card stack" v-for="p in proposals" :key="p.id">
+        <b
+          >{{ p.author }} · {{ p.draft.action }} · 基于 v{{
+            p.draft.version
+          }}</b
+        ><small>{{ p.event }}</small>
+        <p>原因　{{ p.draft.reason }}</p>
+        <template v-if="p.draft.action !== 'REVOKE'"
+          ><p>异常　{{ p.draft.errorCode }}</p>
+          <p>根因　{{ p.draft.cause }}</p>
+          <p>适用条件　{{ p.draft.appliesWhen }}</p>
+          <p>处置　{{ p.draft.remedy }}</p>
+          <p>验证　{{ p.draft.verification }}</p></template
+        >
+        <div class="row wrap">
+          <button
+            class="outline"
+            @click="
+              d.incident = p.event;
+              d.page = '告警事件';
+            "
+          >
+            查看事件</button
+          ><span v-if="p.author === d.cred.user">等待他人审批</span>
+          <template v-else
+            ><button
+              v-for="ok in [true, false]"
+              :disabled="d.busy"
+              @click="d.run(() => decide(p.id, ok))"
+            >
+              {{ ok ? "批准" : "拒绝" }}
+            </button></template
+          >
+        </div>
+      </div></template
+    >
+    <p>最近 100 条已确认或纠正的非演练经验</p>
     <p v-if="!cases.length">暂无已确认经验</p>
     <div class="card stack" v-for="c in cases" :key="c.id">
       <h3>{{ c.name }} · v{{ c.version }}</h3>

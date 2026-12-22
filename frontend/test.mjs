@@ -82,6 +82,9 @@ try {
           steps: [{ at: "2026-01-01", stage: "取证完成", elapsed: 120 }],
         },
       });
+    if (path === "workspace/events/e1/knowledge")
+      return route.fulfill({ json: {} });
+    if (path === "workspace/proposals") return route.fulfill({ json: [] });
     if (path === "workspace/experience")
       return route.fulfill({
         json: [{ id: "e1", name: "案例", version: 2, cause: "缓存故障" }],

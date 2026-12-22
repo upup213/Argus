@@ -60,6 +60,35 @@ class WorkspacePostgresTest {
             db.update("insert into incident_history(root_id,version,actor,reason,action) values(?,2,'reviewer','withdraw','REVOKE')",root);
             assertTrue(api.experience("lab").isEmpty());
 
+            var full = new AssetApi.Grant("fixture",Set.of("lab"),true,true);
+            var writers = new AssetApi(assets,new AssetApi.Access(Map.of("author",full,"reviewer",full,"admin",full)),request);
+            var policy = new WorkspacePolicy(db,mapper);
+            org.springframework.test.util.ReflectionTestUtils.setField(writers,"policy",policy);
+            org.springframework.test.util.ReflectionTestUtils.setField(writers,"admins","admin");
+            var svc = new IncidentService(db,repo,mapper);
+            var manager = new WorkspaceManagement(writers,db,svc,mapper,Optional.empty());
+            java.util.function.Consumer<String> as = user -> {
+                request.removeHeader("X-Asset-User");request.addHeader("X-Asset-User",user);
+            };
+            as.accept("author");
+            assertThrows(ResponseStatusException.class,writers::users);
+            var draft = new WorkspaceManagement.Draft(2,"CONFIRM","checked","Timeout","infra","slow","fix","verify");
+            var proposal=manager.propose("lab",root,draft);
+            assertThrows(ResponseStatusException.class,()->manager.review("lab",proposal,true));
+            as.accept("reviewer");
+            manager.review("lab",proposal,true);
+            assertThrows(ResponseStatusException.class,()->manager.review("lab",proposal,true));
+            assertEquals(3,manager.state("lab",root).get("version"));
+            as.accept("admin");
+            assertEquals(2,writers.users().size());
+            var update=new WorkspacePolicy.Revision<>(0,new WorkspacePolicy.Rights(Set.of("lab"),false,false,true));
+            writers.adjust("author",update);
+            assertThrows(ResponseStatusException.class,()->writers.adjust("author",update));
+            assertThrows(ResponseStatusException.class,()->writers.adjust("admin",update));
+            as.accept("author");
+            assertThrows(ResponseStatusException.class,()->writers.requireWriter("lab"));
+            assertThrows(ResponseStatusException.class,()->writers.chatAccess().find("svc","lab",true));
+
             var initial = new Assets.Asset("svc",Assets.Kind.SERVICE,"original",true,null,null,null,null,null);
             long v = assets.save("lab","writer",0,initial);
             assets.save("lab","writer",v,new Assets.Asset("svc",Assets.Kind.SERVICE,"changed",true,null,null,null,null,null));

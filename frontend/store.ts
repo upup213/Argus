@@ -25,6 +25,7 @@ export type Incident = {
   drill: boolean;
 };
 type Profile = {
+  admin?: boolean;
   environments: string[];
   writer: boolean;
   investigate: boolean;

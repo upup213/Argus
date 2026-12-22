@@ -25,11 +25,49 @@ const visible = computed(() =>
       .includes(q.value.toLowerCase()),
   ),
 );
+const knowledge = ref<{
+  version: number;
+  action: string;
+  error_code: string;
+  cause: string;
+  applies_when: string;
+  remedy: string;
+  verification: string;
+}>();
+const reason = ref("");
+async function submit(revoke: boolean) {
+  const k = knowledge.value!;
+  const action = revoke
+    ? "REVOKE"
+    : ["CONFIRM", "CORRECT"].includes(k.action)
+      ? "CORRECT"
+      : "CONFIRM";
+  if (!reason.value.trim()) throw Error("请填写变更原因");
+  if (!confirm(revoke ? "提交撤销申请？" : "提交给另一名审核人？")) return;
+  await d.request("workspace/proposals/" + current.value!.id, "POST", {
+    version: k.version,
+    action,
+    reason: reason.value,
+    errorCode: k.error_code,
+    cause: k.cause,
+    appliesWhen: k.applies_when,
+    remedy: k.remedy,
+    verification: k.verification,
+  });
+  reason.value = "";
+  d.notice = "已提交，请由另一名审核人在知识中心审批";
+}
 async function show(x: Incident) {
+  knowledge.value = undefined;
+  reason.value = "";
   current.value = x;
   d.incident = x.id;
   detail.value = undefined;
   detail.value = await d.request("workspace/events/" + x.id);
+  if (d.profile?.writer && !x.drill)
+    knowledge.value = await d.request(
+      "workspace/events/" + x.id + "/knowledge",
+    );
 }
 async function jump(id: string) {
   let event = rows.value.find((x) => x.id === id);
@@ -90,6 +128,54 @@ onMounted(() => d.run(load));
       <template v-if="detail"
         ><h3>事件复盘</h3>
         <pre>{{ detail.review }}</pre>
+        <details v-if="knowledge?.version != null">
+          <summary>经验编辑与纠正 · v{{ knowledge.version }}</summary>
+          <form class="stack" @submit.prevent="d.run(() => submit(false))">
+            <label
+              >异常类型<input
+                required
+                maxlength="100"
+                v-model.trim="knowledge.error_code"
+            /></label>
+            <label
+              >根因<input
+                required
+                maxlength="500"
+                v-model.trim="knowledge.cause"
+            /></label>
+            <label
+              >适用条件<input
+                required
+                maxlength="500"
+                v-model.trim="knowledge.applies_when"
+            /></label>
+            <label
+              >处理方式<input
+                required
+                maxlength="500"
+                v-model.trim="knowledge.remedy"
+            /></label>
+            <label
+              >验证方法<input
+                required
+                maxlength="500"
+                v-model.trim="knowledge.verification"
+            /></label>
+            <label
+              >变更原因<input required maxlength="500" v-model.trim="reason"
+            /></label>
+            <div class="row wrap">
+              <button class="primary" :disabled="d.busy">提交经验审核</button>
+              <button
+                type="button"
+                v-if="['CONFIRM', 'CORRECT'].includes(knowledge.action)"
+                @click="d.run(() => submit(true))"
+              >
+                申请撤销
+              </button>
+            </div>
+          </form>
+        </details>
         <h3>模型分析报告</h3>
         <pre v-if="detail.report">{{ detail.report }}</pre>
         <p v-else>暂无成功分析报告</p>

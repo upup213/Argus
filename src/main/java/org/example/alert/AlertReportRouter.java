@@ -55,6 +55,29 @@ final class AlertReportRouter {
         add("ollama",ollama,localModel,"");
     }
 
+    @org.springframework.beans.factory.annotation.Autowired(required=false)
+    private org.example.asset.WorkspacePolicy policy;
+
+    record Choice(String cloud, String report) {}
+    private List<Provider> ordered(boolean report) {
+        if(policy==null)return providers;
+        var choice=policy.current("models","global",Choice.class,new Choice("","")).value();
+        String preferred=report?choice.report():choice.cloud();
+        return providers.stream().sorted(Comparator.comparing(p->!p.name().equals(preferred))).toList();
+    }
+    Map<String,Object> settings() {
+        return Map.of("providers",providers.stream().map(p->Map.of("name",p.name(),"model",p.model(),"local",p.local())).toList(),
+                "policy",policy.current("models","global",Choice.class,new Choice("","")));
+    }
+    void configure(String actor,org.example.asset.WorkspacePolicy.Revision<Choice> update) {
+        Choice c=update.value();
+        if(c==null || c.cloud()==null || c.report()==null ||
+                (!c.cloud().isEmpty() && providers.stream().noneMatch(p->!p.local()&&p.name().equals(c.cloud()))) ||
+                (!c.report().isEmpty() && providers.stream().noneMatch(p->p.name().equals(c.report()))))
+            throw new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.BAD_REQUEST);
+        policy.save("models","global",actor,update.revision(),c);
+    }
+
     private void add(String name,String url,String model,String token) {
         if (url.isBlank()) return;
         URI uri=URI.create(url);
@@ -67,7 +90,7 @@ final class AlertReportRouter {
     }
 
     AiOpsReportResult report(String prompt, String evidence, AgentTrace trace) throws InterruptedException {
-        return reports(providers,System.nanoTime()+budget,trace,prompt,evidence);
+        return reports(ordered(true),System.nanoTime()+budget,trace,prompt,evidence);
     }
 
     private AiOpsReportResult reports(List<Provider> chain,long deadline,AgentTrace trace,String prompt,String evidence)
@@ -93,7 +116,7 @@ final class AlertReportRouter {
     final class Investigation implements ChatModel {
         private final AgentTrace trace;
         private final long deadline;
-        private final List<Provider> cloud=providers.stream().filter(p -> !p.local()).toList();
+        private final List<Provider> cloud=ordered(false).stream().filter(p -> !p.local()).toList();
         private final List<Provider> local=providers.stream().filter(Provider::local).toList();
         private volatile Unavailable failure;
 

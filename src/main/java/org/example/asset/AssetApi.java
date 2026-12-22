@@ -31,6 +31,51 @@ public class AssetApi {
     }
     record Scope(String actor, Set<String> environments) {}
 
+    @org.springframework.beans.factory.annotation.Autowired(required=false)
+    WorkspacePolicy policy;
+    @org.springframework.beans.factory.annotation.Value("${argus.workspace.admins:}")
+    String admins="";
+
+    private boolean admin(String actor) {
+        return Arrays.stream(admins.split(",")).map(String::strip).anyMatch(actor::equals);
+    }
+
+    public String requireAdmin() {
+        var actor=authorize(null,false).actor();
+        if(!admin(actor))throw new ResponseStatusException(FORBIDDEN);
+        return actor;
+    }
+
+    public String requireWriter(String env) {return authorize(env,true).actor();}
+
+    private Grant effective(String actor) {
+        Grant base=actor==null||access.users()==null?null:access.users().get(actor);
+        if(base==null || base.environments()==null || policy==null || admin(actor))return base;
+        return policy.restrict(actor,base);
+    }
+
+    @GetMapping("/users")
+    public List<Map<String,Object>> users() {
+        requireAdmin();
+        return access.users().entrySet().stream().filter(x->!admin(x.getKey()))
+                .sorted(Map.Entry.comparingByKey()).map(x->{
+                    var ceiling=WorkspacePolicy.ceiling(x.getValue());
+                    return Map.<String,Object>of("actor",x.getKey(),"ceiling",ceiling,
+                        "policy",policy.current("access",x.getKey(),WorkspacePolicy.Rights.class,ceiling));
+                }).toList();
+    }
+
+    @PutMapping("/users/{actor}")
+    public void adjust(@PathVariable String actor,@RequestBody WorkspacePolicy.Revision<WorkspacePolicy.Rights> change) {
+        String by=requireAdmin();
+        var base=access.users().get(actor);
+        var r=change.value();
+        if(base==null||admin(actor)||r==null||r.environments()==null||!base.environments().containsAll(r.environments())
+                ||(r.enabled()&&r.environments().isEmpty())||(r.writer()&&!base.writer())||(r.investigate()&&!base.investigate()))
+            throw new ResponseStatusException(FORBIDDEN);
+        policy.save("access",actor,by,change.revision(),r);
+    }
+
     private final Assets assets;
     private final Access access;
     private final HttpServletRequest request;
@@ -49,10 +94,12 @@ public class AssetApi {
         }
         String actor = request.getHeader("X-Asset-User");
         String token = request.getHeader("X-Asset-Token");
-        Grant g = actor == null || access.users == null ? null : access.users.get(actor);
+        Grant g = actor==null || access.users()==null?null:access.users().get(actor);
         if (g == null || token == null || token.isBlank() || g.token == null ||
                 !MessageDigest.isEqual(token.getBytes(StandardCharsets.UTF_8), g.token.getBytes(StandardCharsets.UTF_8))
-                || (write && !g.writer) || g.environments == null || g.environments.isEmpty()
+                )throw new ResponseStatusException(FORBIDDEN);
+        g=effective(actor);
+        if(g==null || (write && !g.writer) || g.environments == null || g.environments.isEmpty()
                 || (env != null && !g.environments.contains(env))) throw new ResponseStatusException(FORBIDDEN);
         return new Scope(actor, env == null ? g.environments : Set.of(env));
     }
@@ -65,9 +112,9 @@ public class AssetApi {
     @GetMapping("/profile")
     public Map<String,Object> profile(@org.springframework.beans.factory.annotation.Value("${rag.model:}") String model) {
         var scope = authorize(null, false);
-        var grant = access.users().get(scope.actor());
+        var grant = effective(scope.actor());
         return Map.of("environments", new TreeSet<>(scope.environments()), "writer", grant.writer(),
-                "investigate", grant.investigate(), "model", model);
+                "investigate", grant.investigate(), "admin",admin(scope.actor()), "model", model);
     }
 
     @GetMapping
@@ -205,7 +252,7 @@ public class AssetApi {
                 if (env != null && !selected.equals(env)) throw new ResponseStatusException(FORBIDDEN);
                 env = selected;
             }
-            var grant = access.users() == null ? null : access.users().get(actor);
+            var grant = effective(actor);
             if (grant == null || grant.environments() == null || grant.environments().isEmpty()
                     || (env != null && !grant.environments().contains(env))
                     || (investigate && (env == null || !grant.investigate()))) throw new ResponseStatusException(FORBIDDEN);

@@ -22,6 +22,9 @@ public class IncidentController {
 
     @PostMapping("/{id}/changes")
     public Object change(@PathVariable UUID id, @RequestBody IncidentService.Change request) {
+        if (!Set.of("MERGE","SPLIT").contains(Objects.toString(request.action(),"")))
+            throw new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.CONFLICT,
+                    "Submit knowledge changes through /api/workspace/proposals");
         return ApiResponse.success(Map.of("version",incidents.change(id,request)));
     }
 

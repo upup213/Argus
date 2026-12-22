@@ -130,3 +130,26 @@ CREATE TABLE IF NOT EXISTS feishu_actions (
     outcome TEXT NOT NULL,
     recorded_at TIMESTAMPTZ NOT NULL DEFAULT clock_timestamp()
 );
+
+CREATE TABLE IF NOT EXISTS workspace_policy (
+    category text NOT NULL,
+    subject text NOT NULL,
+    revision bigint NOT NULL,
+    payload jsonb NOT NULL,
+    actor text NOT NULL,
+    changed_at timestamptz NOT NULL DEFAULT now(),
+    PRIMARY KEY(category,subject,revision)
+);
+
+CREATE TABLE IF NOT EXISTS workspace_proposal (
+    id uuid PRIMARY KEY,
+    environment text NOT NULL,
+    event_id uuid NOT NULL REFERENCES alert_events(id),
+    author text NOT NULL,
+    body jsonb NOT NULL,
+    created_at timestamptz NOT NULL DEFAULT now(),
+    decision text NOT NULL DEFAULT 'PENDING',
+    reviewer text,
+    decided_at timestamptz
+);
+CREATE INDEX IF NOT EXISTS workspace_pending ON workspace_proposal(environment,created_at) WHERE decision='PENDING';
