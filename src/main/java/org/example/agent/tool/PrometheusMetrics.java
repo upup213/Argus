@@ -28,6 +28,7 @@ public class PrometheusMetrics {
         REDIS_SECONDS("sum by(job,instance)(rate(lettuce_command_completion_seconds_sum{%1$s,command!=\"INFO\"}[1m])) / sum by(job,instance)(rate(lettuce_command_completion_seconds_count{%1$s,command!=\"INFO\"}[1m]))"),
         HTTP_5XX_RATIO("sum by(job,instance)(rate(http_server_requests_seconds_count{%1$s,uri=~\"/api/.*\",uri!~\"/api/admin/.*\",status=~\"5..\"}[1m])) / sum by(job,instance)(rate(http_server_requests_seconds_count{%1$s,uri=~\"/api/.*\",uri!~\"/api/admin/.*\"}[1m]))"),
         ORDER_RPS("sum by(job,instance)(rate(http_server_requests_seconds_count{%1$s,uri=\"/api/orders/{orderNo}\"}[1m]))"),
+        REDIS_INFO_WINDOW_SECONDS("sum(increase(lettuce_command_completion_seconds_sum{%s,command=\"INFO\"}[50s]))"),
         UP("max(up{%s})");
 
         private final String template;

@@ -200,13 +200,22 @@ public class AlertAnalysisWorker {
                 String businessId = objectMapper.readTree(claim.annotationsJson()).path("businessTraceId").asText();
                 if (!businessId.isBlank()) scope.put("businessTraceId", businessId);
                 var bound = metricCatalog.bind(labels,claim.startsAt());
+                // Never broaden an existing business trace filter to an entire stream.
+                var policy = metricCatalog.probe(labels,claim.startsAt(),logs);
+                if (policy.isEmpty() && metricCatalog.requiresPolicy(labels)) {
+                    trace.step("tools","denied",0,0,"invalid investigation binding");
+                    throw new IllegalStateException("Invalid investigation binding");
+                }
+                var probe = policy.filter(p -> businessId.isBlank());
+                probe.ifPresent(p -> scope.put("start",p.start().toString()));
                 bound.ifPresent(tool -> scope.put("start",tool.start().toString()));
                 var execution = new org.example.agent.aiops.AiOpsExecutionContext(trace::step, scope);
+                probe.ifPresent(execution::bindProbe);
                 execution.setManagedManualReference(manual.prompt());
                 if (bound.isPresent()) {
                     execution.bindMetrics(bound.get());
                 } else if ("seckill".equals(labels.path("job").asText())) {
-                    execution.bindLogs(claim.id(),System.getenv().getOrDefault("ARGUS_LOG_SOCKET",""));
+                    if (probe.isEmpty()) execution.bindLogs(claim.id(),System.getenv().getOrDefault("ARGUS_LOG_SOCKET",""));
                 } else {
                     trace.step("tools","unbound",0,0,"no authorized metric profile");
                     throw new IllegalStateException("No authorized metric profile");
@@ -285,7 +294,7 @@ public class AlertAnalysisWorker {
             throw new IllegalStateException("Insufficient investigation evidence");
         trace.step("investigation","degraded",0,started,"verified-evidence");
         // Both scoped paths accept only the exact report derived from observed samples.
-        if (deploymentScoped || execution.catalogScoped()) return AiOpsReportValidator.validate(verified);
+        if (deploymentScoped || execution.catalogScoped() || execution.probe()!=null) return AiOpsReportValidator.validate(verified);
         var brief = session.brief(execution.fallbackStatistics());
         return AiOpsReportValidator.validate(verified + "\n\n" + brief);
     }

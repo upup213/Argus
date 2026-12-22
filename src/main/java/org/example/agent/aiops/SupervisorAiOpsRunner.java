@@ -139,6 +139,14 @@ public class SupervisorAiOpsRunner implements AiOpsRunner {
         } else {
             methodTools = chatService.buildMethodToolsArray(dateTimeTools, internalDocsTools, queryMetricsTools, queryLogsTools);
         }
+        if (executionContext.probe()!=null) {
+            executionContext.requireLogs(executionContext.probe().hasLogs());
+            methodTools = java.util.Arrays.stream(methodTools).filter(t -> t!=queryLogsTools).toArray();
+            methodTools = java.util.Arrays.copyOf(methodTools,methodTools.length+1);
+            methodTools[methodTools.length-1] = executionContext.probe();
+            executionContext.trace("tools","asset-scope",0,"source="+executionContext.probe().source()
+                    +" choices="+executionContext.probe().choices().keySet());
+        }
         ExecutorService requestExecutor = Executors.newCachedThreadPool(daemonThreadFactory());
         PlanCaptureInterceptor planCapture = new PlanCaptureInterceptor(
                 executionContext, new AiOpsPlanParser(objectMapper));
@@ -241,7 +249,7 @@ public class SupervisorAiOpsRunner implements AiOpsRunner {
             String logTool = context.scope().containsKey("businessTraceId") ? "queryLogsByTraceId" : "queryLogs";
             var arguments = new ObjectMapper().valueToTree(plan.arguments());
             boolean approved = context.permitsDeploymentTool(tool, arguments) || context.allowedDocs(tool, arguments) || context.allowedRecall(tool, arguments);
-            if (context.automatic() && (tool.equals("queryMetricRange") ||
+            if (context.automatic() && (tool.equals("queryMetricRange") || context.allowedProbe(tool,arguments) ||
                     context.allowedInspection(tool,new ObjectMapper().valueToTree(plan.arguments())) ||
                     context.allowedDatabaseCall(tool,new ObjectMapper().valueToTree(plan.arguments())))) approved=true;
             if (!approved && (!tool.equals(logTool) || !context.scope().equals(plan.arguments()))) return model.call(prompt);

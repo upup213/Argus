@@ -74,6 +74,11 @@ public class PlanEnforcementInterceptor extends ToolInterceptor {
                 var data = objectMapper.readTree(response.getResult());
                 if (data.has("status") && data.path("status").asText().matches("[A-Z_0-9]{1,32}"))
                     outcome = data.path("status").asText();
+                if ("queryAssetEvidence".equals(tool)) {
+                    String operation = objectMapper.readTree(request.getArguments()).path("operation").asText();
+                    if (context.probe()!=null && context.probe().choices().containsKey(operation))
+                        detail += " "+operation+" "+data.path("summary").asText("未取得有效证据");
+                }
                 if (context.deploymentScoped() && DeploymentAlertTool.NAME.equals(tool)) {
                     context.deploymentObservation(outcome, data);
                     int count = data.path("sampleCount").asInt(-1);
@@ -174,7 +179,7 @@ public class PlanEnforcementInterceptor extends ToolInterceptor {
                 boolean scopedLogs = context.scope().containsKey("businessTraceId");
                 boolean logs = scopedLogs ? "queryLogsByTraceId".equals(request.getToolName())
                         : java.util.Set.of("queryLogs", "queryErrorLogs").contains(request.getToolName());
-                if (!context.allowedRecall(request.getToolName(),args) && !context.allowedDocs(request.getToolName(),args) && !context.allowedInspection(request.getToolName(),args) && !context.allowedDatabaseCall(request.getToolName(),args) && (!(metric || logs) || context.scope().entrySet().stream()
+                if (!context.allowedProbe(request.getToolName(),args) && !context.allowedRecall(request.getToolName(),args) && !context.allowedDocs(request.getToolName(),args) && !context.allowedInspection(request.getToolName(),args) && !context.allowedDatabaseCall(request.getToolName(),args) && (!(metric || logs) || context.scope().entrySet().stream()
                         .filter(e -> !metric || !e.getKey().equals("businessTraceId"))
                         .anyMatch(e -> !e.getValue().equals(args.path(e.getKey()).asText())))) {
                     validation = AiOpsPlanValidation.mismatch(Map.of(), Map.of(), "outside alert scope");

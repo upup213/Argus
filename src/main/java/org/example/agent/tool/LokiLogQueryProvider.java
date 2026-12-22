@@ -87,6 +87,24 @@ public class LokiLogQueryProvider implements LogQueryProvider {
         }
         String query = "{job=\"seckill\",service_name=\"seckill-app\",instance=\"" + instance + "\"}"
                 + filter + (errorsOnly ? " |~ \"(?i)error|exception|fatal|timeout\"" : "");
+        return request(instance,start,end,limit,query,Map.of("instance",instance));
+    }
+
+    @Override
+    public Result assetErrors(String environment, String job, String instance, String serviceName,
+                              Instant start, Instant end) {
+        // An explicitly configured legacy stream must have no environment label.
+        var labels = Map.of("job",job,"instance",instance,"service_name",serviceName,"environment",environment);
+        if (labels.values().stream().anyMatch(v -> !v.matches("[A-Za-z0-9_.:-]{0,100}"))
+                || job.isEmpty() || instance.isEmpty() || serviceName.isEmpty()
+                || start==null || end==null || !start.isBefore(end) || start.isBefore(end.minusSeconds(900)))
+            return new Result("INVALID_SCOPE",instance,start,end,List.of());
+        String selector = labels.entrySet().stream().map(e -> e.getKey()+"=\""+e.getValue()+"\"")
+                .collect(java.util.stream.Collectors.joining(",","{","}"));
+        return request(instance,start,end,20,selector+" |~ \"(?i)error|exception|fatal|timeout\"",labels);
+    }
+
+    private Result request(String instance, Instant start, Instant end, int limit, String query, Map<String,String> labels) {
         try {
             URI uri = URI.create(base + "/loki/api/v1/query_range?query=" +
                     URLEncoder.encode(query, StandardCharsets.UTF_8) + "&start=" + start +
@@ -109,7 +127,7 @@ public class LokiLogQueryProvider implements LogQueryProvider {
             if (!"success".equals(root.path("status").asText()) || !streams.isArray()) throw new IllegalStateException();
             List<Entry> lines = new ArrayList<>();
             for (var stream : streams) {
-                if (!instance.equals(stream.path("stream").path("instance").asText()) ||
+                if (labels.entrySet().stream().anyMatch(e -> !e.getValue().equals(stream.path("stream").path(e.getKey()).asText())) ||
                         !stream.path("values").isArray()) throw new IllegalStateException();
                 for (var pair : stream.get("values")) {
                     Instant time = Instant.ofEpochSecond(0, Long.parseLong(pair.get(0).asText()));

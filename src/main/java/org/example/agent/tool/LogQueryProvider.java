@@ -4,6 +4,10 @@ import java.time.Instant;
 import java.util.List;
 
 public interface LogQueryProvider {
+    default Result assetErrors(String environment, String job, String instance, String serviceName,
+                               Instant start, Instant end) {
+        return new Result("UNSUPPORTED",instance,start,end,List.of());
+    }
     record Entry(Instant time, String message) {}
     record Result(String status, String instance, Instant start, Instant end, List<Entry> entries, boolean truncated, int pages) {
         public Result(String status, String instance, Instant start, Instant end, List<Entry> entries) {

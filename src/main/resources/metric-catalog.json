@@ -112,6 +112,18 @@
       }
     ]
   },
+  "policies": [
+    {
+      "source": {"profile":"application","environment":"verified-51","service":"svc-real-seckill","deployment":"deployment-seckill-01","job":"seckill","instance":"seckill-01"},
+      "logs": true,
+      "legacyStream": true,
+      "dependencies": [
+        {"deployment":"deployment-redis-01","metrics":["COLLECTED","HEALTHY","BLOCKED_CLIENTS"]},
+        {"deployment":"deployment-mysql-01","metrics":["COLLECTED","THREADS_RUNNING","SLOW_QUERIES"]},
+        {"deployment":"deployment-rabbitmq-01","metrics":["COLLECTED","QUEUE_MESSAGES_READY","CONSUMERS"]}
+      ]
+    }
+  ],
   "bindings": [
     {
       "profile": "redis",

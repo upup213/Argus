@@ -19,7 +19,11 @@ public class AssetMetricCatalog {
     public record Entry(String id, String series, String description) {}
     public record Binding(String profile, String environment, String service, String deployment,
                           String job, String instance) {}
-    public record Config(Map<String,List<Entry>> profiles, List<Binding> bindings) {}
+    public record Link(String deployment, List<String> metrics, boolean logs) {}
+    public record Policy(Binding source, boolean logs, boolean legacyStream, List<Link> dependencies) {}
+    public record Config(Map<String,List<Entry>> profiles, List<Binding> bindings, List<Policy> policies) {
+        public Config { policies = policies == null ? List.of() : List.copyOf(policies); }
+    }
     private final Config config;
     private final Assets assets;
     private final PrometheusMetrics client;
@@ -52,6 +56,31 @@ public class AssetMetricCatalog {
                             .allMatch(s -> s.matches("[A-Za-z0-9_.-]{1,100}")))
                 throw new IllegalArgumentException("Invalid catalog binding");
         }
+        Set<List<String>> sources = new HashSet<>();
+        for (Policy policy : config.policies) {
+            Binding b = policy.source;
+            boolean application = "seckill".equals(b.job) && "application".equals(b.profile);
+            if ((!application && !config.bindings.contains(b)) || !sources.add(List.of(b.environment,b.job,b.instance))
+                    || policy.dependencies.size()>5 || policy.legacyStream && !application
+                    || !List.of(b.environment,b.service,b.deployment,b.job,b.instance).stream()
+                        .allMatch(s -> s.matches("[A-Za-z0-9_.:-]{1,100}")))
+                throw new IllegalArgumentException("Invalid investigation source");
+            Set<String> targets = new HashSet<>();
+            for (Link link : policy.dependencies) {
+                Binding target = target(policy,link);
+                if (!targets.add(link.deployment) || target.service.equals(b.service)
+                        || link.metrics.size()>6 || !config.profiles.get(target.profile).stream()
+                        .map(Entry::id).toList().containsAll(link.metrics))
+                    throw new IllegalArgumentException("Invalid dependency grant");
+            }
+        }
+    }
+
+    private Binding target(Policy policy, Link link) {
+        var targets = config.bindings.stream().filter(t -> t.environment.equals(policy.source.environment)
+                && t.deployment.equals(link.deployment)).toList();
+        if (targets.size()!=1) throw new IllegalArgumentException("Missing or ambiguous dependency binding");
+        return targets.get(0);
     }
 
     public Optional<Bound> bind(JsonNode labels, Instant at) {
@@ -59,11 +88,28 @@ public class AssetMetricCatalog {
             if (labels.has(key) && !labels.path("environment").asText().equals(labels.path(key).asText()))
                 return Optional.empty();
         }
-        return config.bindings.stream().filter(b -> b.environment.equals(labels.path("environment").textValue())
+        return config.bindings.stream().filter(b -> matches(b,labels))
+                .filter(b -> authorized(b,at)).findFirst().map(b -> new Bound(b,at));
+    }
+
+    private boolean matches(Binding b, JsonNode labels) {
+        return b.environment.equals(labels.path("environment").textValue())
+                && (!labels.has("env") || b.environment.equals(labels.path("env").textValue()))
+                && (!labels.has("argus_env") || b.environment.equals(labels.path("argus_env").textValue()))
                 && b.service.equals(labels.path("service").textValue()) && b.job.equals(labels.path("job").textValue())
                 && b.instance.equals(labels.path("instance").textValue())
-                && (!labels.has("deployment") || b.deployment.equals(labels.path("deployment").textValue())))
-                .filter(b -> authorized(b,at)).findFirst().map(b -> new Bound(b,at));
+                && (!labels.has("deployment") || b.deployment.equals(labels.path("deployment").textValue()));
+    }
+
+    public Optional<AssetProbe> probe(JsonNode labels, Instant at, Optional<LogQueryProvider> logs) {
+        return config.policies.stream().filter(p -> matches(p.source,labels) && authorized(p.source,at))
+                .findFirst().map(p -> new AssetProbe(p,at,logs,assets,
+                        b -> authorized(b,at), link -> target(p,link), b -> new Bound(b,at)));
+    }
+
+    public boolean requiresPolicy(JsonNode labels) {
+        return config.policies.stream().anyMatch(p -> p.source.instance.equals(labels.path("instance").asText())
+                && p.source.job.equals(labels.path("job").asText()));
     }
 
     private boolean authorized(Binding b, Instant at) {
@@ -102,6 +148,7 @@ public class AssetMetricCatalog {
         }
 
         public Instant start() { return start; }
+        Binding binding() { return binding; }
 
         // Inline discovery in the planner prompt, without spending an extra model turn.
         public Map<String,String> listMetrics() {
@@ -116,9 +163,16 @@ public class AssetMetricCatalog {
             if (entry==null || !binding.instance.equals(instance) || !this.end.toString().equals(end)
                     || !this.start.toString().equals(start) || !this.start.isBefore(this.end) || !authorized(binding,this.end))
                 return new PrometheusMetrics.Result("INVALID_SCOPE","",List.of());
+            return read(metric,this.start);
+        }
+
+        PrometheusMetrics.Result read(String metric, Instant from) {
+            Entry entry = entries.get(metric);
+            if (entry==null || from.isBefore(start) || !from.isBefore(end) || !authorized(binding,end))
+                return new PrometheusMetrics.Result("INVALID_SCOPE","",List.of());
             String query = entry.series+"{environment=\""+binding.environment+"\",service=\""+binding.service
                     +"\",job=\""+binding.job+"\",instance=\""+binding.instance+"\"}";
-            return client.fetch(query,this.start,this.end);
+            return client.fetch(query,from,end);
         }
     }
 }
