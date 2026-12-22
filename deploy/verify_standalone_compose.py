@@ -104,8 +104,8 @@ def verify(project, directory):
     for path, async_worker in [('/api/chat', False), ('/api/chat_stream', True)]:
         trace = 'compose-web-' + uuid.uuid4().hex
         traces[trace] = (async_worker, dict(model=0, planner=0, executor=0, prometheus=0, loki=0))
-        reply = app(path, dict(question='seckill部署在哪', id=session), 'POST', trace=trace)
-        assert 'fixture-app' in json.dumps(reply, ensure_ascii=False)
+        reply = app(path, dict(question=service_name + '部署在哪', id=session), 'POST', trace=trace)
+        assert deployment_name in json.dumps(reply, ensure_ascii=False)
     assert redis('EXISTS', 'argus:session:' + session) == '1'
     traces[prom_id] = (False, dict(model=0,planner=0,executor=0,prometheus=1,loki=0))
 

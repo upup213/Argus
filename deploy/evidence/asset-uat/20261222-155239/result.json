@@ -1,0 +1,79 @@
+{
+  "commit": "9a2906e4745b1a757e8aac12df59fb8f046bbe4a",
+  "command": "mvn -B clean verify",
+  "deployment": {
+    "old_sha256": "3b93ed195e5a0e4d87479f4dc998f7b289481a6667ef300884f4ff9b1766a6fc",
+    "container_sha256": "f96e8920e0aa172c9a5f7a9f6bc717788a01b0f022cc0044b6475c6db6ce746e",
+    "health": "UP",
+    "asset_http": 200,
+    "existing_events_unchanged": true,
+    "events_before": 19,
+    "backup_bytes": 44822,
+    "settings": {
+      "FEISHU_ENABLED": "false",
+      "LOGGING_PATTERN_LEVEL": "%5p",
+      "ARGUS_OBSERVABILITY_REQUEST_EVIDENCE": "true"
+    },
+    "container": "056471d132c7",
+    "tables": [
+      "alert_events",
+      "alert_trace_steps",
+      "asset_candidate",
+      "asset_error_candidate",
+      "asset_error_dictionary",
+      "asset_error_revocation",
+      "asset_revision",
+      "feishu_actions",
+      "feishu_channels",
+      "feishu_outbox",
+      "incident_history",
+      "incident_members",
+      "knowledge_manual",
+      "knowledge_manual_audit",
+      "knowledge_manual_chunk",
+      "knowledge_manual_git_source",
+      "knowledge_manual_vector",
+      "knowledge_manual_version"
+    ]
+  },
+  "verification": {
+    "requests": [
+      {
+        "trace_id": "rc-e828a4fc282f4ea9a6aaecb04575b520",
+        "path": "/api/chat",
+        "route": "ASSET",
+        "http_status": "200",
+        "outcome": "COMPLETE",
+        "async_worker": "false",
+        "model": "0",
+        "planner": "0",
+        "executor": "0",
+        "prometheus": "0",
+        "loki": "0"
+      },
+      {
+        "trace_id": "rc-8dff0c735f7c47fb8b898e87671660f0",
+        "path": "/api/chat_stream",
+        "route": "ASSET",
+        "http_status": "200",
+        "outcome": "COMPLETE",
+        "async_worker": "true",
+        "model": "0",
+        "planner": "0",
+        "executor": "0",
+        "prometheus": "0",
+        "loki": "0"
+      }
+    ],
+    "sse": [
+      "session",
+      "content",
+      "done"
+    ],
+    "denied": 403,
+    "health": "UP",
+    "restarts": 0,
+    "session": "redis"
+  },
+  "backup": "/opt/argus/releases/20261222-155239"
+}

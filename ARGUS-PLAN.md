@@ -2,6 +2,8 @@
 
 [目标蓝图](ARGUS-BLUEPRINT.md) · [代码现状与演练依据](ARGUS-STATUS.md) · [新窗口交接](ARGUS-HANDOFF.md) · [2026-12-20 蓝图与发布审计](ARGUS-RELEASE-AUDIT.md)
 
+2026-12-22 压测机 AGENT_IP 的 /opt/argus 是可替换的常驻测试环境。已部署 9a2906e 第二次完整构建，运行包 SHA-256 为 `f96e8920e0aa172c9a5f7a9f6bc717788a01b0f022cc0044b6475c6db6ce746e`。[常驻升级和同包隔离复验](deploy/evidence/asset-uat/20261222-155239/summary.md)通过，飞书关闭。下一步补告警重试与积压观测。
+
 ## 执行顺序与验收口径
 
 | 阶段 | 当前进展 | 下一项验收 |
@@ -19,7 +21,7 @@
 
 ## 当前范围与下一步
 
-2026-12-20 审计后的执行顺序如下。正式部署保持现状，历史验收保留各自范围和构建摘要。
+2026-12-20 审计后的执行顺序如下。历史验收保留各自范围和构建摘要。
 
 1. 已修复告警 Worker 缺失时，恢复事件的过期任务可能一直处于 `running` 的问题。本地独立 PostgreSQL 通过 7 项，见[租约回归](deploy/evidence/asset-uat/20261220-alert-lease/summary.md)。2026-12-21 已通过[PostgreSQL 16 复验](deploy/evidence/asset-uat/20261221-pg16/summary.md)，包括 7 项仓储回归和真实进程重启。
 2. 2026-12-21 `mvn clean verify` 已通过，`service` 71.09%，`agent.tool` 73.49%，门槛保持 70%。隔离空库、5.1 升级、重复启动及升级前后备份恢复通过。写入生效依赖后只换回 5.1 仍会造成资产查询 HTTP 500。随后在压测机独立 Compose 栈完成 [Milvus、Redis、Prometheus、Loki 和告警链路验收](deploy/evidence/asset-uat/20261221-compose/summary.md)，无宿主端口发布，应用重建后会话、向量和告警状态均保留。正式部署未改动。已在固定提交 `9a2906e4745b1a757e8aac12df59fb8f046bbe4a` 上完成独立 worktree 构建，JAR SHA-256 为 `19840e10f638fdae62b0e2881ea99bee1e7e84df63474bec71f48b5cf129fdbc`，源码清单见 [发布候选固化复验](deploy/evidence/asset-uat/20261222-release-candidate/summary.md)。Maven verify 通过，正式部署未改动。候选日志采用 `logging.pattern.level=%5p` 或经复验的等效单行格式，检查每个请求 ID 仅一条终态。

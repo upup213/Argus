@@ -1,0 +1,65 @@
+{
+  "event": "434688f8-6096-44b7-89ff-917a1866b40a",
+  "alert_analysis": "succeeded",
+  "loki": "OK rows=1",
+  "recovery": "same event",
+  "milvus": "vector written and read",
+  "index_task": "420a2aaf-a9fa-4f2c-8d6f-cc2a103cb4d6",
+  "redis": "session and embedding cache",
+  "prometheus_samples": 2,
+  "request_evidence": {
+    "compose-web-613dbaa5c39f4d5491f3601a63316c38": {
+      "trace_id": "compose-web-613dbaa5c39f4d5491f3601a63316c38",
+      "path": "/api/chat",
+      "route": "ASSET",
+      "http_status": "200",
+      "outcome": "COMPLETE",
+      "async_worker": "false",
+      "model": "0",
+      "planner": "0",
+      "executor": "0",
+      "prometheus": "0",
+      "loki": "0"
+    },
+    "compose-web-bd5a8fbf112348bd80212d10c1579330": {
+      "trace_id": "compose-web-bd5a8fbf112348bd80212d10c1579330",
+      "path": "/api/chat_stream",
+      "route": "ASSET",
+      "http_status": "200",
+      "outcome": "COMPLETE",
+      "async_worker": "true",
+      "model": "0",
+      "planner": "0",
+      "executor": "0",
+      "prometheus": "0",
+      "loki": "0"
+    },
+    "compose-prom-0f4bd0fe57f44cf1a56b5f5d388839f4": {
+      "trace_id": "compose-prom-0f4bd0fe57f44cf1a56b5f5d388839f4",
+      "path": "/api/ai_ops/investigate",
+      "route": "INVESTIGATE",
+      "http_status": "200",
+      "outcome": "COMPLETE",
+      "async_worker": "false",
+      "model": "0",
+      "planner": "0",
+      "executor": "0",
+      "prometheus": "1",
+      "loki": "0"
+    }
+  },
+  "alert_evidence": "trace_id=alert-434688f8-6096-44b7-89ff-917a1866b40a-1 path=alert-analysis route=ALERT http_status=0 outcome=RETURNED async_worker=false model=1 planner=0 executor=0 prometheus=0 loki=1",
+  "app_recreated": true,
+  "images": {
+    "app": "sha256:7b3f930567d8ba7b2abb76dda6a57a4ee8d626e561358e59913dd10a86284acf",
+    "db": "sha256:32d89e53fae4fdd5b1dfc4d5b3bab30ddc63bc11828467ac89f80e4fcb9ae585",
+    "redis": "sha256:7f7d30b7fdd09467bac58198a1f166dd69789d348d4fe859cccb20e0cf287fbe",
+    "milvus-standalone": "sha256:02e1d60d71ab60f435c60076f4fed2abe59602ecd5e18dcfe229c8c558c4379d",
+    "prometheus": "sha256:63805ebb8d2b3920190daf1cb14a60871b16fd38bed42b857a3182bc621f4996",
+    "loki": "sha256:31628519045e7f28692a7ae73b4a3fd293dccb425585ed5d16ceea3b5c9592e6",
+    "alertmanager": "sha256:27c475db5fb156cab31d5c18a4251ac7ed567746a2483ff264516437a39b15ba"
+  },
+  "jar_sha256": "f96e8920e0aa172c9a5f7a9f6bc717788a01b0f022cc0044b6475c6db6ce746e",
+  "supervisor_positive_control": "trace_id=alert-d7b285cb-43d2-4b95-a32b-86482de3d9cf-1 path=alert-analysis route=ALERT http_status=0 outcome=RETURNED async_worker=false model=6 planner=6 executor=14 prometheus=5 loki=1",
+  "resident_after_cleanup": "UP 0 f96e8920e0aa172c9a5f7a9f6bc717788a01b0f022cc0044b6475c6db6ce746e  /app.jar"
+}

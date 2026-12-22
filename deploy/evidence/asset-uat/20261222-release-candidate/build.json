@@ -15,5 +15,6 @@
     "构建在固定提交的独立 worktree 执行",
     "未使用正式部署资源",
     "JaCoCo 输出有 Java 版本兼容警告，但 coverage check 和 Maven verify 均成功"
-  ]
+  ],
+  "gitManifestSha256LF": "33839ecb2d78057d0e6899c3e8c5849d4b36953151591e092fd47d91a771e6b8"
 }
