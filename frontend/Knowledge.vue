@@ -175,6 +175,7 @@ async function errors(action: string) {
     <button
       v-for="t in ['手册', '错误码词典', '历史经验']"
       :class="{ active: tab === t }"
+      :disabled="d.busy"
       @click="
         tab = t;
         if (t === '历史经验')

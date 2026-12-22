@@ -90,6 +90,7 @@ function go(name: string) {
         <button
           v-for="(name, i) in names.slice(0, -1)"
           :key="name"
+          :disabled="d.busy"
           :class="{ active: d.page === name }"
           @click="go(name)"
         >

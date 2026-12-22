@@ -10,6 +10,8 @@ const browser = await chromium.launch({
 try {
   const page = await browser.newPage();
   page.setDefaultTimeout(5000);
+  let releaseCatalog;
+  const catalogGate = new Promise((resolve) => { releaseCatalog = resolve; });
   const errors = [],
     calls = [];
   page.on("pageerror", (e) => errors.push(e.message));
@@ -93,10 +95,12 @@ try {
       return route.fulfill({
         json: [{ revision: 1, actor: "editor", asset: { id: "cache" } }],
       });
-    if (path === "manuals")
+    if (path === "manuals") {
+      await catalogGate;
       return route.fulfill({
         json: [{ id: "manual", activeVersion: 1, generation: 1 }],
       });
+    }
     if (path === "manuals/manual/versions")
       return route.fulfill({ json: [{ version: 1, title: "手册" }] });
     if (path === "manuals/manual/versions/1")
@@ -159,6 +163,15 @@ try {
     calls.some((c) => c[0] === "assets" && c[2].includes("expected=1")),
   );
   await click("知识中心");
+  const historyTab = page.getByRole("button", { name: "历史经验", exact: true });
+  await historyTab.waitFor();
+  assert.ok(await historyTab.isDisabled());
+  const openHistory = click("历史经验");
+  releaseCatalog();
+  await openHistory;
+  await see("缓存故障");
+  assert.equal(calls.filter(([path]) => path === "workspace/proposals").length, 1);
+  await click("手册");
   await page.getByText("manual").click();
   await page.waitForFunction(
     () => document.querySelector(".editor")?.value === "正文",
