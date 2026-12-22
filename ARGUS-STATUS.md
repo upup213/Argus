@@ -1,5 +1,15 @@
 # Argus 当前现状
 
+## 2026-12-22 蓝图最终验收 · 部分通过
+
+[联合报告](deploy/evidence/asset-uat/20261222-final/summary.md) · [HTTP 逐项结果](deploy/evidence/asset-uat/20261222-final/http.csv)
+
+压测机常驻应用已更新至 `7bda145d0f0c694e02a6192ef2af9e55b4f0cf45`。已修复无服务范围的数字查码猜测，以及知识中心加载期间切换导致待审列表漏查。真实 Chrome、49 个 HTTP 场景和独立 PostgreSQL 16 回归通过。第九阶段的功能验收与全蓝图验收分别记录。
+
+常驻 JAR SHA-256 为 `3d2f9f43149f3d36b3a043b062f2a17f834cc371a35da0b71fe77c8aea0478ac`。常驻未启用模型意图、飞书或多供应商切换。聊天根因调查、变更确认、业务版本绑定和外部闭环仍待验收。
+
+## 以往版本记录
+
 2026-12-22 压测机常驻应用已升级至 `bcd0e66c5215710d48b6c6640045444cd2dfcf94`。[联合验收](deploy/evidence/asset-uat/20261222-asset-probe/summary.md) 覆盖授权跨服务指标、Loki 日志摘要、无关告警对照和三项依赖调查。复验后 29 条事件，5 个抓取目标在线，13 条规则健康，活动告警为零。
 
 2026-12-22 常驻测试应用更新至 `8f44b8c53de99307f1f89b4e4533a8a53f9c3cc6`。Redis、MySQL、RabbitMQ 共用通用指标目录和查询工具。历史演练窗口复验通过，保留原失败记录。[验收与构建摘要](deploy/evidence/asset-uat/20261222-catalog/summary.md)
