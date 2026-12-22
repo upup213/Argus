@@ -75,10 +75,11 @@ public class ExecutorConfig {
 
     @Bean(name = "alertAnalysisExecutor", destroyMethod = "destroy")
     @Conditional(AlertAnalysisEnabledCondition.class)
-    public ThreadPoolTaskExecutor alertAnalysisExecutor() {
+    public ThreadPoolTaskExecutor alertAnalysisExecutor(@org.springframework.beans.factory.annotation.Value("${alerting.analysis.parallelism:2}") int parallelism) {
         ThreadPoolTaskExecutor executor = new ThreadPoolTaskExecutor();
-        executor.setCorePoolSize(1);
-        executor.setMaxPoolSize(2);
+        int slots = Math.max(1, Math.min(16, parallelism));
+        executor.setCorePoolSize(slots);
+        executor.setMaxPoolSize(slots);
         executor.setQueueCapacity(0);
         executor.setThreadNamePrefix("argus-alert-analysis-");
         executor.setWaitForTasksToCompleteOnShutdown(true);

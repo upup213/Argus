@@ -42,6 +42,8 @@ public class AlertAnalysisWorker {
     private final MeterRegistry meterRegistry;
     @Value("${alerting.analysis.event-only:false}")
     private boolean eventOnly;
+    @org.springframework.beans.factory.annotation.Autowired(required=false)
+    private AlertReportRouter router;
     @Value("${alerting.analysis.deployment-scoped:false}")
     private boolean deploymentScoped;
     @Value("${alerting.analysis.incident-recall:false}")
@@ -84,24 +86,29 @@ public class AlertAnalysisWorker {
 
     @Scheduled(fixedDelayString = "${alerting.analysis.poll-interval-ms:1000}")
     public void dispatchNext() {
-        if (executor.getActiveCount() >= executor.getMaxPoolSize()) {
-            return;
-        }
+        int free = executor.getMaxPoolSize() - executor.getActiveCount();
+        if (free <= 0) meterRegistry.counter("argus.alert.backpressure").increment();
+        for (int i=0; i<free; i++) if (!dispatchOne()) break;
+    }
+
+    private boolean dispatchOne() {
         AlertEventRepository.AlertAnalysisClaim claim = repository.claimNext(maxAttempts);
         if (claim == null) {
-            return;
+            return false;
         }
         try {
             try (var trace = repository.trace(claim.id(), claim.attempt())) {
                 trace.step("dispatch", "claimed", 0, 0, "");
             }
             executor.execute(() -> analyze(claim));
+            return true;
         } catch (RuntimeException e) {
             try (var trace = repository.trace(claim.id(), claim.attempt())) {
                 trace.step("dispatch", "rejected", 0, 0, e.getClass().getSimpleName());
             }
             repository.markFailed(claim, "analysis executor rejected task", maxAttempts);
             meterRegistry.counter("argus.alert.analysis", "result", "rejected").increment();
+            return false;
         }
     }
 
@@ -125,12 +132,22 @@ public class AlertAnalysisWorker {
         trace.step("analysis", "start", 0, 0, "investigate=" + investigate);
         try {
             String context = buildContext(claim);
+            var cohort = repository.cohort(claim);
+            if (!cohort.isEmpty()) {
+                context += "\nRelated untrusted symptoms, common cause unconfirmed: "
+                        + objectMapper.writeValueAsString(cohort);
+                trace.step("cohort", "claimed", 0, 0, "members=" + cohort.size());
+            }
             String evidence = "";
             var labels = objectMapper.readTree(claim.labelsJson());
             if (!deploymentScoped && eventOnly && "seckill".equals(labels.path("job").asText())) {
                 stage = "investigation";
                 String businessId = objectMapper.readTree(claim.annotationsJson()).path("businessTraceId").asText("");
-                if (investigate) {
+                if (router != null && investigate) {
+                    var collected=investigation.baseline(context,labels.path("instance").asText(),claim.startsAt(),trace,businessId);
+                    context=collected.context();
+                    evidence=collected.audit();
+                } else if (investigate) {
                     var collected = investigation.collect(context, labels.path("instance").asText(), claim.startsAt(), org.example.common.RequestEvidence.observe(chatModel,
                             org.example.common.RequestEvidence.Entry.MODEL), trace, businessId);
                     context = collected.context();
@@ -162,7 +179,9 @@ public class AlertAnalysisWorker {
                         drill=true 是演练，不能据此宣称业务故障。引用指标与日志时标记实际证据编号如 [E1]，标明采样范围，禁止编造证据。日志只可引用附带的 Loki 数据，缺失、空结果或查询失败时说明限制，不得推断服务正常。
                         不要输出代码围栏或思考过程。
                         """ + context;
-                report = AiOpsReportValidator.validate(org.example.common.RequestEvidence.observe(chatModel,
+                report = router != null ? router.report(prompt,
+                        evidence.isBlank() ? "未取得现场样本，仅收到事件。" : evidence,trace)
+                        : AiOpsReportValidator.validate(org.example.common.RequestEvidence.observe(chatModel,
                         org.example.common.RequestEvidence.Entry.MODEL).call(prompt));
             } else {
                 var metric = objectMapper.readTree(claim.annotationsJson()).path("metric").asText("");
@@ -218,6 +237,7 @@ public class AlertAnalysisWorker {
             }
             trace.step(stage, report.isValid() ? "valid" : String.valueOf(report.errorCode()), 0, reportStart, "");
             if (!report.isValid()) {
+                stage = "validation";
                 throw new IllegalStateException("AIOps report validation failed: " + report.errorCode());
             }
             stage = "persist";
@@ -229,9 +249,12 @@ public class AlertAnalysisWorker {
             meterRegistry.counter("argus.alert.analysis", "result", "succeeded").increment();
             logger.info("Alert analysis completed: eventId={}, attempt={}", claim.id(), claim.attempt());
         } catch (Exception e) {
-            String error = e instanceof BizException ? "AIOps business error" : e.getClass().getSimpleName();
+            if (e instanceof InterruptedException) Thread.currentThread().interrupt();
+            String error = "validation".equals(stage) ? "invalid_report"
+                    : e instanceof AlertReportRouter.Unavailable ? e.getMessage()
+                    : e instanceof BizException ? "AIOps business error" : e.getClass().getSimpleName();
             trace.step(stage, "failed", 0, started, error);
-            repository.markFailed(claim, error, maxAttempts);
+            repository.markFailed(claim, stage + ":" + error, maxAttempts);
             trace.step("analysis", "failed", 0, started, "stage=" + stage);
             meterRegistry.counter("argus.alert.analysis", "result", "failed").increment();
             logger.warn("Alert analysis failed: eventId={}, attempt={}, error={}",

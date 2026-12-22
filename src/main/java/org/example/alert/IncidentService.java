@@ -63,7 +63,10 @@ public class IncidentService {
         var suggestions = db.queryForList("""
                 select b.id from incident_scope a join incident_scope b
                 on a.environment=b.environment and a.service=b.service and a.drill=b.drill
-                and a.alert_name=b.alert_name and b.id=b.root_id and a.id<>b.id
+                and b.id=b.root_id and a.id<>b.id
+                join alert_events x on x.id=a.id join alert_events y on y.id=b.id
+                and (a.alert_name=b.alert_name or (nullif(x.labels->>'symptom','')=y.labels->>'symptom'
+                    and nullif(x.labels->>'instance','')=y.labels->>'instance'))
                 and b.starts_at between a.starts_at-interval '15 minutes' and a.starts_at+interval '15 minutes'
                 where a.id=? and not exists (select 1 from incident_history h where h.root_id=b.id)
                 order by abs(extract(epoch from b.starts_at-a.starts_at)), b.id limit 5
@@ -96,7 +99,12 @@ public class IncidentService {
             data.add(Map.of("event",view,"steps",steps,"evidenceChain",facts));
             if (id.equals(event)) draft = IncidentReview.render(view,steps,state,mapper);
         }
-        return Map.of("incidentId",root,"timeline",timeline,"version",history.size(),"history",history,
+        var progress=db.queryForMap("""
+                select count(*) as total, count(*) filter(where analysis_status='succeeded') as completed,
+                       count(*) filter(where status='resolved') as resolved
+                from alert_events join incident_scope using(id) where root_id=?
+                """,root);
+        return Map.of("progress",progress,"incidentId",root,"timeline",timeline,"version",history.size(),"history",history,
                 "suggestions",suggestions,"events",data,"reviewDraft",draft);
     }
 
@@ -122,7 +130,10 @@ public class IncidentService {
         boolean active=last.equals("CONFIRM") || last.equals("CORRECT");
         if (grouping) {
             Scope other=scope(member);
-            if (active) throw new IllegalStateException();
+            if (active || Boolean.TRUE.equals(db.queryForObject("""
+                    SELECT EXISTS(SELECT FROM alert_events e JOIN incident_scope s ON s.id=e.id
+                        WHERE s.root_id IN (?,?) AND e.analysis_status='running')
+                    """,Boolean.class,root,member))) throw new IllegalStateException();
             if ("MERGE".equals(action)) {
                 if (!other.root().equals(member) || s.drill()!=other.drill()
                         || s.service()==null || !s.service().equals(other.service())

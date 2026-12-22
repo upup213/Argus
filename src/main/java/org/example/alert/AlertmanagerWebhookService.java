@@ -31,6 +31,8 @@ public class AlertmanagerWebhookService {
     private final DatabaseSnapshots snapshots;
     @Value("${alerting.analysis.deployment-scoped:false}")
     private boolean deploymentScoped;
+    @Value("${alerting.analysis.correlation:false}")
+    private boolean correlation;
 
     public AlertmanagerWebhookService(DatabaseSnapshots snapshots, AlertEventRepository repository,
                                       MeterRegistry meterRegistry,
@@ -63,7 +65,7 @@ public class AlertmanagerWebhookService {
         int resolved = 0;
         Set<UUID> eventIds = new LinkedHashSet<>();
         for (AlertmanagerWebhook.Alert alert : webhook.alerts()) {
-            AlertEvent event = normalize(webhook.status(), alert);
+            AlertEvent event = normalize(webhook.status(), alert, webhook.groupLabels());
             AlertEventRepository.UpsertResult stored = repository.upsert(event, analysisEnabled);
             eventIds.add(stored.id());
             String requestId = org.slf4j.MDC.get("traceId");
@@ -87,7 +89,7 @@ public class AlertmanagerWebhookService {
         return new AlertWebhookResult(webhook.alerts().size(), created, duplicates, resolved, List.copyOf(eventIds));
     }
 
-    private AlertEvent normalize(String webhookStatus, AlertmanagerWebhook.Alert alert) {
+    private AlertEvent normalize(String webhookStatus, AlertmanagerWebhook.Alert alert, Map<String,String> group) {
         if (alert == null || alert.labels() == null || alert.labels().isEmpty()) {
             throw new BizException(ErrorCode.BAD_REQUEST, "alert labels are required");
         }
@@ -118,9 +120,35 @@ public class AlertmanagerWebhookService {
         String eventKey = sha256(fingerprint + "|" + startsAt);
         Map<String, String> labels = normalizeMetadata(alert.labels(), 64, 128, 256, "labels");
         Map<String, String> annotations = normalizeMetadata(alert.annotations(), 32, 128, 2048, "annotations");
+        String key = correlation && !deploymentScoped && analysisEnabled && alert.labels().size()==labels.size()
+                && alert.labels().keySet().stream().allMatch(k -> k.length()<=128)
+                ? correlationKey(labels, annotations, group) : null;
         return new AlertEvent(eventKey, fingerprint, alertName, status,
                 normalizedSeverity(alert.labels().get("severity")), startsAt, endsAt, labels, annotations,
-                alert.generatorURL(), alert.value());
+                alert.generatorURL(), alert.value(), key, key != null);
+    }
+
+    // Only authenticated, explicit scope labels can suppress a separate investigation.
+    String correlationKey(Map<String,String> labels, Map<String,String> annotations, Map<String,String> group) {
+        var fields = new TreeMap<String,String>();
+        for (String name : List.of("service","environment","instance","job","cluster","namespace",
+                "tenant","deployment","version","drill","symptom","correlation_id","argus_env","env")) {
+            String value = labels.getOrDefault(name, "");
+            if (group != null && group.containsKey(name) && !value.equals(group.get(name))) return null;
+            if (value.length() >= 256 || value.chars().anyMatch(Character::isISOControl)) return null;
+            fields.put(name, value);
+        }
+        String environment = fields.get("environment");
+        if (environment.isBlank() || fields.get("service").isBlank() || fields.get("instance").isBlank()
+                || (fields.get("symptom").isBlank() && fields.get("correlation_id").isBlank())
+                || !environment.equals(labels.getOrDefault("argus_env", environment))
+                || !environment.equals(labels.getOrDefault("env", environment))) return null;
+        if (annotations.getOrDefault("businessTraceId","").length()>=2048
+                || annotations.getOrDefault("drill","").length()>=2048) return null;
+        fields.put("annotationDrill", annotations.getOrDefault("drill",""));
+        fields.put("trace", annotations.getOrDefault("businessTraceId",""));
+        return sha256(fields.entrySet().stream().map(e -> e.getKey()+"="+e.getValue().length()+":"+e.getValue())
+                .collect(Collectors.joining()));
     }
 
     private Map<String, String> normalizeMetadata(Map<String, String> values, int maxEntries,

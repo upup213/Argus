@@ -177,6 +177,41 @@ class AlertEventLeasePostgresTest {
         assertEquals(next, repository.claimNext(MAX_ATTEMPTS).id());
     }
 
+    private AlertEvent grouped(String name, String key, int seconds, String severity) {
+        return new AlertEvent(name,name,name,"firing",severity,START.plusSeconds(seconds),null,
+                Map.of("service","shop","environment","test","instance","box"),Map.of(),null,null,key,true);
+    }
+
+    @Test void cohortSharesLeaseAndReportWithoutLosingRecovery() throws Exception {
+        var first=grouped("Redis","a",0,"warning");
+        var id=repository.upsert(first,true).id();
+        var leader=repository.upsert(grouped("HTTP","a",1,"critical"),true).id();
+        repository.upsert(grouped("Threads","a",2,"warning"),true);
+        repository.upsert(grouped("Logs","a",3,"warning"),true);
+        assertEquals(1,concurrently(() -> repository.claimNext(3)).stream().filter(java.util.Objects::nonNull).count());
+        assertEquals(4,db.queryForObject("select count(*) from alert_events where analysis_leader=?",Integer.class,leader));
+        assertEquals(3,db.queryForObject("select count(*) from incident_members",Integer.class));
+        var service=new IncidentService(db,repository,new ObjectMapper());
+        assertEquals(leader,service.detail(id).get("incidentId"));
+        db.update("update alert_events set status='resolved' where id=?",leader);
+        db.update("update alert_events set processing_started_at=now()-interval '16 minutes'");
+        var next=repository.claimNext(3);
+        assertNotEquals(leader,next.id());
+        assertEquals(2,repository.cohort(next).size());
+        assertTrue(repository.markSucceeded(next,"one report"));
+        assertEquals("skipped",repository.findById(leader).analysisStatus());
+        assertEquals("one report",repository.findById(id).analysisReport());
+        assertNull(repository.claimNext(3));
+    }
+
+    @Test void separateScopesAndLateSymptomsStayIndependent() {
+        repository.upsert(grouped("one","a",0,"warning"),true);
+        repository.upsert(grouped("two","b",1,"warning"),true);
+        repository.upsert(grouped("three","a",100,"warning"),true);
+        for(int i=0;i<3;i++) assertTrue(repository.cohort(repository.claimNext(3)).isEmpty());
+        assertNull(repository.claimNext(3));
+    }
+
     private void expire(UUID id) {
         assertEquals(1, db.update("""
                 UPDATE alert_events SET processing_started_at = now() - interval '16 minutes'

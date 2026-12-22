@@ -11,6 +11,8 @@ CREATE TABLE IF NOT EXISTS alert_events (
     annotations JSONB NOT NULL DEFAULT '{}'::jsonb,
     generator_url TEXT,
     alert_value TEXT,
+    correlation_key CHAR(64),
+    correlation_trusted BOOLEAN NOT NULL DEFAULT FALSE,
     repeat_count INTEGER NOT NULL DEFAULT 1 CHECK (repeat_count > 0),
     analysis_status VARCHAR(16) NOT NULL DEFAULT 'pending'
         CHECK (analysis_status IN ('pending', 'running', 'retry', 'succeeded', 'dead', 'skipped')),
@@ -31,6 +33,15 @@ ALTER TABLE alert_events ADD COLUMN IF NOT EXISTS next_attempt_at TIMESTAMPTZ;
 ALTER TABLE alert_events ADD COLUMN IF NOT EXISTS processing_started_at TIMESTAMPTZ;
 ALTER TABLE alert_events ADD COLUMN IF NOT EXISTS analysis_report TEXT;
 ALTER TABLE alert_events ADD COLUMN IF NOT EXISTS analysis_error VARCHAR(1024);
+ALTER TABLE alert_events ADD COLUMN IF NOT EXISTS correlation_key CHAR(64);
+ALTER TABLE alert_events ADD COLUMN IF NOT EXISTS correlation_trusted BOOLEAN NOT NULL DEFAULT FALSE;
+
+ALTER TABLE alert_events ADD COLUMN IF NOT EXISTS analysis_leader UUID;
+ALTER TABLE alert_events ADD COLUMN IF NOT EXISTS available_at TIMESTAMPTZ;
+CREATE INDEX IF NOT EXISTS alert_correlation_pending ON alert_events(correlation_key, starts_at)
+    WHERE analysis_status='pending' AND correlation_trusted;
+CREATE INDEX IF NOT EXISTS alert_running_leader ON alert_events(analysis_leader)
+    WHERE analysis_status='running';
 
 CREATE INDEX IF NOT EXISTS idx_alert_events_status_last_received
     ON alert_events (status, last_received_at DESC);
@@ -57,6 +68,7 @@ CREATE TABLE IF NOT EXISTS incident_members (
     root_id UUID NOT NULL REFERENCES alert_events(id),
     CHECK (event_id <> root_id)
 );
+ALTER TABLE incident_members ADD COLUMN IF NOT EXISTS automatic BOOLEAN NOT NULL DEFAULT FALSE;
 CREATE INDEX IF NOT EXISTS incident_root_idx ON incident_members(root_id);
 
 CREATE TABLE IF NOT EXISTS incident_history (
@@ -74,6 +86,13 @@ CREATE TABLE IF NOT EXISTS incident_history (
     verification TEXT,
     PRIMARY KEY(root_id, version)
 );
+
+ALTER TABLE incident_history
+    DROP CONSTRAINT IF EXISTS incident_history_action_check,
+    ADD CONSTRAINT incident_history_action_check
+    CHECK (action IN ('CONFIRM','CORRECT','REVOKE','MERGE','SPLIT','AUTO_GROUP')) NOT VALID;
+ALTER TABLE incident_history VALIDATE CONSTRAINT incident_history_action_check;
+CREATE INDEX IF NOT EXISTS incident_history_member_idx ON incident_history(member_id);
 
 CREATE OR REPLACE VIEW incident_scope AS
 SELECT e.id, e.starts_at, e.alert_name,

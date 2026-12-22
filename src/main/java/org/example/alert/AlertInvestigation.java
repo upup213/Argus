@@ -34,6 +34,31 @@ public class AlertInvestigation {
         return "unexpected-format";
     }
 
+    Evidence baseline(String context, String instance, Instant end, AgentTrace trace, String businessId) {
+        Instant start=end.minusSeconds(900);
+        String metric="UNAVAILABLE", log="NOT_CONFIGURED";
+        long before=System.nanoTime();
+        try {
+            var result=metrics.query(Metric.UP,instance,start,end);
+            var samples=result.samples();
+            metric=result.status()+" n="+samples.size();
+            if (!samples.isEmpty()) metric+=" last="+samples.get(samples.size()-1).value();
+        } catch (RuntimeException ignored) { metric="UNAVAILABLE"; }
+        trace.step("UP",metric.split(" ")[0],1,before,"E1 "+metric);
+        before=System.nanoTime();
+        if (logs.isPresent()) {
+            try {
+                var result=businessId.isEmpty()
+                        ? logs.get().fetch(instance,start,end.plusSeconds(1),true,8)
+                        : logs.get().fetchTrace(instance,start,end.plusSeconds(1),businessId,true,8);
+                log=result.status()+" rows="+result.entries().size();
+            } catch (Exception unavailable) { log="UNAVAILABLE"; }
+        }
+        trace.step("ERROR_LOGS",log.split(" ")[0],2,before,"E2 "+log);
+        String summary="\n\n## 采集记录 (UTC)\n"+start+" — "+end+"\n[E1] UP "+metric+"\n[E2] ERROR_LOGS "+log;
+        return new Evidence(context+summary,summary);
+    }
+
     record Evidence(String context, String audit) {}
 
     Evidence collect(String context, String instance, Instant end, ChatModel model) throws Exception {

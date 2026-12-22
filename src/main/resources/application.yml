@@ -147,6 +147,10 @@ alerting:
     enabled: ${ALERT_ANALYSIS_ENABLED:false}
     poll-interval-ms: ${ALERT_ANALYSIS_POLL_INTERVAL_MS:1000}
     max-attempts: ${ALERT_ANALYSIS_MAX_ATTEMPTS:3}
+    parallelism: ${ALERT_ANALYSIS_PARALLELISM:2}
+    correlation: ${ALERT_ANALYSIS_CORRELATION:false}
+    collect-seconds: ${ALERT_ANALYSIS_COLLECT_SECONDS:5}
+    window-seconds: ${ALERT_ANALYSIS_WINDOW_SECONDS:90}
     incident-recall: ${ALERT_ANALYSIS_INCIDENT_RECALL:false}
     deployment-scoped: ${ALERT_ANALYSIS_DEPLOYMENT_SCOPED:false}
     deployment-actor: ${ALERT_ANALYSIS_DEPLOYMENT_ACTOR:}
