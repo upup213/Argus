@@ -1,0 +1,13 @@
+groups:
+  - name: dependencies
+    rules:
+      - alert: DependencySampleMissing
+        expr: up{job=~"redis|mysql|rabbitmq"} == 0 or argus_dependency_collected == 0
+        for: 2m
+        labels: {severity: warning}
+        annotations: {summary: "依赖采样失败或超过 90 秒，服务健康状态未知"}
+      - alert: DependencyUnhealthy
+        expr: argus_dependency_healthy == 0
+        for: 1m
+        labels: {severity: critical}
+        annotations: {summary: "依赖容器健康检查未通过，需结合业务侧指标核实影响"}

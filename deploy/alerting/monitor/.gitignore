@@ -1,0 +1,7 @@
+app-key
+backup
+state/
+alertmanager.yml
+prometheus.yml
+rules.yml
+argus-worker.rules.yml

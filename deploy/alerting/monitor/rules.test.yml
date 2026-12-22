@@ -1,0 +1,36 @@
+rule_files: [dependencies.yml, argus-worker.rules.yml]
+evaluation_interval: 1m
+tests:
+  - interval: 1m
+    input_series:
+      - series: 'up{job="argus-worker",instance="app"}'
+        values: '0 0 0 1+0x12'
+      - series: 'argus_alert_queue_sample_timestamp_seconds{job="argus-worker",instance="app"}'
+        values: '0+60x16'
+      - series: 'argus_alert_queue_pending{job="argus-worker",instance="app"}'
+        values: '49 49 49 48+0x12'
+      - series: 'argus_alert_queue_retry{job="argus-worker",instance="app"}'
+        values: '2+0x16'
+      - series: 'argus_alert_queue_dead{job="argus-worker",instance="app"}'
+        values: '0 1+0x15'
+      - series: 'argus_dependency_collected{job="redis",instance="redis-01",environment="verified-51",service="svc-real-redis"}'
+        values: '0 0 0 1+0x12'
+      - series: 'argus_dependency_healthy{job="mysql",instance="mysql-01",environment="verified-51",service="svc-real-mysql"}'
+        values: '0 0 0 1+0x12'
+    promql_expr_test:
+      - expr: 'ALERTS{alertstate="firing"}'
+        eval_time: 2m
+        exp_samples:
+          - labels: 'ALERTS{alertname="ArgusWorkerQueueStale",alertstate="firing",component="argus-worker",job="argus-worker",instance="app",severity="critical"}'
+            value: 1
+          - labels: 'ALERTS{alertname="ArgusWorkerBacklog",alertstate="firing",component="argus-worker",job="argus-worker",instance="app",severity="warning"}'
+            value: 1
+          - labels: 'ALERTS{alertname="ArgusWorkerFailures",alertstate="firing",component="argus-worker",job="argus-worker",instance="app",severity="critical"}'
+            value: 1
+          - labels: 'ALERTS{alertname="DependencySampleMissing",alertstate="firing",job="redis",instance="redis-01",environment="verified-51",service="svc-real-redis",severity="warning"}'
+            value: 1
+          - labels: 'ALERTS{alertname="DependencyUnhealthy",alertstate="firing",job="mysql",instance="mysql-01",environment="verified-51",service="svc-real-mysql",severity="critical"}'
+            value: 1
+      - expr: 'ALERTS{alertstate="firing"}'
+        eval_time: 15m
+        exp_samples: []

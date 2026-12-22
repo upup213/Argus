@@ -1,0 +1,12 @@
+[Unit]
+Description=Sample local seckill dependency metrics
+After=docker.service network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 -B /opt/argus-monitor/collect.py
+TimeoutStartSec=25
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true

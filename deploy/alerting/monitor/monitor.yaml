@@ -1,0 +1,16 @@
+services:
+  dependency-bridge:
+    image: python:3.12-alpine
+    user: "65534:65534"
+    command: ["python","-B","/app/bridge.py"]
+    restart: unless-stopped
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    volumes:
+      - ./monitor/bridge.py:/app/bridge.py:ro
+      - ./monitor/collect.py:/app/collect.py:ro
+      - ./monitor/state:/state
+  prometheus:
+    volumes:
+      - ./monitor/app-key:/etc/prometheus/app-key:ro

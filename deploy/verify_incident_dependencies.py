@@ -13,12 +13,13 @@ fixture = PostgresFixture()
 fixture.setup('dep_fresh', 'dep_upgrade')
 db = fixture.worker_db
 key, token, reader = [uuid.uuid4().hex for _ in range(3)]
+scope = 'verified-51' if '--live-assets' in sys.argv else 'lab'
 settings = dict(DASHSCOPE_API_KEY='synthetic-only', APP_API_KEY=key, ALERT_WEBHOOK_TOKEN=token,
                 ALERTING_ENABLED='true', FEISHU_ENABLED='false', SESSION_STORE='memory',
                 ALERT_DATABASE_URL='jdbc:postgresql://127.0.0.1:5432/'+db,
                 MANAGEMENT_HEALTH_REDIS_ENABLED='false', SPRING_AI_MCP_CLIENT_ENABLED='false',
                 SPRING_MAIN_LAZY_INITIALIZATION='true', SPRING_APPLICATION_JSON=json.dumps({
-                    'argus': {'assets': {'users': {'fixture': dict(token=reader, environments=['lab'], writer=True)}}}}))
+                    'argus': {'assets': {'users': {'fixture': dict(token=reader, environments=[scope], writer=True)}}}}))
 http = urllib.request.build_opener(urllib.request.ProxyHandler({}))
 
 
@@ -53,6 +54,10 @@ with fixture.application(Path('candidate.jar'), db, settings, False) as base:
         time.sleep(1)
     else:
         raise AssertionError('startup')
+    if '--live-assets' in sys.argv:
+        from replay import verify
+        verify(call, fixture, db)
+        sys.exit(0)
     save('HOST', 'host')
     source, targets = ('seckill', ['redis','rabbitmq','mysql']) if '--seckill' in sys.argv else ('cart',['cache'])
     services = [source, *targets, 'other']

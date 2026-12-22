@@ -1,6 +1,8 @@
 # Argus 当前现状
 
-2026-12-22 [真实依赖联合验收](deploy/evidence/asset-uat/20261222-joint/summary.md) 已完成限定场景。双云、Prometheus、Loki、Ollama 同应用切换及独立监控本地送达通过。真实多服务告警、常驻监控接入和外部送达仍待验证。
+2026-12-22 [双机监控和真实拓扑回放](deploy/evidence/asset-uat/20261222-monitor/summary.md) 通过。常驻采集覆盖秒杀、Redis、MySQL、RabbitMQ 和 Argus Worker。真实拓扑与抓取标签已用模拟告警验证。自然发生的多服务告警和外部通知送达仍待验证。
+
+2026-12-22 [真实依赖联合验收](deploy/evidence/asset-uat/20261222-joint/summary.md) 已完成限定场景。双云、Prometheus、Loki、Ollama 同应用切换及独立监控本地送达通过。
 
 2026-12-22 压测机常驻测试版已升级至 `c8849178fb6f1f568f09f809a8653eb7a2f11811`，JAR SHA-256 为 `554ad382206d8b8dd91bdf6fed35f76f46eab6ae5dc704db6c151416db72c227`。健康 UP，飞书关闭，调查容灾默认关闭。[自主调查与跨服务关联验收](deploy/evidence/asset-uat/20261222-investigation/summary.md)
 

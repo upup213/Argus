@@ -1,0 +1,10 @@
+[Unit]
+Description=Argus dependency sampling every 30 seconds
+
+[Timer]
+OnActiveSec=1s
+OnUnitActiveSec=30s
+AccuracySec=1s
+
+[Install]
+WantedBy=timers.target
