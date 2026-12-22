@@ -1,0 +1,50 @@
+{
+  "browser_version": "158.0.8127.108",
+  "passed_steps": [
+    "batch-rollback"
+  ],
+  "requests": [
+    {
+      "path": "/assets-admin.html",
+      "query": "",
+      "status": 200,
+      "method": "GET",
+      "request_id": "joint-ui-ed40d6adb1624f73b351bdd13ec861f7"
+    },
+    {
+      "path": "/api/assets/imports/preview",
+      "query": "env=joint",
+      "status": 200,
+      "method": "POST",
+      "request_id": "joint-ui-21311fa778384c3e95f94844a4ffb8b1"
+    },
+    {
+      "path": "/api/assets/candidates/review-batch",
+      "query": "env=joint&approve=true",
+      "status": 400,
+      "method": "POST",
+      "request_id": "joint-ui-3f985199eb83487195e927d0da75516d"
+    },
+    {
+      "path": "/api/assets",
+      "query": "env=joint",
+      "status": 200,
+      "method": "GET",
+      "request_id": "joint-ui-220693281efb41b888496c28560ef91f"
+    },
+    {
+      "path": "/api/assets/candidates",
+      "query": "env=joint",
+      "status": 200,
+      "method": "GET",
+      "request_id": "joint-ui-45b4ca68a74c4263800267f7399c4a57"
+    },
+    {
+      "path": "/api/assets/candidates/review-batch",
+      "query": "env=joint&approve=false",
+      "status": 200,
+      "method": "POST",
+      "request_id": "joint-ui-261d0ca39ae640d5b1eb6a7ea196a00f"
+    }
+  ]
+}

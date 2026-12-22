@@ -1,0 +1,10 @@
+{
+  "sha256": "1bce24282ba59eb196e743617631596888cf79898745023c5c103add7983827a",
+  "fixtureSha256": "344319a18a68201a125cbe141f8a9f6e74f933720989b34f20ed2bb56bf06e1b",
+  "cleaned": true,
+  "postgres": "16",
+  "result": "INCIDENT_RECALL_PASS",
+  "supervisor": "INCIDENT_RECALL_SUPERVISOR_PASS",
+  "model": "scripted choices",
+  "telemetry": "loopback metrics and synthetic logs"
+}

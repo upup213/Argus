@@ -1,0 +1,17 @@
+﻿version,id,status,actual,evidence
+5.1,E2E-05,BLOCKED,普通聊天和 SSE 返回正确资产与请求 ID。缺少模型、Planner、Executor、Prometheus、Loki 的请求级全覆盖计数。,remote-51.json
+5.1,REG-03,BLOCKED,查询前后均为 running。资产查询成功，告警分析成功并恢复到同一事件。缺少五类调用的请求级零计数。,replay-51-active.json
+5.2,UI-01,PASS,真实 Chrome 依次完成预览、提交、审批、查询，待审依赖不生效。,01-preview.png; 02-submit.png; 03-approve.png; 04-cross-host-query.png
+5.2,DEP-01,PASS,应用与数据库部署在不同的夹具主机。迁移后当前查询新主机，历史查询旧主机。,04-cross-host-query.png; 05-current-move.png; 06-historical-query.png
+5.2,UI-02,PASS,历史恢复候选提交后不生效。审批后追加第三条历史版本并恢复旧主机。,07-history.png; 08-restore-pending.png; 09-restore-approved.png
+5.2,PROM-01,PASS,真实快照精确匹配 job 和 instance。分别变更一个标签均不匹配。应用后保留 Loki 绑定。,prometheus-snapshot.json; remote-51.json; host-service.json; 10-real-snapshot.png; 11-applied-snapshot.png
+5.2,AUTH-01,PASS,只读账号历史与预览均 403，越环境依赖查询 403。,12-reader-denied.png; browser-results-continued.json
+5.2,CONFLICT-01,PASS,陈旧候选审批 409，保留胜出修改，候选仍待审。拒绝后再次审批 409。,13-stale-conflict.png; browser-results-final.json
+5.2,BATCH-01,PASS,页面识别预览冲突。由隔离 API 准备非法待审批次，页面批准返回 400，两资产未写入，两候选保持待审。,14a-invalid-preview.png; 14-batch-rollback.png; browser-results-rollback.json
+5.2,IMP-01,PASS,清单预览、批量提交、引用顺序、跨环境审批拒绝与重复预览。,http-cases.json; requests.jsonl
+5.2,IMP-02,PASS,无效引用整批回滚，审批状态仍可经批量拒绝更新。,http-cases.json; requests.jsonl
+5.2,IMP-03,PASS,唯一健康目标匹配，重复目标跳过，抓取地址不写入。,http-cases.json; requests.jsonl
+5.2,IMP-04,PASS,历史审计、待审不生效、审批追加恢复版本。,http-cases.json; requests.jsonl
+5.2,UPGRADE-01,PASS,同一隔离库用两版 JAR 顺次验证，执行包内 SQL。旧事件一致，资产字段和版本保留，resolve 正常。,upgrade-baseline.json; upgrade-result.json; isolated-api.jsonl
+5.2,REMOTE-DEPLOY,NOT_RUN,按本轮范围未部署正式远端 5.2。,baseline.json; remote-51.json; cleanup.json
+5.2,AUTO-DDL-FULL,NOT_RUN,本地完整应用采用惰性启动并显式执行包内 SQL。自动 DDL 已在 HTTP 测试夹具中运行，未在完整应用默认启动模式复验。,local-tests.log; upgrade-result.json

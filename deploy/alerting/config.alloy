@@ -1,0 +1,32 @@
+local.file_match "app" {
+  path_targets = [{"__path__" = "/logs/*-json.log", "job" = "seckill", "instance" = "seckill-01", "service_name" = "seckill-app"}]
+}
+loki.source.file "app" {
+  targets = local.file_match.app.targets
+  forward_to = [loki.process.app.receiver]
+}
+loki.process "app" {
+  stage.docker {}
+  stage.label_drop {
+    values = ["filename"]
+  }
+  stage.replace {
+    expression = `(?i)((?:password|passwd|secret|token|authorization|cookie|api[_-]?key|bearer)\b.*)`
+    replace = "[REDACTED]"
+  }
+  stage.replace {
+    expression = `(1[3-9][0-9]{9})`
+    replace = "[PHONE]"
+  }
+  forward_to = [loki.write.remote.receiver]
+}
+loki.write "remote" {
+  endpoint {
+    url = sys.env("PUSH_URL")
+    tls_config {
+      ca_file = "/tls/server.crt"
+      cert_file = "/tls/client.crt"
+      key_file = "/tls/client.key"
+    }
+  }
+}

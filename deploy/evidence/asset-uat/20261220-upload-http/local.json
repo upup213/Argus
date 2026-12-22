@@ -1,0 +1,11 @@
+{
+  "sha256": "879b7d91eb2489a5471f8269289884a02fdd04e6def220e43db74acd1df55811",
+  "java": 17,
+  "testsPassed": {
+    "org.example.service.BatchPartitionTest": 17,
+    "org.example.service.UploadTaskRecoveryTest": 2,
+    "org.example.service.UploadVersionCleanupTest": 2,
+    "org.example.service.UploadVersionsTest": 3,
+    "org.example.service.VectorIndexServiceTest": 4
+  }
+}

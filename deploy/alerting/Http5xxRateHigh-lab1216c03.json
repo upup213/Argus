@@ -1,0 +1,259 @@
+{
+  "scenario": "Http5xxRateHigh-lab1216c03",
+  "report": "# 告警分析报告\n\n## 活跃告警清单\n- 告警 ID：`1a672326-6772-474d-be51-287f46181613`  \n- 告警名称：`Http5xxRateHigh`  \n- 级别：`warning`  \n- 状态：`firing`  \n- 触发时间：`2026-12-16T14:46:59Z`  \n- 关联实例：`seckill-01`  \n- 业务链路 ID：`lab1216c03`  \n- 触发指标：`HTTP_5XX_RPS`，窗口内实测最大值 `0.1512853448275862`（> 0），符合告警条件。\n\n## 告警根因分析\n- 指标验证：`queryMetricRange` 在 `[2026-12-16T14:31:59Z, 2026-12-16T14:46:59Z]` 窗口内确认 `HTTP_5XX_RPS` 存在非零采样（max=0.1512853448275862），满足告警触发条件。  \n- 日志佐证：`queryLogsByTraceId` 返回 4 条 ERROR 日志，全部位于 `/order` 路径，异常类型为 `ValueError: invalid literal for int() with base 10: 'invalid-quantity'`，表明请求中传入非法字符串 `'invalid-quantity'` 导致整型解析失败，直接引发 HTTP 5xx 响应。  \n- 该异常为本次告警窗口内可观测到的**唯一可复现、可定位的直接异常**，与告警指标变化时段一致。\n\n## 结论\n本次为演练，观测窗口内 `HTTP_5XX_RPS` 明确高于 0，且日志中稳定复现 `ValueError: invalid literal for int() with base 10: 'invalid-quantity'` 异常，直接导致 5xx 响应。深层根因待验证。",
+  "revision": "v3",
+  "traceId": "1a672326-6772-474d-be51-287f46181613",
+  "state": "succeeded",
+  "steps": [
+    {
+      "sequence": 161,
+      "at": "2026-12-16T14:53:40.890697+00:00",
+      "round": 0,
+      "stage": "webhook",
+      "outcome": "firing",
+      "elapsedMs": 0,
+      "attempt": 0,
+      "detail": ""
+    },
+    {
+      "sequence": 204,
+      "at": "2026-12-16T14:54:03.70998+00:00",
+      "round": 0,
+      "stage": "dispatch",
+      "outcome": "claimed",
+      "elapsedMs": 0,
+      "attempt": 1,
+      "detail": ""
+    },
+    {
+      "sequence": 205,
+      "at": "2026-12-16T14:54:03.711386+00:00",
+      "round": 0,
+      "stage": "analysis",
+      "outcome": "start",
+      "elapsedMs": 0,
+      "attempt": 1,
+      "detail": "investigate=true"
+    },
+    {
+      "sequence": 206,
+      "at": "2026-12-16T14:54:03.712751+00:00",
+      "round": 0,
+      "stage": "supervisor",
+      "outcome": "start",
+      "elapsedMs": 0,
+      "attempt": 1,
+      "detail": "supervisor"
+    },
+    {
+      "sequence": 207,
+      "at": "2026-12-16T14:54:03.740659+00:00",
+      "round": 0,
+      "stage": "routing",
+      "outcome": "invoke",
+      "elapsedMs": 0,
+      "attempt": 1,
+      "detail": ""
+    },
+    {
+      "sequence": 208,
+      "at": "2026-12-16T14:54:03.747409+00:00",
+      "round": 0,
+      "stage": "routing",
+      "outcome": "planner_agent",
+      "elapsedMs": 0,
+      "attempt": 1,
+      "detail": ""
+    },
+    {
+      "sequence": 209,
+      "at": "2026-12-16T14:54:03.751604+00:00",
+      "round": 0,
+      "stage": "planner",
+      "outcome": "start",
+      "elapsedMs": 0,
+      "attempt": 1,
+      "detail": ""
+    },
+    {
+      "sequence": 216,
+      "at": "2026-12-16T14:54:06.179867+00:00",
+      "round": 0,
+      "stage": "planner",
+      "outcome": "EXECUTE",
+      "elapsedMs": 2428,
+      "attempt": 1,
+      "detail": ""
+    },
+    {
+      "sequence": 217,
+      "at": "2026-12-16T14:54:06.184291+00:00",
+      "round": 1,
+      "stage": "routing",
+      "outcome": "executor_agent",
+      "elapsedMs": 0,
+      "attempt": 1,
+      "detail": ""
+    },
+    {
+      "sequence": 218,
+      "at": "2026-12-16T14:54:08.404214+00:00",
+      "round": 1,
+      "stage": "executor",
+      "outcome": "start",
+      "elapsedMs": 0,
+      "attempt": 1,
+      "detail": "queryMetricRange"
+    },
+    {
+      "sequence": 219,
+      "at": "2026-12-16T14:54:08.40934+00:00",
+      "round": 1,
+      "stage": "executor",
+      "outcome": "OK",
+      "elapsedMs": 5,
+      "attempt": 1,
+      "detail": "queryMetricRange metric=HTTP_5XX_RPS samples=5 min=0.0 max=0.1512853448275862 last=0.1512853448275862"
+    },
+    {
+      "sequence": 220,
+      "at": "2026-12-16T14:54:09.726791+00:00",
+      "round": 1,
+      "stage": "routing",
+      "outcome": "planner_agent",
+      "elapsedMs": 0,
+      "attempt": 1,
+      "detail": ""
+    },
+    {
+      "sequence": 221,
+      "at": "2026-12-16T14:54:09.732673+00:00",
+      "round": 1,
+      "stage": "planner",
+      "outcome": "start",
+      "elapsedMs": 0,
+      "attempt": 1,
+      "detail": ""
+    },
+    {
+      "sequence": 222,
+      "at": "2026-12-16T14:54:12.373903+00:00",
+      "round": 1,
+      "stage": "planner",
+      "outcome": "EXECUTE",
+      "elapsedMs": 2640,
+      "attempt": 1,
+      "detail": ""
+    },
+    {
+      "sequence": 223,
+      "at": "2026-12-16T14:54:12.37849+00:00",
+      "round": 2,
+      "stage": "routing",
+      "outcome": "executor_agent",
+      "elapsedMs": 0,
+      "attempt": 1,
+      "detail": ""
+    },
+    {
+      "sequence": 224,
+      "at": "2026-12-16T14:54:14.653139+00:00",
+      "round": 2,
+      "stage": "executor",
+      "outcome": "start",
+      "elapsedMs": 0,
+      "attempt": 1,
+      "detail": "queryLogsByTraceId"
+    },
+    {
+      "sequence": 225,
+      "at": "2026-12-16T14:54:14.665523+00:00",
+      "round": 2,
+      "stage": "executor",
+      "outcome": "OK",
+      "elapsedMs": 12,
+      "attempt": 1,
+      "detail": "queryLogsByTraceId rows=4"
+    },
+    {
+      "sequence": 226,
+      "at": "2026-12-16T14:54:16.070194+00:00",
+      "round": 2,
+      "stage": "routing",
+      "outcome": "planner_agent",
+      "elapsedMs": 0,
+      "attempt": 1,
+      "detail": ""
+    },
+    {
+      "sequence": 227,
+      "at": "2026-12-16T14:54:16.075426+00:00",
+      "round": 2,
+      "stage": "planner",
+      "outcome": "start",
+      "elapsedMs": 0,
+      "attempt": 1,
+      "detail": ""
+    },
+    {
+      "sequence": 228,
+      "at": "2026-12-16T14:54:27.872666+00:00",
+      "round": 2,
+      "stage": "planner",
+      "outcome": "report",
+      "elapsedMs": 11797,
+      "attempt": 1,
+      "detail": ""
+    },
+    {
+      "sequence": 229,
+      "at": "2026-12-16T14:54:27.878018+00:00",
+      "round": 2,
+      "stage": "routing",
+      "outcome": "FINISH",
+      "elapsedMs": 0,
+      "attempt": 1,
+      "detail": ""
+    },
+    {
+      "sequence": 230,
+      "at": "2026-12-16T14:54:27.881899+00:00",
+      "round": 2,
+      "stage": "routing",
+      "outcome": "report",
+      "elapsedMs": 0,
+      "attempt": 1,
+      "detail": "calls=2"
+    },
+    {
+      "sequence": 231,
+      "at": "2026-12-16T14:54:27.883816+00:00",
+      "round": 0,
+      "stage": "supervisor",
+      "outcome": "valid",
+      "elapsedMs": 24171,
+      "attempt": 1,
+      "detail": ""
+    },
+    {
+      "sequence": 232,
+      "at": "2026-12-16T14:54:27.886303+00:00",
+      "round": 0,
+      "stage": "persist",
+      "outcome": "saved",
+      "elapsedMs": 1,
+      "attempt": 1,
+      "detail": ""
+    },
+    {
+      "sequence": 233,
+      "at": "2026-12-16T14:54:27.887439+00:00",
+      "round": 0,
+      "stage": "analysis",
+      "outcome": "success",
+      "elapsedMs": 24176,
+      "attempt": 1,
+      "detail": ""
+    }
+  ]
+}

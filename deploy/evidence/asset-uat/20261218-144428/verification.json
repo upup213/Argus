@@ -1,0 +1,138 @@
+{
+  "cases": [
+    {
+      "id": "E2E-01",
+      "result": "PASS",
+      "detail": "New build is running on HOST_AGENT, HOST_SERVICE identified independently",
+      "time": "2026-12-18T07:13:15.535427+00:00",
+      "environment": "HOST_AGENT verified-51"
+    },
+    {
+      "id": "E2E-02",
+      "result": "PASS",
+      "detail": "One real service deployment registered after runtime, health, target and 72h Loki stream verification",
+      "time": "2026-12-18T07:13:15.664782+00:00",
+      "environment": "HOST_AGENT verified-51"
+    },
+    {
+      "id": "E2E-03",
+      "result": "PASS",
+      "detail": "HTTP 200 deployment answer points to independently verified HOST_SERVICE",
+      "time": "2026-12-18T07:13:16.171132+00:00",
+      "environment": "HOST_AGENT verified-51"
+    },
+    {
+      "id": "E2E-04",
+      "result": "PASS",
+      "detail": "Independent Prometheus target sample and Loki exact-label stream sampled in separate operations, 72h range",
+      "time": "2026-12-18T07:13:16.171140+00:00",
+      "environment": "HOST_AGENT verified-51"
+    },
+    {
+      "id": "E2E-06",
+      "result": "FAIL",
+      "detail": "Visible query uses read-only account, hidden environment expected 403 actual 500; no hidden assets returned",
+      "time": "2026-12-18T07:13:16.182393+00:00",
+      "environment": "HOST_AGENT verified-51"
+    },
+    {
+      "id": "E2E-07",
+      "result": "PASS",
+      "detail": "Exactly one observed running seckill-app instance, one real asset, no fixture instances",
+      "time": "2026-12-18T07:13:16.182403+00:00",
+      "environment": "HOST_AGENT verified-51"
+    },
+    {
+      "id": "REMOTE-CHAT-02",
+      "result": "PASS",
+      "detail": "Full deployed application SSE sequence ['session', 'content', 'done']",
+      "time": "2026-12-18T07:13:16.211286+00:00",
+      "environment": "HOST_AGENT verified-51"
+    }
+  ],
+  "requests": [
+    {
+      "request_id": "uat51-8358eca830b64881bd9f8857928d3074",
+      "entry": "/api/assets?env=verified-51",
+      "method": "GET",
+      "actor": "initializer",
+      "environment": "verified-51",
+      "body": null,
+      "status": 200,
+      "response": "{\"deployment-seckill-01\":{\"revision\":3,\"since\":\"2026-12-18T07:01:42.278228Z\",\"asset\":{\"id\":\"deployment-seckill-01\",\"kind\":\"DEPLOYMENT\",\"name\":\"seckill-app\",\"active\":true,\"aliases\":null,\"host\":\"host-service\",\"service\":\"svc-real-seckill\",\"prometheus\":{\"job\":\"seckill\",\"instance\":\"seckill-01\",\"serviceName\":null},\"loki\":{\"job\":\"seckill\",\"instance\":\"seckill-01\",\"serviceName\":\"seckill-app\"}}},\"host-service\":{\"revision\":1,\"since\":\"2026-12-18T07:01:42.258503Z\",\"asset\":{\"id\":\"host-service\",\"kind\":\"HOST\",\"name\":\"HOST_SERVICE\",\"active\":true,\"aliases\":null,\"host\":null,\"service\":null,\"prometheus\":null,\"loki\":null}},\"svc-real-seckill\":{\"revision\":2,\"since\":\"2026-12-18T07:01:42.271330Z\",\"asset\":{\"id\":\"svc-real-seckill\",\"kind\":\"SERVICE\",\"name\":\"seckill\",\"active\":true,\"aliases\":[\"秒杀系统\"],\"host\":null,\"service\":null,\"prometheus\":null,\"loki\":null}}}",
+      "time": "2026-12-18T07:13:15.664672+00:00"
+    },
+    {
+      "request_id": "uat51-95cfe483a8444683a72d09e889bbae24",
+      "entry": "/api/assets/resolve?name=%E7%A7%92%E6%9D%80%E7%B3%BB%E7%BB%9F&env=verified-51",
+      "method": "GET",
+      "actor": "real-reader",
+      "environment": "verified-51",
+      "body": null,
+      "status": 200,
+      "response": "{\"status\":\"OK\",\"candidates\":[\"verified-51/svc-real-seckill\"],\"deployments\":[{\"environment\":\"verified-51\",\"service\":{\"id\":\"svc-real-seckill\",\"kind\":\"SERVICE\",\"name\":\"seckill\",\"active\":true,\"aliases\":[\"秒杀系统\"],\"host\":null,\"service\":null,\"prometheus\":null,\"loki\":null},\"deployment\":{\"id\":\"deployment-seckill-01\",\"kind\":\"DEPLOYMENT\",\"name\":\"seckill-app\",\"active\":true,\"aliases\":null,\"host\":\"host-service\",\"service\":\"svc-real-seckill\",\"prometheus\":{\"job\":\"seckill\",\"instance\":\"seckill-01\",\"serviceName\":null},\"loki\":{\"job\":\"seckill\",\"instance\":\"seckill-01\",\"serviceName\":\"seckill-app\"}},\"host\":{\"id\":\"host-service\",\"kind\":\"HOST\",\"name\":\"HOST_SERVICE\",\"active\":true,\"aliases\":null,\"host\":null,\"service\":null,\"prometheus\":null,\"loki\":null},\"missing\":[]}]}",
+      "time": "2026-12-18T07:13:15.684676+00:00"
+    },
+    {
+      "request_id": "uat51-e4703e3223ab4ec8bdb38d99e50b1c67",
+      "entry": "/api/chat",
+      "method": "POST",
+      "actor": "real-reader",
+      "environment": "verified-51",
+      "body": {
+        "question": "秒杀系统部署在哪？",
+        "id": "uat51-real-fc90de5cac51"
+      },
+      "status": 200,
+      "response": "{\"code\":0,\"message\":\"success\",\"data\":{\"success\":true,\"answer\":\"verified-51 / seckill / deployment-seckill-01 部署在 HOST_SERVICE (host-service)，Prometheus job=seckill instance=seckill-01，Loki job=seckill instance=seckill-01 service_name=seckill-app\",\"sessionId\":\"uat51-real-fc90de5cac51\",\"errorMessage\":null}}",
+      "time": "2026-12-18T07:13:16.171064+00:00"
+    },
+    {
+      "request_id": "uat51-c30eb80dbcf7480d9e06415052a2c9cb",
+      "entry": "/api/assets/resolve?name=%E7%A7%92%E6%9D%80%E7%B3%BB%E7%BB%9F&env=uat-a",
+      "method": "GET",
+      "actor": "real-reader",
+      "environment": "verified-51",
+      "body": null,
+      "status": 500,
+      "response": "{\"code\":500,\"message\":\"internal error\",\"data\":null}",
+      "time": "2026-12-18T07:13:16.182363+00:00"
+    },
+    {
+      "request_id": "uat51-9d4d78618ac540f782381485a81b6f1c",
+      "entry": "/api/chat_stream",
+      "method": "POST",
+      "actor": "real-reader",
+      "environment": "verified-51",
+      "body": {
+        "question": "秒杀系统部署在哪？",
+        "id": "uat51-real-fc90de5cac51-sse"
+      },
+      "status": 200,
+      "response": "event:message\ndata:{\"type\":\"session\",\"data\":\"uat51-real-fc90de5cac51-sse\"}\n\nevent:message\ndata:{\"type\":\"content\",\"data\":\"verified-51 / seckill / deployment-seckill-01 部署在 HOST_SERVICE (host-service)，Prometheus job=seckill instance=seckill-01，Loki job=seckill instance=seckill-01 service_name=seckill-app\"}\n\nevent:message\ndata:{\"type\":\"done\",\"data\":null}\n\n",
+      "time": "2026-12-18T07:13:16.211214+00:00"
+    }
+  ],
+  "verified_facts": {
+    "target_health": "up",
+    "target_host_matches_HOST_SERVICE": true,
+    "target_labels": {
+      "instance": "seckill-01",
+      "job": "seckill"
+    },
+    "target_last_scrape": "2026-12-18T07:13:05.702640079Z",
+    "loki_start_ns": 1797318795535451893,
+    "loki_end_ns": 1797577995535451893,
+    "loki_series": [
+      {
+        "instance": "seckill-01",
+        "job": "seckill",
+        "service_name": "seckill-app",
+        "stream": "stdout"
+      }
+    ],
+    "actual_deployment_count": 1
+  },
+  "session_id": "uat51-real-fc90de5cac51",
+  "no_remote_business_fault": true
+}

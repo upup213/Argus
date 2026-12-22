@@ -1,0 +1,113 @@
+[ {
+  "aiops_service_calls" : 0,
+  "case" : "CHAT-01",
+  "model_calls" : 0,
+  "response_status" : 200,
+  "request_id" : "uat-bc54476b-4297-46d6-b279-b85c8712d5fc",
+  "chat_service_calls" : 0
+}, {
+  "aiops_service_calls" : 0,
+  "case" : "CHAT-02",
+  "model_calls" : 0,
+  "response_status" : 200,
+  "request_id" : "uat-c8ef5b15-7752-4f90-8dca-6550f6c01108",
+  "chat_service_calls" : 0
+}, {
+  "aiops_service_calls" : 0,
+  "case" : "CHAT-03",
+  "model_calls" : 0,
+  "response_status" : 200,
+  "request_id" : "uat-9fc2c7f7-6719-4d3a-af71-d379e16cd217",
+  "chat_service_calls" : 0
+}, {
+  "aiops_service_calls" : 0,
+  "case" : "CHAT-03",
+  "model_calls" : 0,
+  "response_status" : 200,
+  "request_id" : "uat-ccd62b5b-737e-43b3-bc9d-fece45410098",
+  "chat_service_calls" : 0
+}, {
+  "aiops_service_calls" : 0,
+  "case" : "CHAT-03",
+  "model_calls" : 0,
+  "response_status" : 200,
+  "request_id" : "uat-d57c7553-ff20-4976-92bd-0c9d18460416",
+  "chat_service_calls" : 0
+}, {
+  "aiops_service_calls" : 0,
+  "case" : "CHAT-04",
+  "model_calls" : 0,
+  "response_status" : 200,
+  "request_id" : "uat-bd069074-c38c-46c6-b3e6-c871f93806de",
+  "chat_service_calls" : 0
+}, {
+  "aiops_service_calls" : 0,
+  "case" : "CHAT-04",
+  "model_calls" : 0,
+  "response_status" : 200,
+  "request_id" : "uat-6a823d19-bcef-452a-9d5c-b4a54b98a828",
+  "chat_service_calls" : 0
+}, {
+  "aiops_service_calls" : 0,
+  "case" : "CHAT-04",
+  "model_calls" : 0,
+  "response_status" : 200,
+  "request_id" : "uat-43797441-3c20-4323-b138-4fe5de9832be",
+  "chat_service_calls" : 0
+}, {
+  "aiops_service_calls" : 0,
+  "case" : "CHAT-04",
+  "model_calls" : 0,
+  "response_status" : 200,
+  "request_id" : "uat-00bb8f33-fa5a-4643-928a-cf5b8b17efd5",
+  "chat_service_calls" : 0
+}, {
+  "aiops_service_calls" : 0,
+  "case" : "CHAT-04",
+  "model_calls" : 0,
+  "response_status" : 200,
+  "request_id" : "uat-41c275af-202a-41b8-83b2-49f8cd43dde6",
+  "chat_service_calls" : 0
+}, {
+  "aiops_service_calls" : 0,
+  "case" : "CHAT-04",
+  "model_calls" : 0,
+  "response_status" : 200,
+  "request_id" : "uat-01346616-f7e2-4ad4-af8a-6a8802de60ec",
+  "chat_service_calls" : 0
+}, {
+  "aiops_service_calls" : 0,
+  "case" : "CHAT-04",
+  "model_calls" : 0,
+  "response_status" : 200,
+  "request_id" : "uat-bb7b7864-01bd-48e6-afee-3ac49c97c89e",
+  "chat_service_calls" : 0
+}, {
+  "aiops_service_calls" : 0,
+  "case" : "CHAT-04",
+  "model_calls" : 0,
+  "response_status" : 200,
+  "request_id" : "uat-b4c1b36e-faeb-4204-8a44-25e19dc4af1e",
+  "chat_service_calls" : 0
+}, {
+  "aiops_service_calls" : 0,
+  "case" : "CHAT-04",
+  "model_calls" : 0,
+  "response_status" : 200,
+  "request_id" : "uat-cb76a1c5-d488-4db7-ab01-0d8dabb37a60",
+  "chat_service_calls" : 0
+}, {
+  "aiops_service_calls" : 0,
+  "case" : "CHAT-06",
+  "model_calls" : 0,
+  "response_status" : 200,
+  "request_id" : "uat-9a725adf-163c-4619-a4cf-c5b3c3683abf",
+  "chat_service_calls" : 3
+}, {
+  "aiops_service_calls" : 0,
+  "case" : "CHAT-07",
+  "model_calls" : 0,
+  "response_status" : 200,
+  "request_id" : "uat-8552eab0-3013-4ccb-ad57-e08438714b79",
+  "chat_service_calls" : 0
+} ]

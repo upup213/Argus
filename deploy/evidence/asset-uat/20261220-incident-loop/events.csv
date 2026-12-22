@@ -1,0 +1,5 @@
+﻿mode,event,business_trace,start,end,history_count,local_notices,source
+vector,2569dd6a-6fa5-48ed-9ef9-a207d4741f1a,loop-uat-1,2026-12-20T14:45:01.478Z,2026-12-20T14:45:11.478Z,0,3,final-vector.json
+vector,3ef69861-3bd0-4d51-9d4e-f6b82b52e314,loop-uat-2,2026-12-20T14:45:17.478Z,2026-12-20T14:45:25.478Z,1,3,final-vector.json
+bm25,5605bf9c-612f-4c6c-87cc-283b58188828,loop-uat-1,2026-12-20T14:46:09.478Z,2026-12-20T14:46:19.478Z,0,3,final-loop.json
+bm25,071b265f-bd04-49c7-a0ac-d981164a09ba,loop-uat-2,2026-12-20T14:46:27.478Z,2026-12-20T14:46:35.478Z,1,3,final-loop.json

@@ -1,0 +1,58 @@
+{
+  "model" : "all-minilm:22m",
+  "digest" : "1b226e2802dbb772b5fc32a58f103ca1804ef7501331012de126ab22f67475ef",
+  "dimension" : 384,
+  "top1" : {
+    "bm25" : 2,
+    "vector" : 3,
+    "hybrid" : 3
+  },
+  "queries" : [ {
+    "mode" : "bm25",
+    "rankedIds" : [ "connections", "certificate", "disk" ],
+    "query" : "No database handles available to the application",
+    "expected" : "connections"
+  }, {
+    "mode" : "bm25",
+    "rankedIds" : [ "certificate" ],
+    "query" : "Browsers reject HTTPS because the security credential is out of date",
+    "expected" : "certificate"
+  }, {
+    "mode" : "bm25",
+    "rankedIds" : [ "certificate", "disk" ],
+    "query" : "Storage has run out of free space on the server",
+    "expected" : "disk"
+  }, {
+    "mode" : "vector",
+    "rankedIds" : [ "connections" ],
+    "query" : "No database handles available to the application",
+    "expected" : "connections"
+  }, {
+    "mode" : "vector",
+    "rankedIds" : [ "certificate" ],
+    "query" : "Browsers reject HTTPS because the security credential is out of date",
+    "expected" : "certificate"
+  }, {
+    "mode" : "vector",
+    "rankedIds" : [ "disk" ],
+    "query" : "Storage has run out of free space on the server",
+    "expected" : "disk"
+  }, {
+    "mode" : "hybrid",
+    "rankedIds" : [ "connections", "certificate", "disk" ],
+    "query" : "No database handles available to the application",
+    "expected" : "connections"
+  }, {
+    "mode" : "hybrid",
+    "rankedIds" : [ "certificate" ],
+    "query" : "Browsers reject HTTPS because the security credential is out of date",
+    "expected" : "certificate"
+  }, {
+    "mode" : "hybrid",
+    "rankedIds" : [ "disk", "certificate" ],
+    "query" : "Storage has run out of free space on the server",
+    "expected" : "disk"
+  } ],
+  "expiredCitationCount" : 0,
+  "wrongEnvironmentCitationCount" : 0
+}

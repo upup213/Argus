@@ -1,0 +1,80 @@
+# Full single-host stack. Merge with compose.yaml in a new deployment directory.
+services:
+  app:
+    environment:
+      MILVUS_URI: http://milvus-standalone:19530
+      MILVUS_TOKEN: ""
+      MILVUS_DATABASE: default
+      PROMETHEUS_BASE_URL: http://prometheus:9090
+      ALERT_DATABASE_URL: jdbc:postgresql://db:5432/argus
+      ARGUS_LOGGING_PROVIDER: loki
+      ARGUS_LOGGING_LOKI_BASE_URL: http://loki:3100
+      LOGGING_PATTERN_LEVEL: "%5p"
+      FILE_UPLOAD_PATH: /app/uploads
+    volumes:
+      - uploads:/app/uploads
+    networks: [default, session, vectors]
+    depends_on:
+      milvus-standalone:
+        condition: service_healthy
+      prometheus:
+        condition: service_healthy
+      loki:
+        condition: service_healthy
+      alertmanager:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:9900/actuator/health"]
+      interval: 5s
+      timeout: 4s
+      start_period: 90s
+      retries: 6
+  milvus-standalone:
+    image: ${ARGUS_MILVUS_IMAGE:-milvusdb/milvus:v2.5.10}
+    command: ["milvus", "run", "standalone"]
+    environment:
+      ETCD_USE_EMBED: "true"
+      ETCD_DATA_DIR: /var/lib/milvus/etcd
+      ETCD_CONFIG_PATH: /milvus/configs/embedEtcd.yaml
+      COMMON_STORAGETYPE: local
+    volumes:
+      - ./embedEtcd.yaml:/milvus/configs/embedEtcd.yaml:ro
+      - vectors:/var/lib/milvus
+    networks: [vectors]
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:9091/healthz"]
+      interval: 5s
+      timeout: 3s
+      start_period: 90s
+      retries: 6
+  prometheus:
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:9090/-/ready"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+  alertmanager:
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:9093/-/ready"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+  loki:
+    image: grafana/loki:3.5.5
+    command: -config.file=/etc/loki/local-config.yaml -compactor.retention-enabled=true -compactor.delete-request-store=filesystem -compactor.working-directory=/loki/compactor -table-manager.retention-period=168h -reporting.enabled=false
+    volumes: [logs:/loki]
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3100/ready"]
+      interval: 5s
+      timeout: 4s
+      start_period: 60s
+      retries: 8
+networks:
+  vectors:
+    internal: true
+volumes:
+  vectors:
+  logs:
+  uploads:

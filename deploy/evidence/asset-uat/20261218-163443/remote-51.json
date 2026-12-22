@@ -1,0 +1,29 @@
+{
+  "time": "2026-12-18T08:36:52.357291+00:00",
+  "remote_jar": "3b93ed195e5a0e4d87479f4dc998f7b289481a6667ef300884f4ff9b1766a6fc",
+  "target_host_matches_HOST_SERVICE": true,
+  "target_last_scrape": "2026-12-18T08:36:45.702640079Z",
+  "active_target_count": 1,
+  "requests": [
+    {
+      "path": "/api/chat",
+      "http": 200,
+      "request_id": "joint-7c9233a8e0dc4408a930a3c5310746e6",
+      "trace_echo": true,
+      "assets_ok": true,
+      "sse_events": []
+    },
+    {
+      "path": "/api/chat_stream",
+      "http": 200,
+      "request_id": "joint-8f201a21810244d284e90f566f714ba9",
+      "trace_echo": true,
+      "assets_ok": true,
+      "sse_events": [
+        "session",
+        "content",
+        "done"
+      ]
+    }
+  ]
+}

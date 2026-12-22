@@ -1,0 +1,562 @@
+{
+  "sha256": "a26d02a1d34c0e58854799e14857daae6b7a218b41931942d08c6cb2bfb0c4de",
+  "total": 30,
+  "cases": [
+    {
+      "id": "sse-pin-0",
+      "route": "ASSET",
+      "path": "/api/chat_stream",
+      "calls": 0,
+      "model": 0,
+      "reply": "lab / RedisSolo / redis-solo 部署在 redis-fixture-lab (host-1)，Prometheus job=redis-exporter instance=redis-uat-1，Loki 未绑定",
+      "node": "A",
+      "terminal": "argus_request_evidence trace_id=sse-pin-0 path=/api/chat_stream route=ASSET http_status=200 outcome=COMPLETE async_worker=true model=0 planner=0 executor=0 prometheus=0 loki=0",
+      "tasks": [
+        {
+          "source": "WEB",
+          "intent": "ASSET",
+          "scope": "ASSET_READ",
+          "request_bound": "true",
+          "actor_bound": "true",
+          "session_bound": "true",
+          "event_bound": "false",
+          "deployment_bound": "false",
+          "window_bound": "false"
+        }
+      ]
+    },
+    {
+      "id": "chat-location-follow-0",
+      "route": "ASSET",
+      "path": "/api/chat",
+      "calls": 0,
+      "model": 1,
+      "reply": "lab / RedisSolo / redis-solo 部署在 redis-fixture-lab (host-1)，Prometheus job=redis-exporter instance=redis-uat-1，Loki 未绑定",
+      "node": "A",
+      "terminal": "argus_request_evidence trace_id=chat-location-follow-0 path=/api/chat route=ASSET http_status=200 outcome=COMPLETE async_worker=false model=1 planner=0 executor=0 prometheus=0 loki=0",
+      "tasks": [
+        {
+          "source": "WEB",
+          "intent": "ASSET",
+          "scope": "ASSET_READ",
+          "request_bound": "true",
+          "actor_bound": "true",
+          "session_bound": "true",
+          "event_bound": "false",
+          "deployment_bound": "true",
+          "window_bound": "false"
+        }
+      ]
+    },
+    {
+      "id": "chat-follow-0",
+      "route": "INVESTIGATE",
+      "path": "/api/chat",
+      "calls": 1,
+      "model": 1,
+      "reply": "lab / RedisSolo / redis-solo 最近 10 分钟的 Prometheus 抓取状态：1/1 个样本抓取成功。抓取状态仅表示监控可达性。",
+      "node": "A",
+      "terminal": "argus_request_evidence trace_id=chat-follow-0 path=/api/chat route=INVESTIGATE http_status=200 outcome=COMPLETE async_worker=false model=1 planner=0 executor=0 prometheus=1 loki=0",
+      "tasks": [
+        {
+          "source": "WEB",
+          "intent": "INVESTIGATE",
+          "scope": "PROMETHEUS_UP",
+          "request_bound": "true",
+          "actor_bound": "true",
+          "session_bound": "true",
+          "event_bound": "false",
+          "deployment_bound": "true",
+          "window_bound": "true"
+        }
+      ]
+    },
+    {
+      "id": "chat-other-session-0",
+      "route": "CLARIFY",
+      "path": "/api/chat",
+      "calls": 0,
+      "model": 1,
+      "reply": "本会话没有已确认的唯一部署。请明确服务和环境。",
+      "node": "A",
+      "terminal": "argus_request_evidence trace_id=chat-other-session-0 path=/api/chat route=CLARIFY http_status=200 outcome=COMPLETE async_worker=false model=1 planner=0 executor=0 prometheus=0 loki=0"
+    },
+    {
+      "id": "chat-other-user-0",
+      "route": "CLARIFY",
+      "path": "/api/chat",
+      "calls": 0,
+      "model": 1,
+      "reply": "本会话没有已确认的唯一部署。请明确服务和环境。",
+      "node": "A",
+      "terminal": "argus_request_evidence trace_id=chat-other-user-0 path=/api/chat route=CLARIFY http_status=200 outcome=COMPLETE async_worker=false model=1 planner=0 executor=0 prometheus=0 loki=0"
+    },
+    {
+      "id": "chat-negated-0",
+      "route": "DECLINED",
+      "path": "/api/chat",
+      "calls": 0,
+      "model": 1,
+      "reply": "没有发起现场查询。",
+      "node": "A",
+      "terminal": "argus_request_evidence trace_id=chat-negated-0 path=/api/chat route=DECLINED http_status=200 outcome=COMPLETE async_worker=false model=1 planner=0 executor=0 prometheus=0 loki=0"
+    },
+    {
+      "id": "chat-manual-0",
+      "route": "CONSULT",
+      "path": "/api/chat",
+      "calls": 0,
+      "model": 1,
+      "reply": "Redis 内存（redis-runbook，版本 1，分片 0）\nRedis 内存满了怎么排查？ lab-manual-marker",
+      "node": "A",
+      "terminal": "argus_request_evidence trace_id=chat-manual-0 path=/api/chat route=CONSULT http_status=200 outcome=COMPLETE async_worker=false model=1 planner=0 executor=0 prometheus=0 loki=0",
+      "tasks": [
+        {
+          "source": "WEB",
+          "intent": "CONSULT",
+          "scope": "MANUAL_READ",
+          "request_bound": "true",
+          "actor_bound": "true",
+          "session_bound": "true",
+          "event_bound": "false",
+          "deployment_bound": "false",
+          "window_bound": "false"
+        }
+      ]
+    },
+    {
+      "id": "chat-asset-rephrase-0",
+      "route": "ASSET",
+      "path": "/api/chat",
+      "calls": 0,
+      "model": 1,
+      "reply": "lab / RedisSolo / redis-solo 部署在 redis-fixture-lab (host-1)，Prometheus job=redis-exporter instance=redis-uat-1，Loki 未绑定",
+      "node": "A",
+      "terminal": "argus_request_evidence trace_id=chat-asset-rephrase-0 path=/api/chat route=ASSET http_status=200 outcome=COMPLETE async_worker=false model=1 planner=0 executor=0 prometheus=0 loki=0",
+      "tasks": [
+        {
+          "source": "WEB",
+          "intent": "ASSET",
+          "scope": "ASSET_READ",
+          "request_bound": "true",
+          "actor_bound": "true",
+          "session_bound": "true",
+          "event_bound": "false",
+          "deployment_bound": "false",
+          "window_bound": "false"
+        }
+      ]
+    },
+    {
+      "id": "chat-denied-0",
+      "route": "DENIED",
+      "path": "/api/chat",
+      "calls": 0,
+      "model": 1,
+      "reply": "没有该环境的现场查询权限。",
+      "node": "A",
+      "terminal": "argus_request_evidence trace_id=chat-denied-0 path=/api/chat route=DENIED http_status=200 outcome=COMPLETE async_worker=false model=1 planner=0 executor=0 prometheus=0 loki=0"
+    },
+    {
+      "id": "chat-legacy-shaped-rephrase-0",
+      "route": "ASSET",
+      "path": "/api/chat",
+      "calls": 0,
+      "model": 1,
+      "reply": "lab / RedisSolo / redis-solo 部署在 redis-fixture-lab (host-1)，Prometheus job=redis-exporter instance=redis-uat-1，Loki 未绑定",
+      "node": "A",
+      "terminal": "argus_request_evidence trace_id=chat-legacy-shaped-rephrase-0 path=/api/chat route=ASSET http_status=200 outcome=COMPLETE async_worker=false model=1 planner=0 executor=0 prometheus=0 loki=0",
+      "tasks": [
+        {
+          "source": "WEB",
+          "intent": "ASSET",
+          "scope": "ASSET_READ",
+          "request_bound": "true",
+          "actor_bound": "true",
+          "session_bound": "true",
+          "event_bound": "false",
+          "deployment_bound": "false",
+          "window_bound": "false"
+        },
+        {
+          "source": "WEB",
+          "intent": "ASSET",
+          "scope": "ASSET_READ",
+          "request_bound": "true",
+          "actor_bound": "true",
+          "session_bound": "true",
+          "event_bound": "false",
+          "deployment_bound": "false",
+          "window_bound": "false"
+        }
+      ]
+    },
+    {
+      "id": "chat-cleared-session-0",
+      "route": "CLARIFY",
+      "path": "/api/chat",
+      "calls": 0,
+      "model": 1,
+      "reply": "本会话没有已确认的唯一部署。请明确服务和环境。",
+      "node": "A",
+      "terminal": "argus_request_evidence trace_id=chat-cleared-session-0 path=/api/chat route=CLARIFY http_status=200 outcome=COMPLETE async_worker=false model=1 planner=0 executor=0 prometheus=0 loki=0"
+    },
+    {
+      "id": "chat-ambiguous-anchor-0",
+      "route": "ASSET",
+      "path": "/api/chat",
+      "calls": 0,
+      "model": 0,
+      "reply": "lab / 缓存服务 / redis-1 部署在 redis-fixture-lab (host-1)，Prometheus job=redis-exporter instance=redis-uat-1，Loki 未绑定\nlab / 缓存服务 / redis-2 部署在 redis-fixture-lab (host-1)，Prometheus 未绑定，Loki 未绑定",
+      "node": "A",
+      "terminal": "argus_request_evidence trace_id=chat-ambiguous-anchor-0 path=/api/chat route=ASSET http_status=200 outcome=COMPLETE async_worker=false model=0 planner=0 executor=0 prometheus=0 loki=0",
+      "tasks": [
+        {
+          "source": "WEB",
+          "intent": "ASSET",
+          "scope": "ASSET_READ",
+          "request_bound": "true",
+          "actor_bound": "true",
+          "session_bound": "true",
+          "event_bound": "false",
+          "deployment_bound": "false",
+          "window_bound": "false"
+        }
+      ]
+    },
+    {
+      "id": "chat-cleared-by-ambiguity-0",
+      "route": "CLARIFY",
+      "path": "/api/chat",
+      "calls": 0,
+      "model": 1,
+      "reply": "本会话没有已确认的唯一部署。请明确服务和环境。",
+      "node": "A",
+      "terminal": "argus_request_evidence trace_id=chat-cleared-by-ambiguity-0 path=/api/chat route=CLARIFY http_status=200 outcome=COMPLETE async_worker=false model=1 planner=0 executor=0 prometheus=0 loki=0"
+    },
+    {
+      "id": "chat-stale-anchor-0",
+      "route": "ASSET",
+      "path": "/api/chat",
+      "calls": 0,
+      "model": 0,
+      "reply": "lab / RedisSolo / redis-solo 部署在 redis-fixture-lab (host-1)，Prometheus job=redis-exporter instance=redis-uat-1，Loki 未绑定",
+      "node": "A",
+      "terminal": "argus_request_evidence trace_id=chat-stale-anchor-0 path=/api/chat route=ASSET http_status=200 outcome=COMPLETE async_worker=false model=0 planner=0 executor=0 prometheus=0 loki=0",
+      "tasks": [
+        {
+          "source": "WEB",
+          "intent": "ASSET",
+          "scope": "ASSET_READ",
+          "request_bound": "true",
+          "actor_bound": "true",
+          "session_bound": "true",
+          "event_bound": "false",
+          "deployment_bound": "false",
+          "window_bound": "false"
+        }
+      ]
+    },
+    {
+      "id": "chat-pin-1",
+      "route": "ASSET",
+      "path": "/api/chat",
+      "calls": 0,
+      "model": 0,
+      "reply": "lab / RedisSolo / redis-solo 部署在 redis-fixture-lab (host-1)，Prometheus job=redis-exporter instance=redis-uat-1，Loki 未绑定",
+      "node": "A",
+      "terminal": "argus_request_evidence trace_id=chat-pin-1 path=/api/chat route=ASSET http_status=200 outcome=COMPLETE async_worker=false model=0 planner=0 executor=0 prometheus=0 loki=0",
+      "tasks": [
+        {
+          "source": "WEB",
+          "intent": "ASSET",
+          "scope": "ASSET_READ",
+          "request_bound": "true",
+          "actor_bound": "true",
+          "session_bound": "true",
+          "event_bound": "false",
+          "deployment_bound": "false",
+          "window_bound": "false"
+        }
+      ]
+    },
+    {
+      "id": "sse-location-follow-1",
+      "route": "ASSET",
+      "path": "/api/chat_stream",
+      "calls": 0,
+      "model": 1,
+      "reply": "lab / RedisSolo / redis-solo 部署在 redis-fixture-lab (host-1)，Prometheus job=redis-exporter instance=redis-uat-1，Loki 未绑定",
+      "node": "A",
+      "terminal": "argus_request_evidence trace_id=sse-location-follow-1 path=/api/chat_stream route=ASSET http_status=200 outcome=COMPLETE async_worker=true model=1 planner=0 executor=0 prometheus=0 loki=0",
+      "tasks": [
+        {
+          "source": "WEB",
+          "intent": "ASSET",
+          "scope": "ASSET_READ",
+          "request_bound": "true",
+          "actor_bound": "true",
+          "session_bound": "true",
+          "event_bound": "false",
+          "deployment_bound": "true",
+          "window_bound": "false"
+        }
+      ]
+    },
+    {
+      "id": "sse-follow-1",
+      "route": "INVESTIGATE",
+      "path": "/api/chat_stream",
+      "calls": 1,
+      "model": 1,
+      "reply": "lab / RedisSolo / redis-solo 最近 10 分钟的 Prometheus 抓取状态：2/2 个样本抓取成功。抓取状态仅表示监控可达性。",
+      "node": "A",
+      "terminal": "argus_request_evidence trace_id=sse-follow-1 path=/api/chat_stream route=INVESTIGATE http_status=200 outcome=COMPLETE async_worker=true model=1 planner=0 executor=0 prometheus=1 loki=0",
+      "tasks": [
+        {
+          "source": "WEB",
+          "intent": "INVESTIGATE",
+          "scope": "PROMETHEUS_UP",
+          "request_bound": "true",
+          "actor_bound": "true",
+          "session_bound": "true",
+          "event_bound": "false",
+          "deployment_bound": "true",
+          "window_bound": "true"
+        }
+      ]
+    },
+    {
+      "id": "sse-other-session-1",
+      "route": "CLARIFY",
+      "path": "/api/chat_stream",
+      "calls": 0,
+      "model": 1,
+      "reply": "本会话没有已确认的唯一部署。请明确服务和环境。",
+      "node": "A",
+      "terminal": "argus_request_evidence trace_id=sse-other-session-1 path=/api/chat_stream route=CLARIFY http_status=200 outcome=COMPLETE async_worker=true model=1 planner=0 executor=0 prometheus=0 loki=0"
+    },
+    {
+      "id": "sse-other-user-1",
+      "route": "CLARIFY",
+      "path": "/api/chat_stream",
+      "calls": 0,
+      "model": 1,
+      "reply": "本会话没有已确认的唯一部署。请明确服务和环境。",
+      "node": "A",
+      "terminal": "argus_request_evidence trace_id=sse-other-user-1 path=/api/chat_stream route=CLARIFY http_status=200 outcome=COMPLETE async_worker=true model=1 planner=0 executor=0 prometheus=0 loki=0"
+    },
+    {
+      "id": "sse-negated-1",
+      "route": "DECLINED",
+      "path": "/api/chat_stream",
+      "calls": 0,
+      "model": 1,
+      "reply": "没有发起现场查询。",
+      "node": "A",
+      "terminal": "argus_request_evidence trace_id=sse-negated-1 path=/api/chat_stream route=DECLINED http_status=200 outcome=COMPLETE async_worker=true model=1 planner=0 executor=0 prometheus=0 loki=0"
+    },
+    {
+      "id": "sse-manual-1",
+      "route": "CONSULT",
+      "path": "/api/chat_stream",
+      "calls": 0,
+      "model": 1,
+      "reply": "Redis 内存（redis-runbook，版本 1，分片 0）\nRedis 内存满了怎么排查？ lab-manual-marker",
+      "node": "A",
+      "terminal": "argus_request_evidence trace_id=sse-manual-1 path=/api/chat_stream route=CONSULT http_status=200 outcome=COMPLETE async_worker=true model=1 planner=0 executor=0 prometheus=0 loki=0",
+      "tasks": [
+        {
+          "source": "WEB",
+          "intent": "CONSULT",
+          "scope": "MANUAL_READ",
+          "request_bound": "true",
+          "actor_bound": "true",
+          "session_bound": "true",
+          "event_bound": "false",
+          "deployment_bound": "false",
+          "window_bound": "false"
+        }
+      ]
+    },
+    {
+      "id": "sse-asset-rephrase-1",
+      "route": "ASSET",
+      "path": "/api/chat_stream",
+      "calls": 0,
+      "model": 1,
+      "reply": "lab / RedisSolo / redis-solo 部署在 redis-fixture-lab (host-1)，Prometheus job=redis-exporter instance=redis-uat-1，Loki 未绑定",
+      "node": "A",
+      "terminal": "argus_request_evidence trace_id=sse-asset-rephrase-1 path=/api/chat_stream route=ASSET http_status=200 outcome=COMPLETE async_worker=true model=1 planner=0 executor=0 prometheus=0 loki=0",
+      "tasks": [
+        {
+          "source": "WEB",
+          "intent": "ASSET",
+          "scope": "ASSET_READ",
+          "request_bound": "true",
+          "actor_bound": "true",
+          "session_bound": "true",
+          "event_bound": "false",
+          "deployment_bound": "false",
+          "window_bound": "false"
+        }
+      ]
+    },
+    {
+      "id": "sse-denied-1",
+      "route": "DENIED",
+      "path": "/api/chat_stream",
+      "calls": 0,
+      "model": 1,
+      "reply": "没有该环境的现场查询权限。",
+      "node": "A",
+      "terminal": "argus_request_evidence trace_id=sse-denied-1 path=/api/chat_stream route=DENIED http_status=200 outcome=COMPLETE async_worker=true model=1 planner=0 executor=0 prometheus=0 loki=0"
+    },
+    {
+      "id": "sse-legacy-shaped-rephrase-1",
+      "route": "ASSET",
+      "path": "/api/chat_stream",
+      "calls": 0,
+      "model": 1,
+      "reply": "lab / RedisSolo / redis-solo 部署在 redis-fixture-lab (host-1)，Prometheus job=redis-exporter instance=redis-uat-1，Loki 未绑定",
+      "node": "A",
+      "terminal": "argus_request_evidence trace_id=sse-legacy-shaped-rephrase-1 path=/api/chat_stream route=ASSET http_status=200 outcome=COMPLETE async_worker=true model=1 planner=0 executor=0 prometheus=0 loki=0",
+      "tasks": [
+        {
+          "source": "WEB",
+          "intent": "ASSET",
+          "scope": "ASSET_READ",
+          "request_bound": "true",
+          "actor_bound": "true",
+          "session_bound": "true",
+          "event_bound": "false",
+          "deployment_bound": "false",
+          "window_bound": "false"
+        },
+        {
+          "source": "WEB",
+          "intent": "ASSET",
+          "scope": "ASSET_READ",
+          "request_bound": "true",
+          "actor_bound": "true",
+          "session_bound": "true",
+          "event_bound": "false",
+          "deployment_bound": "false",
+          "window_bound": "false"
+        }
+      ]
+    },
+    {
+      "id": "sse-cleared-session-1",
+      "route": "CLARIFY",
+      "path": "/api/chat_stream",
+      "calls": 0,
+      "model": 1,
+      "reply": "本会话没有已确认的唯一部署。请明确服务和环境。",
+      "node": "A",
+      "terminal": "argus_request_evidence trace_id=sse-cleared-session-1 path=/api/chat_stream route=CLARIFY http_status=200 outcome=COMPLETE async_worker=true model=1 planner=0 executor=0 prometheus=0 loki=0"
+    },
+    {
+      "id": "sse-ambiguous-anchor-1",
+      "route": "ASSET",
+      "path": "/api/chat_stream",
+      "calls": 0,
+      "model": 0,
+      "reply": "lab / 缓存服务 / redis-1 部署在 redis-fixture-lab (host-1)，Prometheus job=redis-exporter instance=redis-uat-1，Loki 未绑定\nlab / 缓存服务 / redis-2 部署在 redis-fixture-lab (host-1)，Prometheus 未绑定，Loki 未绑定",
+      "node": "A",
+      "terminal": "argus_request_evidence trace_id=sse-ambiguous-anchor-1 path=/api/chat_stream route=ASSET http_status=200 outcome=COMPLETE async_worker=true model=0 planner=0 executor=0 prometheus=0 loki=0",
+      "tasks": [
+        {
+          "source": "WEB",
+          "intent": "ASSET",
+          "scope": "ASSET_READ",
+          "request_bound": "true",
+          "actor_bound": "true",
+          "session_bound": "true",
+          "event_bound": "false",
+          "deployment_bound": "false",
+          "window_bound": "false"
+        }
+      ]
+    },
+    {
+      "id": "sse-cleared-by-ambiguity-1",
+      "route": "CLARIFY",
+      "path": "/api/chat_stream",
+      "calls": 0,
+      "model": 1,
+      "reply": "本会话没有已确认的唯一部署。请明确服务和环境。",
+      "node": "A",
+      "terminal": "argus_request_evidence trace_id=sse-cleared-by-ambiguity-1 path=/api/chat_stream route=CLARIFY http_status=200 outcome=COMPLETE async_worker=true model=1 planner=0 executor=0 prometheus=0 loki=0"
+    },
+    {
+      "id": "sse-stale-anchor-1",
+      "route": "ASSET",
+      "path": "/api/chat_stream",
+      "calls": 0,
+      "model": 0,
+      "reply": "lab / RedisSolo / redis-solo 部署在 redis-fixture-lab (host-1)，Prometheus job=redis-exporter instance=redis-uat-1，Loki 未绑定",
+      "node": "A",
+      "terminal": "argus_request_evidence trace_id=sse-stale-anchor-1 path=/api/chat_stream route=ASSET http_status=200 outcome=COMPLETE async_worker=true model=0 planner=0 executor=0 prometheus=0 loki=0",
+      "tasks": [
+        {
+          "source": "WEB",
+          "intent": "ASSET",
+          "scope": "ASSET_READ",
+          "request_bound": "true",
+          "actor_bound": "true",
+          "session_bound": "true",
+          "event_bound": "false",
+          "deployment_bound": "false",
+          "window_bound": "false"
+        }
+      ]
+    },
+    {
+      "id": "chat-inactive-0",
+      "route": "CLARIFY",
+      "path": "/api/chat",
+      "calls": 0,
+      "model": 1,
+      "reply": "会话里的部署已失效。请重新指定服务和部署。",
+      "node": "A",
+      "terminal": "argus_request_evidence trace_id=chat-inactive-0 path=/api/chat route=CLARIFY http_status=200 outcome=COMPLETE async_worker=false model=1 planner=0 executor=0 prometheus=0 loki=0"
+    },
+    {
+      "id": "sse-inactive-1",
+      "route": "CLARIFY",
+      "path": "/api/chat_stream",
+      "calls": 0,
+      "model": 1,
+      "reply": "会话里的部署已失效。请重新指定服务和部署。",
+      "node": "A",
+      "terminal": "argus_request_evidence trace_id=sse-inactive-1 path=/api/chat_stream route=CLARIFY http_status=200 outcome=COMPLETE async_worker=true model=1 planner=0 executor=0 prometheus=0 loki=0"
+    }
+  ],
+  "alerts": [],
+  "feishu": [],
+  "joint": {},
+  "prometheus": [
+    {
+      "end": "2026-12-20T12:19:32.029Z",
+      "query": "up{job=\"redis-exporter\",instance=\"redis-uat-1\",argus_env=\"lab\"}",
+      "start": "2026-12-20T12:09:32.029Z",
+      "step": 15
+    },
+    {
+      "end": "2026-12-20T12:19:45.377Z",
+      "query": "up{job=\"redis-exporter\",instance=\"redis-uat-1\",argus_env=\"lab\"}",
+      "start": "2026-12-20T12:09:45.377Z",
+      "step": 15
+    }
+  ],
+  "controlEnvironments": [
+    "lab",
+    "shadow"
+  ],
+  "noPublishedPorts": true,
+  "semantic": true,
+  "sharedFocus": false,
+  "sharedChecks": {},
+  "cleanup": "complete"
+}

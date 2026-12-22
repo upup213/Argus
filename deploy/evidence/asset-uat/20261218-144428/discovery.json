@@ -1,0 +1,118 @@
+[
+  {
+    "role": "HOST_AGENT",
+    "host_key_sha256": "713dbdc4c262b14060ff8915d5e8727528b065772869e3761d776fec5147192e"
+  },
+  {
+    "role": "HOST_AGENT",
+    "check": "runtime",
+    "exit": 0,
+    "output": "2026-12-18T06:52:53Z\nbash: line 1: java: command not found\nargus-app-1|eclipse-temurin:17-jre|Up 17 hours|[ADDRESS]:9900->9900/tcp\nargus-log-cli-1|argus-log-cli:1|Up 17 hours|\nargus-loki-1|grafana/loki:3.5.5|Up 42 hours|3100/tcp\nargus-ingest-1|nginx:alpine|Up 42 hours|80/tcp, [ADDRESS]:9443->9443/tcp\nargus-db-1|postgres:16-alpine|Up 43 hours (healthy)|5432/tcp\nargus-prometheus-1|prom/prometheus:v3.5.0|Up 43 hours|[ADDRESS]:9090->9090/tcp\nargus-alertmanager-1|prom/alertmanager:v0.28.1|Up 43 hours|9093/tcp\n"
+  },
+  {
+    "role": "HOST_AGENT",
+    "check": "artifacts",
+    "exit": 0,
+    "output": ""
+  },
+  {
+    "role": "HOST_AGENT",
+    "check": "process_roles",
+    "exit": 0,
+    "output": "      1 dockerd\n      3 docker-proxy\n      1 java\n      1 loki\n      8 postgres\n      1 prometheus\n"
+  },
+  {
+    "role": "HOST_AGENT",
+    "check": "mounts",
+    "exit": 0,
+    "output": "/argus-app-1 /app.jar=/opt/argus/app.jar /ipc=/opt/argus/evidence-cli/ipc \n/argus-log-cli-1 /ipc=/opt/argus/evidence-cli/ipc /worker.py=/opt/argus/evidence-cli/worker.py \n/argus-loki-1 /loki=/var/lib/docker/volumes/argus_logs/_data \n/argus-ingest-1 /etc/nginx/conf.d/default.conf=/opt/argus/push.conf /tls=/opt/argus/tls \n/argus-db-1 /var/lib/postgresql/data=/var/lib/docker/volumes/argus_data/_data \n/argus-prometheus-1 /etc/prometheus/prometheus.yml=/opt/argus/prometheus.yml /etc/prometheus/rules.yml=/opt/argus/rules.yml /prometheus=/var/lib/docker/volumes/argus_metrics/_data \n/argus-alertmanager-1 /etc/alertmanager/token=/opt/argus/token /alertmanager=/var/lib/docker/volumes/argus_alerts/_data /etc/alertmanager/alertmanager.yml=/opt/argus/alertmanager.yml \n"
+  },
+  {
+    "role": "HOST_AGENT",
+    "check": "app_version",
+    "exit": 0,
+    "output": "Picked up JAVA_TOOL_OPTIONS: -Dalerting.analysis.event-only=false\nopenjdk version \"[ADDRESS]\" 2026-11-17\nOpenJDK Runtime Environment Temurin-[ADDRESS]+2 (build [ADDRESS]+2)\nf8ad69c6a2147e91d4da17d89c93fadfacfd162831cf03276b7ff98a62416a9d  /app.jar\npostgres (PostgreSQL) 16.16\nasset_class_entries= []\n"
+  },
+  {
+    "role": "HOST_AGENT",
+    "check": "prometheus_targets",
+    "exit": 0,
+    "output": "[{\"labels\": {\"instance\": \"seckill-01\", \"job\": \"seckill\"}, \"health\": \"up\", \"lastScrape\": \"2026-12-18T06:52:55.702640079Z\"}]\n"
+  },
+  {
+    "role": "HOST_AGENT",
+    "check": "prometheus_sample",
+    "exit": 0,
+    "output": "{\"status\":\"success\",\"data\":{\"resultType\":\"vector\",\"result\":[{\"metric\":{\"__name__\":\"up\",\"instance\":\"seckill-01\",\"job\":\"seckill\"},\"value\":[1797576776.438,\"1\"]}]}}"
+  },
+  {
+    "role": "HOST_AGENT",
+    "check": "loki_streams",
+    "exit": 0,
+    "output": "{\"status\":\"success\",\"data\":[]}\n"
+  },
+  {
+    "role": "HOST_AGENT",
+    "check": "asset_route",
+    "exit": 0,
+    "output": "401"
+  },
+  {
+    "role": "HOST_AGENT",
+    "check": "authenticated_asset_route",
+    "exit": 0,
+    "output": "config_flags {'ALERTING_ENABLED': 'true', 'FEISHU_ENABLED': 'true', 'ALERT_ANALYSIS_ENABLED': 'true'}\nasset_config_keys []\nstatus 500 body {\"code\":500,\"message\":\"internal error\",\"data\":null}\n"
+  },
+  {
+    "role": "HOST_AGENT",
+    "check": "legacy_event_schema",
+    "exit": 0,
+    "output": "{\"source\": \"HOST_AGENT deployed app.jar\", \"entry\": \"BOOT-INF/classes/db/alert-events-schema.sql\", \"sha256\": \"fc4aca27a167c6c2007343f53a5ddd63d97b45a20bad05c9516de8a225564af4\", \"base64\": \"Q1JFQVRFIFRBQkxFIElGIE5PVCBFWElTVFMgYWxlcnRfZXZlbnRzICgNCiAgICBpZCBVVUlEIFBSSU1BUlkgS0VZLA0KICAgIGV2ZW50X2tleSBDSEFSKDY0KSBOT1QgTlVMTCBVTklRVUUsDQogICAgZmluZ2VycHJpbnQgVkFSQ0hBUigyNTUpIE5PVCBOVUxMLA0KICAgIGFsZXJ0X25hbWUgVkFSQ0hBUigyNTUpIE5PVCBOVUxMLA0KICAgIHN0YXR1cyBWQVJDSEFSKDE2KSBOT1QgTlVMTCBDSEVDSyAoc3RhdHVzIElOICgnZmlyaW5nJywgJ3Jlc29sdmVkJykpLA0KICAgIHNldmVyaXR5IFZBUkNIQVIoMzIpLA0KICAgIHN0YXJ0c19hdCBUSU1FU1RBTVBUWiBOT1QgTlVMTCwNCiAgICBlbmRzX2F0IFRJTUVTVEFNUFRaLA0KICAgIGxhYmVscyBKU09OQiBOT1QgTlVMTCBERUZBVUxUICd7fSc6Ompzb25iLA0KICAgIGFubm90YXRpb25zIEpTT05CIE5PVCBOVUxMIERFRkFVTFQgJ3t9Jzo6anNvbmIsDQogICAgZ2VuZXJhdG9yX3VybCBURVhULA0KICAgIGFsZXJ0X3ZhbHVlIFRFWFQsDQogICAgcmVwZWF0X2NvdW50IElOVEVHRVIgTk9UIE5VTEwgREVGQVVMVCAxIENIRUNLIChyZXBlYXRfY291bnQgPiAwKSwNCiAgICBhbmFseXNpc19zdGF0dXMgVkFSQ0hBUigxNikgTk9UIE5VTEwgREVGQVVMVCAncGVuZGluZycNCiAgICAgICAgQ0hFQ0sgKGFuYWx5c2lzX3N0YXR1cyBJTiAoJ3BlbmRpbmcnLCAncnVubmluZycsICdyZXRyeScsICdzdWNjZWVkZWQnLCAnZGVhZCcsICdza2lwcGVkJykpLA0KICAgIGFuYWx5c2lzX2F0dGVtcHRzIElOVEVHRVIgTk9UIE5VTEwgREVGQVVMVCAwIENIRUNLIChhbmFseXNpc19hdHRlbXB0cyA+PSAwKSwNCiAgICBuZXh0X2F0dGVtcHRfYXQgVElNRVNUQU1QVFosDQogICAgcHJvY2Vzc2luZ19zdGFydGVkX2F0IFRJTUVTVEFNUFRaLA0KICAgIGFuYWx5c2lzX3JlcG9ydCBURVhULA0KICAgIGFuYWx5c2lzX2Vycm9yIFZBUkNIQVIoMTAyNCksDQogICAgZmlyc3RfcmVjZWl2ZWRfYXQgVElNRVNUQU1QVFogTk9UIE5VTEwsDQogICAgbGFzdF9yZWNlaXZlZF9hdCBUSU1FU1RBTVBUWiBOT1QgTlVMTCwNCiAgICBjcmVhdGVkX2F0IFRJTUVTVEFNUFRaIE5PVCBOVUxMIERFRkFVTFQgQ1VSUkVOVF9USU1FU1RBTVAsDQogICAgdXBkYXRlZF9hdCBUSU1FU1RBTVBUWiBOT1QgTlVMTCBERUZBVUxUIENVUlJFTlRfVElNRVNUQU1QDQopOw0KDQpBTFRFUiBUQUJMRSBhbGVydF9ldmVudHMgQUREIENPTFVNTiBJRiBOT1QgRVhJU1RTIGFuYWx5c2lzX3N0YXR1cyBWQVJDSEFSKDE2KSBOT1QgTlVMTCBERUZBVUxUICdwZW5kaW5nJzsNCkFMVEVSIFRBQkxFIGFsZXJ0X2V2ZW50cyBBREQgQ09MVU1OIElGIE5PVCBFWElTVFMgYW5hbHlzaXNfYXR0ZW1wdHMgSU5URUdFUiBOT1QgTlVMTCBERUZBVUxUIDA7DQpBTFRFUiBUQUJMRSBhbGVydF9ldmVudHMgQUREIENPTFVNTiBJRiBOT1QgRVhJU1RTIG5leHRfYXR0ZW1wdF9hdCBUSU1FU1RBTVBUWjsNCkFMVEVSIFRBQkxFIGFsZXJ0X2V2ZW50cyBBREQgQ09MVU1OIElGIE5PVCBFWElTVFMgcHJvY2Vzc2luZ19zdGFydGVkX2F0IFRJTUVTVEFNUFRaOw0KQUxURVIgVEFCTEUgYWxlcnRfZXZlbnRzIEFERCBDT0xVTU4gSUYgTk9UIEVYSVNUUyBhbmFseXNpc19yZXBvcnQgVEVYVDsNCkFMVEVSIFRBQkxFIGFsZXJ0X2V2ZW50cyBBREQgQ09MVU1OIElGIE5PVCBFWElTVFMgYW5hbHlzaXNfZXJyb3IgVkFSQ0hBUigxMDI0KTsNCg0KQ1JFQVRFIElOREVYIElGIE5PVCBFWElTVFMgaWR4X2FsZXJ0X2V2ZW50c19zdGF0dXNfbGFzdF9yZWNlaXZlZA0KICAgIE9OIGFsZXJ0X2V2ZW50cyAoc3RhdHVzLCBsYXN0X3JlY2VpdmVkX2F0IERFU0MpOw0KQ1JFQVRFIElOREVYIElGIE5PVCBFWElTVFMgaWR4X2FsZXJ0X2V2ZW50c19hbGVydF9uYW1lX3N0YXJ0ZWQNCiAgICBPTiBhbGVydF9ldmVudHMgKGFsZXJ0X25hbWUsIHN0YXJ0c19hdCBERVNDKTsNCkNSRUFURSBJTkRFWCBJRiBOT1QgRVhJU1RTIGlkeF9hbGVydF9ldmVudHNfYW5hbHlzaXNfcXVldWUNCiAgICBPTiBhbGVydF9ldmVudHMgKGFuYWx5c2lzX3N0YXR1cywgbmV4dF9hdHRlbXB0X2F0LCBjcmVhdGVkX2F0KTsNCg0KQ1JFQVRFIFRBQkxFIElGIE5PVCBFWElTVFMgYWxlcnRfdHJhY2Vfc3RlcHMgKA0KICAgIHNlcXVlbmNlX2lkIEJJR1NFUklBTCBQUklNQVJZIEtFWSwNCiAgICBldmVudF9pZCBVVUlEIE5PVCBOVUxMIFJFRkVSRU5DRVMgYWxlcnRfZXZlbnRzKGlkKSBPTiBERUxFVEUgQ0FTQ0FERSwNCiAgICByZWNvcmRlZF9hdCBUSU1FU1RBTVBUWiBOT1QgTlVMTCBERUZBVUxUIGNsb2NrX3RpbWVzdGFtcCgpLA0KICAgIGF0dGVtcHQgSU5URUdFUiBOT1QgTlVMTCwNCiAgICByb3VuZF9ubyBJTlRFR0VSIE5PVCBOVUxMLA0KICAgIHN0YWdlIFRFWFQgTk9UIE5VTEwsDQogICAgb3V0Y29tZSBURVhUIE5PVCBOVUxMLA0KICAgIGVsYXBzZWRfbXMgQklHSU5UIE5PVCBOVUxMLA0KICAgIGRldGFpbCBURVhUIE5PVCBOVUxMDQopOw0KQ1JFQVRFIElOREVYIElGIE5PVCBFWElTVFMgaWR4X2FsZXJ0X3N0ZXBzX2V2ZW50IE9OIGFsZXJ0X3RyYWNlX3N0ZXBzKGV2ZW50X2lkLCBzZXF1ZW5jZV9pZCk7DQoNCkNSRUFURSBUQUJMRSBJRiBOT1QgRVhJU1RTIGluY2lkZW50X21lbWJlcnMgKA0KICAgIGV2ZW50X2lkIFVVSUQgUFJJTUFSWSBLRVkgUkVGRVJFTkNFUyBhbGVydF9ldmVudHMoaWQpLA0KICAgIHJvb3RfaWQgVVVJRCBOT1QgTlVMTCBSRUZFUkVOQ0VTIGFsZXJ0X2V2ZW50cyhpZCksDQogICAgQ0hFQ0sgKGV2ZW50X2lkIDw+IHJvb3RfaWQpDQopOw0KQ1JFQVRFIElOREVYIElGIE5PVCBFWElTVFMgaW5jaWRlbnRfcm9vdF9pZHggT04gaW5jaWRlbnRfbWVtYmVycyhyb290X2lkKTsNCg0KQ1JFQVRFIFRBQkxFIElGIE5PVCBFWElTVFMgaW5jaWRlbnRfaGlzdG9yeSAoDQogICAgcm9vdF9pZCBVVUlEIE5PVCBOVUxMIFJFRkVSRU5DRVMgYWxlcnRfZXZlbnRzKGlkKSwNCiAgICB2ZXJzaW9uIElOVEVHRVIgTk9UIE5VTEwgQ0hFQ0sgKHZlcnNpb24gPiAwKSwNCiAgICByZWNvcmRlZF9hdCBUSU1FU1RBTVBUWiBOT1QgTlVMTCBERUZBVUxUIGNsb2NrX3RpbWVzdGFtcCgpLA0KICAgIGFjdG9yIFRFWFQgTk9UIE5VTEwsDQogICAgcmVhc29uIFRFWFQgTk9UIE5VTEwsDQogICAgYWN0aW9uIFRFWFQgTk9UIE5VTEwgQ0hFQ0sgKGFjdGlvbiBJTiAoJ0NPTkZJUk0nLCdDT1JSRUNUJywnUkVWT0tFJywnTUVSR0UnLCdTUExJVCcpKSwNCiAgICBtZW1iZXJfaWQgVVVJRCBSRUZFUkVOQ0VTIGFsZXJ0X2V2ZW50cyhpZCksDQogICAgZXJyb3JfY29kZSBURVhULA0KICAgIGNhdXNlIFRFWFQsDQogICAgYXBwbGllc193aGVuIFRFWFQsDQogICAgcmVtZWR5IFRFWFQsDQogICAgdmVyaWZpY2F0aW9uIFRFWFQsDQogICAgUFJJTUFSWSBLRVkocm9vdF9pZCwgdmVyc2lvbikNCik7DQoNCkNSRUFURSBPUiBSRVBMQUNFIFZJRVcgaW5jaWRlbnRfc2NvcGUgQVMNClNFTEVDVCBlLmlkLCBlLnN0YXJ0c19hdCwgZS5hbGVydF9uYW1lLA0KICAgICAgIGNvYWxlc2NlKG51bGxpZih0cmltKGxhYmVscy0+PidzZXJ2aWNlJyksJycpLCBudWxsaWYodHJpbShsYWJlbHMtPj4nam9iJyksJycpKSBBUyBzZXJ2aWNlLA0KICAgICAgIGNvYWxlc2NlKG51bGxpZih0cmltKGxhYmVscy0+PidlbnZpcm9ubWVudCcpLCcnKSwgbnVsbGlmKHRyaW0obGFiZWxzLT4+J2VudicpLCcnKSkgQVMgZW52aXJvbm1lbnQsDQogICAgICAgbG93ZXIodHJpbShjb2FsZXNjZShsYWJlbHMtPj4nZHJpbGwnLCdmYWxzZScpKSkgPD4gJ2ZhbHNlJw0KICAgICAgICAgICBPUiBsb3dlcih0cmltKGNvYWxlc2NlKGFubm90YXRpb25zLT4+J2RyaWxsJywnZmFsc2UnKSkpIDw+ICdmYWxzZScgQVMgZHJpbGwsDQogICAgICAgY29hbGVzY2UobS5yb290X2lkLGUuaWQpIEFTIHJvb3RfaWQNCkZST00gYWxlcnRfZXZlbnRzIGUgTEVGVCBKT0lOIGluY2lkZW50X21lbWJlcnMgbSBPTiBtLmV2ZW50X2lkPWUuaWQ7DQoNCkNSRUFURSBUQUJMRSBJRiBOT1QgRVhJU1RTIGZlaXNodV9jaGFubmVscyAoDQogICAgY2hhdF9pZCBURVhUIFBSSU1BUlkgS0VZLA0KICAgIGVuYWJsZWRfYXQgVElNRVNUQU1QVFogTk9UIE5VTEwgREVGQVVMVCBjbG9ja190aW1lc3RhbXAoKQ0KKTsNCkNSRUFURSBJTkRFWCBJRiBOT1QgRVhJU1RTIGFsZXJ0X2V2ZW50c19yZWNlaXZlZCBPTiBhbGVydF9ldmVudHMoZmlyc3RfcmVjZWl2ZWRfYXQpOw0KQ1JFQVRFIFRBQkxFIElGIE5PVCBFWElTVFMgZmVpc2h1X291dGJveCAoDQogICAgaWQgVVVJRCBQUklNQVJZIEtFWSBERUZBVUxUIGdlbl9yYW5kb21fdXVpZCgpLA0KICAgIGNoYXRfaWQgVEVYVCBOT1QgTlVMTCwNCiAgICBldmVudF9pZCBVVUlEIFJFRkVSRU5DRVMgYWxlcnRfZXZlbnRzKGlkKSBPTiBERUxFVEUgQ0FTQ0FERSwNCiAgICBraW5kIFRFWFQgTk9UIE5VTEwsDQogICAgZGVkdXAgVEVYVCBOT1QgTlVMTCwNCiAgICByZXBseSBURVhULA0KICAgIGNyZWF0ZWRfYXQgVElNRVNUQU1QVFogTk9UIE5VTEwgREVGQVVMVCBjbG9ja190aW1lc3RhbXAoKSwNCiAgICBkdWUgVElNRVNUQU1QVFogTk9UIE5VTEwgREVGQVVMVCBjbG9ja190aW1lc3RhbXAoKSwNCiAgICBhdHRlbXB0cyBJTlRFR0VSIE5PVCBOVUxMIERFRkFVTFQgMCwNCiAgICBzZW50X2F0IFRJTUVTVEFNUFRaLA0KICAgIFVOSVFVRShjaGF0X2lkLGRlZHVwKQ0KKTsNCkNSRUFURSBJTkRFWCBJRiBOT1QgRVhJU1RTIGZlaXNodV9kdWUgT04gZmVpc2h1X291dGJveChjaGF0X2lkLGR1ZSkgV0hFUkUgc2VudF9hdCBJUyBOVUxMOw0KQ1JFQVRFIFRBQkxFIElGIE5PVCBFWElTVFMgZmVpc2h1X2FjdGlvbnMgKA0KICAgIG1lc3NhZ2VfaWQgVEVYVCBQUklNQVJZIEtFWSwNCiAgICBhY3RvciBURVhUIE5PVCBOVUxMLA0KICAgIGV2ZW50X2lkIFVVSUQsDQogICAgY29tbWFuZCBURVhUIE5PVCBOVUxMLA0KICAgIG91dGNvbWUgVEVYVCBOT1QgTlVMTCwNCiAgICByZWNvcmRlZF9hdCBUSU1FU1RBTVBUWiBOT1QgTlVMTCBERUZBVUxUIGNsb2NrX3RpbWVzdGFtcCgpDQopOw0K\"}\n"
+  },
+  {
+    "role": "HOST_AGENT",
+    "check": "loki_72h",
+    "exit": 0,
+    "output": "{\"start_ns\": 1797317577985088172, \"end_ns\": 1797576777985088172, \"series\": {\"status\": \"success\", \"data\": [{\"job\": \"seckill\", \"service_name\": \"seckill-app\", \"stream\": \"stdout\", \"instance\": \"seckill-01\"}]}}\n{\"status\": \"success\", \"streams\": [{\"labels\": {\"detected_level\": \"unknown\", \"instance\": \"seckill-01\", \"job\": \"seckill\", \"service_name\": \"seckill-app\", \"stream\": \"stdout\"}, \"timestamps\": [\"1797560355359625711\"], \"count\": 1}]}\n"
+  },
+  {
+    "role": "HOST_SERVICE",
+    "host_key_sha256": "36209dfabf79c6d5b76edddb53ad42c1e5e41b24b865156a94b2c4fcad2583c9"
+  },
+  {
+    "role": "HOST_SERVICE",
+    "check": "runtime",
+    "exit": 0,
+    "output": "2026-12-18T06:52:59Z\nbash: line 1: java: command not found\nargus-alloy|grafana/alloy:v1.10.2|Up 42 hours|\nseckill-app|seckill-app:1.0.0|Up 46 hours (healthy)|[ADDRESS]:8080->8080/tcp, [::]:8080->8080/tcp\nseckill-redis|redis:7-alpine|Up 4 days (healthy)|[ADDRESS]:6379->6379/tcp\nseckill-rabbitmq|rabbitmq:3-management|Up 4 days (healthy)|4369/tcp, 5671/tcp, 15671/tcp, 15691-15692/tcp, 25672/tcp, [ADDRESS]:5672->5672/tcp, [ADDRESS]:15672->15672/tcp, [::]:15672->15672/tcp\nseckill-mysql|mysql:8.0|Up 4 days (healthy)|[ADDRESS]:3306->3306/tcp, 33060/tcp\n"
+  },
+  {
+    "role": "HOST_SERVICE",
+    "check": "artifacts",
+    "exit": 0,
+    "output": ""
+  },
+  {
+    "role": "HOST_SERVICE",
+    "check": "process_roles",
+    "exit": 0,
+    "output": "      1 alloy\n      1 dockerd\n      7 docker-proxy\n      1 java\n"
+  },
+  {
+    "role": "HOST_SERVICE",
+    "check": "mounts",
+    "exit": 0,
+    "output": "/argus-alloy /tls=/opt/argus-logs/tls /logs/app-json.log=/var/lib/docker/containers/f2b03dc57a6b24954efef9f5be16217a5e35aa0467affca296444ab77900417e/f2b03dc57a6b24954efef9f5be16217a5e35aa0467affca296444ab77900417e-json.log /etc/alloy/config.alloy=/opt/argus-logs/config.alloy /var/lib/alloy=/var/lib/docker/volumes/argus-positions/_data \n/seckill-app \n/seckill-redis /data=/var/lib/docker/volumes/seckill-lab_redis-data/_data \n/seckill-rabbitmq /var/lib/rabbitmq=/var/lib/docker/volumes/seckill-lab_rabbitmq-data/_data \n/seckill-mysql /docker-entrypoint-initdb.d/01-schema.sql=/opt/seckill-lab/sql/schema.sql /docker-entrypoint-initdb.d/02-init-data.sql=/opt/seckill-lab/sql/init-data.sql /docker-entrypoint-initdb.d/03-load-test-users.sql=/opt/seckill-lab/sql/load-test-users.sql /var/lib/mysql=/var/lib/docker/volumes/seckill-lab_mysql-data/_data \n"
+  },
+  {
+    "role": "HOST_SERVICE",
+    "check": "business_health",
+    "exit": 0,
+    "output": "{\"status\":\"UP\",\"components\":{\"db\":{\"status\":\"UP\",\"details\":{\"database\":\"MySQL\",\"validationQuery\":\"isValid()\"}},\"diskSpace\":{\"status\":\"UP\",\"details\":{\"total\":41882943488,\"free\":18954760192,\"threshold\":10485760,\"path\":\"/app/.\",\"exists\":true}},\"ping\":{\"status\":\"UP\"},\"rabbit\":{\"status\":\"UP\",\"details\":{\"version\":\"3.9.11\"}},\"redis\":{\"status\":\"UP\",\"details\":{\"version\":\"7.4.12\"}},\"ssl\":{\"status\":\"UP\",\"details\":{\"validChains\":[],\"invalidChains\":[]}}}}"
+  },
+  {
+    "role": "HOST_SERVICE",
+    "check": "business_image",
+    "exit": 0,
+    "output": "/seckill-app image=sha256:301ddf08eb16303f288e840759be84d993d4b993f4c7007fbef763131308a987 started=2026-12-16T09:10:16.169063307Z health=healthy\n6099e7fac3a26305b5fa5578c73d0da348f4aaabae7e0a99404405f9a3dcf79a  /app/app.jar\n"
+  }
+]

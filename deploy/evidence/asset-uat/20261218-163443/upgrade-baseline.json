@@ -1,0 +1,138 @@
+{
+  "event_id": "5bcb4670-2918-439d-b555-4dc96d8bfea6",
+  "event": {
+    "id": "5bcb4670-2918-439d-b555-4dc96d8bfea6",
+    "fingerprint": "54c18a1d592cc944036e2a4b9a3491895e5d299d131ada55a4fc956152e2a902",
+    "alertName": "JointMigrationSentinel",
+    "status": "firing",
+    "severity": null,
+    "startsAt": "2026-12-18T08:42:09.221708Z",
+    "endsAt": null,
+    "labelsJson": "{\"drill\": \"true\", \"instance\": \"fixture-01\", \"alertname\": \"JointMigrationSentinel\"}",
+    "annotationsJson": "{\"summary\": \"local isolated database migration sentinel\"}",
+    "repeatCount": 1,
+    "firstReceivedAt": "2026-12-18T08:42:09.354791Z",
+    "lastReceivedAt": "2026-12-18T08:42:09.354791Z",
+    "analysisStatus": "skipped",
+    "analysisAttempts": 0,
+    "analysisReport": null,
+    "analysisError": null
+  },
+  "assets": {
+    "app-dep": {
+      "revision": 6,
+      "since": "2026-12-18T08:42:09.205992Z",
+      "asset": {
+        "id": "app-dep",
+        "kind": "DEPLOYMENT",
+        "name": "app-dep",
+        "active": true,
+        "aliases": null,
+        "host": "app-host",
+        "service": "svc-app",
+        "prometheus": {
+          "job": "old",
+          "instance": "old-1",
+          "serviceName": null
+        },
+        "loki": {
+          "job": "seckill",
+          "instance": "seckill-01",
+          "serviceName": "seckill-app"
+        }
+      }
+    },
+    "app-host": {
+      "revision": 1,
+      "since": "2026-12-18T08:42:09.118238Z",
+      "asset": {
+        "id": "app-host",
+        "kind": "HOST",
+        "name": "app-host",
+        "active": true,
+        "aliases": null,
+        "host": null,
+        "service": null,
+        "prometheus": null,
+        "loki": null
+      }
+    },
+    "db-dep": {
+      "revision": 7,
+      "since": "2026-12-18T08:42:09.217462Z",
+      "asset": {
+        "id": "db-dep",
+        "kind": "DEPLOYMENT",
+        "name": "db-dep",
+        "active": true,
+        "aliases": null,
+        "host": "db-host-old",
+        "service": "svc-db",
+        "prometheus": null,
+        "loki": null
+      }
+    },
+    "db-host-new": {
+      "revision": 3,
+      "since": "2026-12-18T08:42:09.157112Z",
+      "asset": {
+        "id": "db-host-new",
+        "kind": "HOST",
+        "name": "db-host-new",
+        "active": true,
+        "aliases": null,
+        "host": null,
+        "service": null,
+        "prometheus": null,
+        "loki": null
+      }
+    },
+    "db-host-old": {
+      "revision": 2,
+      "since": "2026-12-18T08:42:09.145888Z",
+      "asset": {
+        "id": "db-host-old",
+        "kind": "HOST",
+        "name": "db-host-old",
+        "active": true,
+        "aliases": null,
+        "host": null,
+        "service": null,
+        "prometheus": null,
+        "loki": null
+      }
+    },
+    "svc-app": {
+      "revision": 4,
+      "since": "2026-12-18T08:42:09.167120Z",
+      "asset": {
+        "id": "svc-app",
+        "kind": "SERVICE",
+        "name": "svc-app",
+        "active": true,
+        "aliases": [
+          "joint-app"
+        ],
+        "host": null,
+        "service": null,
+        "prometheus": null,
+        "loki": null
+      }
+    },
+    "svc-db": {
+      "revision": 5,
+      "since": "2026-12-18T08:42:09.178360Z",
+      "asset": {
+        "id": "svc-db",
+        "kind": "SERVICE",
+        "name": "svc-db",
+        "active": true,
+        "aliases": null,
+        "host": null,
+        "service": null,
+        "prometheus": null,
+        "loki": null
+      }
+    }
+  }
+}

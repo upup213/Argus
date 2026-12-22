@@ -18,9 +18,33 @@ import java.util.Optional;
  */
 @Slf4j
 @Service
+@org.springframework.boot.autoconfigure.condition.ConditionalOnProperty(
+        name = "session.store", havingValue = "redis", matchIfMissing = true)
 public class RedisSessionStore implements SessionStore {
 
     private static final String SESSION_KEY_PREFIX = "argus:session:";
+    private static final String FOCUS_KEY_PREFIX = "argus:web-focus:v1:";
+    private static final org.springframework.data.redis.core.script.RedisScript<Long> REPLACE_FOCUS =
+            org.springframework.data.redis.core.script.RedisScript.of("""
+                    local current = redis.call('GET', KEYS[1]) or ''
+                    if current ~= ARGV[1] then return 0 end
+                    redis.call('PSETEX', KEYS[1], ARGV[3], ARGV[2])
+                    return 1
+                    """, Long.class);
+
+    public String readFocus(String key) {
+        return redisTemplate.opsForValue().get(FOCUS_KEY_PREFIX + key);
+    }
+
+    public void writeFocus(String key, String value, Duration lifetime) {
+        redisTemplate.opsForValue().set(FOCUS_KEY_PREFIX + key, value, lifetime);
+    }
+
+    public boolean replaceFocus(String key, String expected, String value, Duration lifetime) {
+        return Long.valueOf(1).equals(redisTemplate.execute(REPLACE_FOCUS, List.of(FOCUS_KEY_PREFIX + key),
+                expected, value, Long.toString(lifetime.toMillis())));
+    }
+
 
     private final StringRedisTemplate redisTemplate;
     private final ObjectMapper objectMapper;

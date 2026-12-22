@@ -1,0 +1,8 @@
+{
+  "time": "2026-12-18T11:14:27.496339700Z",
+  "detail": "all assertions passed",
+  "id": "CODE-06",
+  "evidence": "requests.jsonl",
+  "result": "PASS",
+  "environment": "local-isolated"
+}

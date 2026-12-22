@@ -23,7 +23,6 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.UUID;
 import java.util.stream.Stream;
 
 /**
@@ -50,6 +49,9 @@ public class VectorIndexService {
 
     @Autowired
     private MilvusProperties milvusProperties;
+
+    @Autowired
+    private UploadVersions uploadVersions;
 
     @Value("${file.upload.path}")
     private String uploadPath;
@@ -152,6 +154,23 @@ public class VectorIndexService {
      */
     public void indexSingleFile(String filePath) throws Exception {
         Path path = Paths.get(filePath).normalize();
+        writeFile(path,path,buildNormalizedPath(path.toString()),false);
+    }
+
+    public void indexUpload(String name,String taskId) throws Exception {
+        if (!uploadVersions.pending(name,taskId)) throw new IllegalStateException("Upload was superseded");
+        String source=uploadVersions.beginWrite();
+        try {
+            Path logical=Paths.get(uploadPath).toAbsolutePath().normalize().resolve(name);
+            writeFile(uploadVersions.draft(taskId),logical,source,true);
+            if (!uploadVersions.publish(name,taskId,source)) {
+                throw new IllegalStateException("Upload was superseded by a newer submission");
+            }
+        } finally { uploadVersions.endWrite(source); }
+    }
+
+    private void writeFile(Path path, Path logical, String source, boolean versioned) throws Exception {
+        String filePath=logical.toString();
         File file = path.toFile();
 
         if (!file.exists() || !file.isFile()) {
@@ -172,15 +191,14 @@ public class VectorIndexService {
         String content = Files.readString(path);
         logger.info("读取文件: {}, 内容长度: {} 字符", path, content.length());
 
-        // 2. 删除该文件的旧数据（如果存在）
-        deleteExistingData(path.toString());
-
         // 3. 文档分片（章节->段落(包含重叠)）
-        List<DocumentChunk> chunks = chunkService.chunkDocument(content, path.toString());
+        List<DocumentChunk> chunks = chunkService.chunkDocument(content, filePath);
         logger.info("文档分片完成: {} -> {} 个分片", filePath, chunks.size());
 
         if (chunks.isEmpty()) {
-            logger.warn("文档分片为空，跳过索引: {}", filePath);
+            if (versioned) throw new IllegalArgumentException("Upload contains no indexable text");
+            deleteExistingData(path.toString());
+            logger.warn("文档分片为空，已清理旧索引: {}", filePath);
             return;
         }
 
@@ -203,7 +221,11 @@ public class VectorIndexService {
         }
 
         // 5. Load collection ONCE per file (from config)
-        vectorRepository.loadCollectionOnce(milvusProperties.getCollectionName());
+        if (versioned) vectorRepository.loadForPublication(milvusProperties.getCollectionName());
+        else vectorRepository.loadCollectionOnce(milvusProperties.getCollectionName());
+
+        // 向量化和集合加载成功后才允许清理旧分片。
+        if (!versioned) deleteExistingData(path.toString());
 
         // 6. BATCH INSERT: partition rows, call insertBatch per batch
         final int totalChunks = chunks.size();
@@ -221,17 +243,16 @@ public class VectorIndexService {
                 DocumentChunk chunk = chunks.get(j);
                 List<Float> vector = allVectors.get(j);
 
-                String normalizedPath = buildNormalizedPath(path.toString());
-                String id = UUID.nameUUIDFromBytes((normalizedPath + "_" + j).getBytes()).toString();
+                String id = VectorRepository.generateId(source,j);
                 ids.add(id);
                 contents.add(chunk.getContent());
                 vectors.add(vector);
 
                 // Dual-write: set BOTH source column AND metadata["_source"] for backward compat
                 JsonObject metaJson = VectorRepository.GSON.toJsonTree(
-                        buildMetadataForChunk(chunk, path, totalChunks)).getAsJsonObject();
+                        buildMetadataForChunk(chunk, logical, totalChunks)).getAsJsonObject();
                 metadataList.add(metaJson);
-                sources.add(normalizedPath);
+                sources.add(source);
             }
 
             List<InsertParam.Field> fields = new ArrayList<>();
@@ -241,7 +262,8 @@ public class VectorIndexService {
             fields.add(new InsertParam.Field("metadata", metadataList));
             fields.add(new InsertParam.Field("source", sources));
 
-            vectorRepository.insertBatch(milvusProperties.getCollectionName(), fields);
+            long inserted=vectorRepository.insertBatch(milvusProperties.getCollectionName(), fields);
+            if (versioned && inserted!=end-i) throw new IllegalStateException("Incomplete vector batch");
         }
 
         logger.info("文件索引完成: {}, 共 {} 个分片", filePath, chunks.size());

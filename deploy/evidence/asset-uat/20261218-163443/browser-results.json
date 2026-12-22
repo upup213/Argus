@@ -1,0 +1,57 @@
+{
+  "browser_version": "158.0.8127.108",
+  "passed_steps": [
+    "browser-dependency-workflow"
+  ],
+  "requests": [
+    {
+      "path": "/assets-admin.html",
+      "query": "",
+      "status": 200,
+      "method": "GET",
+      "request_id": "joint-ui-7223d13310834349af049706e33f4614"
+    },
+    {
+      "path": "/api/assets/imports/preview",
+      "query": "env=joint",
+      "status": 200,
+      "method": "POST",
+      "request_id": "joint-ui-2bf8512a97b145adb02c026c00936673"
+    },
+    {
+      "path": "/api/assets/candidates/batch",
+      "query": "env=joint",
+      "status": 200,
+      "method": "POST",
+      "request_id": "joint-ui-5a0e17742480412fac3a67f9e1db0c6d"
+    },
+    {
+      "path": "/api/assets/dependencies",
+      "query": "env=joint&service=svc-app",
+      "status": 200,
+      "method": "GET",
+      "request_id": "joint-ui-b8c06f423d764524ae11807fde9463a2"
+    },
+    {
+      "path": "/api/assets/candidates/review-batch",
+      "query": "env=joint&approve=true",
+      "status": 200,
+      "method": "POST",
+      "request_id": "joint-ui-aaf98e379fb54dcbbc3a5676ac12447b"
+    },
+    {
+      "path": "/api/assets/dependencies",
+      "query": "env=joint&service=svc-app",
+      "status": 200,
+      "method": "GET",
+      "request_id": "joint-ui-affe9b0e8676443dae670656846b1742"
+    },
+    {
+      "path": "/api/assets",
+      "query": "env=joint",
+      "status": 200,
+      "method": "GET",
+      "request_id": "joint-ui-b83968ce0a12439d8f12dd1ff7688da0"
+    }
+  ]
+}

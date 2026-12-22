@@ -39,6 +39,7 @@ public class VectorRepository {
     public static final Gson GSON = new Gson();
 
     @Autowired
+    @org.springframework.context.annotation.Lazy
     private MilvusServiceClient client;
 
     @Autowired
@@ -54,7 +55,11 @@ public class VectorRepository {
     /**
      * 加载集合（容忍 status=0 或 status=65535「已加载」）。
      */
-    public void loadCollectionOnce(String collectionName) {
+    public void loadCollectionOnce(String collectionName) { loadCollection(collectionName,false); }
+
+    public void loadForPublication(String collectionName) { loadCollection(collectionName,true); }
+
+    private void loadCollection(String collectionName, boolean strict) {
         Timer.Sample sample = Timer.start(meterRegistry);
         Counter c = meterRegistry.counter("argus.milvus.ops", "op", "load");
         try {
@@ -64,6 +69,7 @@ public class VectorRepository {
                     .build()
             );
             if (resp.getStatus() != 0 && resp.getStatus() != MilvusConstants.MILVUS_LOADED_STATUS) {
+                if (strict) throw new IllegalStateException("Vector collection could not be loaded");
                 logger.warn("加载 collection 失败: {}", resp.getMessage());
             }
         } finally {
@@ -134,6 +140,14 @@ public class VectorRepository {
         }
     }
 
+    public void deleteUploadVersion(String collectionName,String source) {
+        if (!org.example.service.UploadVersions.isVersionSource(source))
+            throw new IllegalArgumentException("Invalid version source");
+        var response=client.delete(DeleteParam.newBuilder().withCollectionName(collectionName)
+                .withExpr("source == \""+source+"\"").build());
+        if (response.getStatus()!=0) throw new IllegalStateException("Version deletion failed");
+    }
+
     // ------------------------------------------------------------------
     // Search
     // ------------------------------------------------------------------
@@ -143,7 +157,13 @@ public class VectorRepository {
      */
     public R<SearchResults> search(String collectionName, List<Float> queryVector,
                                     int topK, List<String> outFields, String nprobeJson) {
-        SearchParam searchParam = SearchParam.newBuilder()
+        return search(collectionName,queryVector,topK,outFields,nprobeJson,null);
+    }
+
+    public R<SearchResults> search(String collectionName, List<Float> queryVector,
+                                   int topK, List<String> outFields, String nprobeJson,
+                                   org.example.service.UploadVersions.Visibility visibility) {
+        var builder = SearchParam.newBuilder()
                 .withCollectionName(collectionName)
                 .withVectorFieldName("vector")
                 .withVectors(List.of(queryVector))
@@ -151,7 +171,9 @@ public class VectorRepository {
                 .withMetricType(io.milvus.param.MetricType.COSINE)
                 .withOutFields(outFields)
                 .withParams(nprobeJson)
-                .build();
+                .withExpr(uploadVisibility(visibility));
+        if (visibility!=null) builder.withConsistencyLevel(io.milvus.common.clientenum.ConsistencyLevelEnum.STRONG);
+        SearchParam searchParam=builder.build();
 
         Timer.Sample sample = Timer.start(meterRegistry);
         Counter c = meterRegistry.counter("argus.milvus.ops", "op", "search");
@@ -163,6 +185,18 @@ public class VectorRepository {
                     .register(meterRegistry));
             c.increment();
         }
+    }
+
+    static String uploadVisibility(org.example.service.UploadVersions.Visibility visibility) {
+        String legacy="not (source like \""+org.example.service.UploadVersions.SOURCE_PREFIX+"%\")";
+        if (visibility==null || visibility.activeSources().isEmpty()) return legacy;
+        return "(("+legacy+" and source not in "+sourceList(visibility.replacedLegacySources())+")"
+                +" or source in "+sourceList(visibility.activeSources())+")";
+    }
+
+    private static String sourceList(List<String> values) {
+        return values.stream().map(s -> "\""+escapeExprString(s)+"\"")
+                .collect(java.util.stream.Collectors.joining(",","[","]"));
     }
 
     // ------------------------------------------------------------------

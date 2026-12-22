@@ -1,0 +1,8 @@
+{
+  "container_absent": true,
+  "database_present_at_check": true,
+  "database_connections": 0,
+  "drop_exit_code": 0,
+  "database_removed": true,
+  "formal_jar": "3b93ed195e5a0e4d87479f4dc998f7b289481a6667ef300884f4ff9b1766a6fc"
+}

@@ -1,0 +1,581 @@
+{
+  "status": "PASS",
+  "cases": [
+    "existing manuals: keyword available and vector reports missing index",
+    "partial backfill, stale-generation rejection, retry and unchanged published state",
+    "warmed caches on both instances reject superseded and withdrawn versions",
+    "index revision compatibility, same-version rebuild and rollback to historical manual"
+  ],
+  "candidateSha256": "9a0e6166ba25b59d1ee9c6664edb89c8aa9e8b9a8d7dd3f79b036ef49b94c328",
+  "modelSha256": "1b226e2802dbb772b5fc32a58f103ca1804ef7501331012de126ab22f67475ef",
+  "cleanupVerified": true,
+  "chineseEvaluation": {
+    "summary": {
+      "bm25": {
+        "all": {
+          "queries": 16,
+          "hit1": 11,
+          "hit3": 13
+        },
+        "\u6539\u8ff0": {
+          "queries": 8,
+          "hit1": 3,
+          "hit3": 5
+        },
+        "\u672f\u8bed": {
+          "queries": 8,
+          "hit1": 8,
+          "hit3": 8
+        }
+      },
+      "vector": {
+        "all": {
+          "queries": 16,
+          "hit1": 10,
+          "hit3": 13
+        },
+        "\u6539\u8ff0": {
+          "queries": 8,
+          "hit1": 2,
+          "hit3": 5
+        },
+        "\u672f\u8bed": {
+          "queries": 8,
+          "hit1": 8,
+          "hit3": 8
+        }
+      },
+      "hybrid": {
+        "all": {
+          "queries": 16,
+          "hit1": 13,
+          "hit3": 13
+        },
+        "\u6539\u8ff0": {
+          "queries": 8,
+          "hit1": 5,
+          "hit3": 5
+        },
+        "\u672f\u8bed": {
+          "queries": 8,
+          "hit1": 8,
+          "hit3": 8
+        }
+      }
+    },
+    "queries": {
+      "bm25": [
+        {
+          "target": "db-pool",
+          "query": "\u6570\u636e\u5e93\u8fde\u63a5\u6c60\u8017\u5c3d\u600e\u4e48\u67e5 HikariCP Pending",
+          "group": "\u672f\u8bed",
+          "returned": [
+            "db-pool",
+            "redis-latency",
+            "db-lock"
+          ],
+          "rank": 1
+        },
+        {
+          "target": "db-pool",
+          "query": "\u62ff\u4e0d\u5230\u6570\u636e\u5e93\u8fde\u63a5\uff0c\u4e1a\u52a1\u7ebf\u7a0b\u90fd\u5728\u7b49",
+          "group": "\u6539\u8ff0",
+          "returned": [
+            "db-pool",
+            "db-lock",
+            "redis-latency"
+          ],
+          "rank": 1
+        },
+        {
+          "target": "db-lock",
+          "query": "PostgreSQL \u9501\u7b49\u5f85\u600e\u4e48\u67e5 pg_blocking_pids",
+          "group": "\u672f\u8bed",
+          "returned": [
+            "db-lock",
+            "db-pool"
+          ],
+          "rank": 1
+        },
+        {
+          "target": "db-lock",
+          "query": "\u54ea\u7b14\u4ea4\u6613\u5360\u7740\u8d44\u6e90\u4e0d\u653e\uff0c\u5bfc\u81f4\u540e\u9762\u7684\u5199\u5165\u5361\u4f4f",
+          "group": "\u6539\u8ff0",
+          "returned": [],
+          "rank": null
+        },
+        {
+          "target": "redis-eviction",
+          "query": "Redis evicted_keys \u589e\u957f\uff0c\u68c0\u67e5 maxmemory",
+          "group": "\u672f\u8bed",
+          "returned": [
+            "redis-eviction",
+            "redis-latency",
+            "db-lock"
+          ],
+          "rank": 1
+        },
+        {
+          "target": "redis-eviction",
+          "query": "\u7f13\u5b58\u5bb9\u91cf\u6ee1\u4e86\u4ee5\u540e\uff0c\u952e\u4e3a\u4ec0\u4e48\u88ab\u6324\u6389",
+          "group": "\u6539\u8ff0",
+          "returned": [],
+          "rank": null
+        },
+        {
+          "target": "redis-latency",
+          "query": "Redis \u8bfb\u8d85\u65f6\uff0c\u600e\u4e48\u67e5 SLOWLOG \u548c RTT",
+          "group": "\u672f\u8bed",
+          "returned": [
+            "redis-latency",
+            "redis-eviction",
+            "db-pool"
+          ],
+          "rank": 1
+        },
+        {
+          "target": "redis-latency",
+          "query": "\u8bbf\u95ee\u7f13\u5b58\u65f6\u54cd\u5e94\u5f88\u6162\uff0c\u600e\u4e48\u533a\u5206\u662f\u94fe\u8def\u8fd8\u662f\u547d\u4ee4\u6267\u884c\u6162",
+          "group": "\u6539\u8ff0",
+          "returned": [
+            "http-throttle",
+            "redis-latency",
+            "redis-eviction"
+          ],
+          "rank": 2
+        },
+        {
+          "target": "http-upstream",
+          "query": "\u7f51\u5173 502\uff0c\u4e0a\u6e38\u5065\u5eb7\u548c\u8fde\u63a5\u62d2\u7edd\u600e\u4e48\u67e5",
+          "group": "\u672f\u8bed",
+          "returned": [
+            "http-upstream",
+            "db-pool",
+            "redis-latency"
+          ],
+          "rank": 1
+        },
+        {
+          "target": "http-upstream",
+          "query": "\u4ee3\u7406\u627e\u4e0d\u5230\u540e\u7aef\uff0c\u5148\u770b\u5e94\u7528\u662f\u4e0d\u662f\u6ca1\u6709\u76d1\u542c",
+          "group": "\u6539\u8ff0",
+          "returned": [
+            "http-upstream",
+            "http-throttle"
+          ],
+          "rank": 1
+        },
+        {
+          "target": "http-throttle",
+          "query": "HTTP 429 \u548c Retry-After \u662f\u4ec0\u4e48",
+          "group": "\u672f\u8bed",
+          "returned": [
+            "http-throttle",
+            "redis-eviction",
+            "db-pool"
+          ],
+          "rank": 1
+        },
+        {
+          "target": "http-throttle",
+          "query": "\u5ba2\u6237\u7aef\u8bf7\u6c42\u592a\u9891\u7e41\u88ab\u62d2\u7edd\uff0c\u591a\u4e45\u624d\u80fd\u91cd\u8bd5",
+          "group": "\u6539\u8ff0",
+          "returned": [
+            "redis-latency",
+            "http-throttle",
+            "http-upstream"
+          ],
+          "rank": 2
+        },
+        {
+          "target": "jvm-gc",
+          "query": "JVM GC pause \u548c\u8001\u5e74\u4ee3\u5360\u7528\u600e\u4e48\u67e5",
+          "group": "\u672f\u8bed",
+          "returned": [
+            "jvm-gc"
+          ],
+          "rank": 1
+        },
+        {
+          "target": "jvm-gc",
+          "query": "\u8fdb\u7a0b\u9694\u4e00\u4f1a\u505c\u987f\u4e00\u4e0b\uff0c\u6000\u7591\u5728\u6e05\u7406\u5806\u5185\u5bf9\u8c61",
+          "group": "\u6539\u8ff0",
+          "returned": [],
+          "rank": null
+        },
+        {
+          "target": "alert-repeat",
+          "query": "\u544a\u8b66\u6307\u7eb9\u53bb\u91cd\u4e0e\u6062\u590d\u901a\u77e5\u5982\u4f55\u5173\u8054\u539f\u4e8b\u4ef6",
+          "group": "\u672f\u8bed",
+          "returned": [
+            "alert-repeat",
+            "db-lock"
+          ],
+          "rank": 1
+        },
+        {
+          "target": "alert-repeat",
+          "query": "\u540c\u4e00\u4e2a\u95ee\u9898\u53d1\u4e86\u4e24\u904d\uff0c\u6062\u590d\u65f6\u600e\u4e48\u627e\u5230\u7b2c\u4e00\u6b21\u7684\u8bb0\u5f55",
+          "group": "\u6539\u8ff0",
+          "returned": [
+            "alert-repeat",
+            "db-lock"
+          ],
+          "rank": 1
+        }
+      ],
+      "vector": [
+        {
+          "target": "db-pool",
+          "query": "\u6570\u636e\u5e93\u8fde\u63a5\u6c60\u8017\u5c3d\u600e\u4e48\u67e5 HikariCP Pending",
+          "group": "\u672f\u8bed",
+          "returned": [
+            "db-pool",
+            "http-throttle",
+            "redis-latency"
+          ],
+          "rank": 1
+        },
+        {
+          "target": "db-pool",
+          "query": "\u62ff\u4e0d\u5230\u6570\u636e\u5e93\u8fde\u63a5\uff0c\u4e1a\u52a1\u7ebf\u7a0b\u90fd\u5728\u7b49",
+          "group": "\u6539\u8ff0",
+          "returned": [
+            "alert-repeat",
+            "http-upstream",
+            "db-pool"
+          ],
+          "rank": 3
+        },
+        {
+          "target": "db-lock",
+          "query": "PostgreSQL \u9501\u7b49\u5f85\u600e\u4e48\u67e5 pg_blocking_pids",
+          "group": "\u672f\u8bed",
+          "returned": [
+            "db-lock"
+          ],
+          "rank": 1
+        },
+        {
+          "target": "db-lock",
+          "query": "\u54ea\u7b14\u4ea4\u6613\u5360\u7740\u8d44\u6e90\u4e0d\u653e\uff0c\u5bfc\u81f4\u540e\u9762\u7684\u5199\u5165\u5361\u4f4f",
+          "group": "\u6539\u8ff0",
+          "returned": [
+            "alert-repeat",
+            "http-upstream",
+            "db-pool"
+          ],
+          "rank": null
+        },
+        {
+          "target": "redis-eviction",
+          "query": "Redis evicted_keys \u589e\u957f\uff0c\u68c0\u67e5 maxmemory",
+          "group": "\u672f\u8bed",
+          "returned": [
+            "redis-eviction",
+            "redis-latency"
+          ],
+          "rank": 1
+        },
+        {
+          "target": "redis-eviction",
+          "query": "\u7f13\u5b58\u5bb9\u91cf\u6ee1\u4e86\u4ee5\u540e\uff0c\u952e\u4e3a\u4ec0\u4e48\u88ab\u6324\u6389",
+          "group": "\u6539\u8ff0",
+          "returned": [
+            "alert-repeat",
+            "http-upstream",
+            "db-pool"
+          ],
+          "rank": null
+        },
+        {
+          "target": "redis-latency",
+          "query": "Redis \u8bfb\u8d85\u65f6\uff0c\u600e\u4e48\u67e5 SLOWLOG \u548c RTT",
+          "group": "\u672f\u8bed",
+          "returned": [
+            "redis-latency",
+            "db-pool",
+            "redis-eviction"
+          ],
+          "rank": 1
+        },
+        {
+          "target": "redis-latency",
+          "query": "\u8bbf\u95ee\u7f13\u5b58\u65f6\u54cd\u5e94\u5f88\u6162\uff0c\u600e\u4e48\u533a\u5206\u662f\u94fe\u8def\u8fd8\u662f\u547d\u4ee4\u6267\u884c\u6162",
+          "group": "\u6539\u8ff0",
+          "returned": [
+            "http-upstream",
+            "alert-repeat",
+            "redis-latency"
+          ],
+          "rank": 3
+        },
+        {
+          "target": "http-upstream",
+          "query": "\u7f51\u5173 502\uff0c\u4e0a\u6e38\u5065\u5eb7\u548c\u8fde\u63a5\u62d2\u7edd\u600e\u4e48\u67e5",
+          "group": "\u672f\u8bed",
+          "returned": [
+            "http-upstream",
+            "alert-repeat",
+            "db-pool"
+          ],
+          "rank": 1
+        },
+        {
+          "target": "http-upstream",
+          "query": "\u4ee3\u7406\u627e\u4e0d\u5230\u540e\u7aef\uff0c\u5148\u770b\u5e94\u7528\u662f\u4e0d\u662f\u6ca1\u6709\u76d1\u542c",
+          "group": "\u6539\u8ff0",
+          "returned": [
+            "http-upstream",
+            "alert-repeat",
+            "db-pool"
+          ],
+          "rank": 1
+        },
+        {
+          "target": "http-throttle",
+          "query": "HTTP 429 \u548c Retry-After \u662f\u4ec0\u4e48",
+          "group": "\u672f\u8bed",
+          "returned": [
+            "http-throttle",
+            "db-pool"
+          ],
+          "rank": 1
+        },
+        {
+          "target": "http-throttle",
+          "query": "\u5ba2\u6237\u7aef\u8bf7\u6c42\u592a\u9891\u7e41\u88ab\u62d2\u7edd\uff0c\u591a\u4e45\u624d\u80fd\u91cd\u8bd5",
+          "group": "\u6539\u8ff0",
+          "returned": [
+            "alert-repeat",
+            "http-upstream",
+            "http-throttle"
+          ],
+          "rank": 3
+        },
+        {
+          "target": "jvm-gc",
+          "query": "JVM GC pause \u548c\u8001\u5e74\u4ee3\u5360\u7528\u600e\u4e48\u67e5",
+          "group": "\u672f\u8bed",
+          "returned": [
+            "jvm-gc",
+            "http-upstream"
+          ],
+          "rank": 1
+        },
+        {
+          "target": "jvm-gc",
+          "query": "\u8fdb\u7a0b\u9694\u4e00\u4f1a\u505c\u987f\u4e00\u4e0b\uff0c\u6000\u7591\u5728\u6e05\u7406\u5806\u5185\u5bf9\u8c61",
+          "group": "\u6539\u8ff0",
+          "returned": [
+            "alert-repeat",
+            "http-upstream",
+            "db-pool"
+          ],
+          "rank": null
+        },
+        {
+          "target": "alert-repeat",
+          "query": "\u544a\u8b66\u6307\u7eb9\u53bb\u91cd\u4e0e\u6062\u590d\u901a\u77e5\u5982\u4f55\u5173\u8054\u539f\u4e8b\u4ef6",
+          "group": "\u672f\u8bed",
+          "returned": [
+            "alert-repeat",
+            "http-upstream",
+            "db-pool"
+          ],
+          "rank": 1
+        },
+        {
+          "target": "alert-repeat",
+          "query": "\u540c\u4e00\u4e2a\u95ee\u9898\u53d1\u4e86\u4e24\u904d\uff0c\u6062\u590d\u65f6\u600e\u4e48\u627e\u5230\u7b2c\u4e00\u6b21\u7684\u8bb0\u5f55",
+          "group": "\u6539\u8ff0",
+          "returned": [
+            "alert-repeat",
+            "http-upstream",
+            "db-pool"
+          ],
+          "rank": 1
+        }
+      ],
+      "hybrid": [
+        {
+          "target": "db-pool",
+          "query": "\u6570\u636e\u5e93\u8fde\u63a5\u6c60\u8017\u5c3d\u600e\u4e48\u67e5 HikariCP Pending",
+          "group": "\u672f\u8bed",
+          "returned": [
+            "db-pool",
+            "redis-latency",
+            "http-throttle"
+          ],
+          "rank": 1
+        },
+        {
+          "target": "db-pool",
+          "query": "\u62ff\u4e0d\u5230\u6570\u636e\u5e93\u8fde\u63a5\uff0c\u4e1a\u52a1\u7ebf\u7a0b\u90fd\u5728\u7b49",
+          "group": "\u6539\u8ff0",
+          "returned": [
+            "db-pool",
+            "http-upstream",
+            "alert-repeat"
+          ],
+          "rank": 1
+        },
+        {
+          "target": "db-lock",
+          "query": "PostgreSQL \u9501\u7b49\u5f85\u600e\u4e48\u67e5 pg_blocking_pids",
+          "group": "\u672f\u8bed",
+          "returned": [
+            "db-lock",
+            "db-pool"
+          ],
+          "rank": 1
+        },
+        {
+          "target": "db-lock",
+          "query": "\u54ea\u7b14\u4ea4\u6613\u5360\u7740\u8d44\u6e90\u4e0d\u653e\uff0c\u5bfc\u81f4\u540e\u9762\u7684\u5199\u5165\u5361\u4f4f",
+          "group": "\u6539\u8ff0",
+          "returned": [
+            "alert-repeat",
+            "http-upstream",
+            "db-pool"
+          ],
+          "rank": null
+        },
+        {
+          "target": "redis-eviction",
+          "query": "Redis evicted_keys \u589e\u957f\uff0c\u68c0\u67e5 maxmemory",
+          "group": "\u672f\u8bed",
+          "returned": [
+            "redis-eviction",
+            "redis-latency",
+            "db-lock"
+          ],
+          "rank": 1
+        },
+        {
+          "target": "redis-eviction",
+          "query": "\u7f13\u5b58\u5bb9\u91cf\u6ee1\u4e86\u4ee5\u540e\uff0c\u952e\u4e3a\u4ec0\u4e48\u88ab\u6324\u6389",
+          "group": "\u6539\u8ff0",
+          "returned": [
+            "alert-repeat",
+            "http-upstream",
+            "db-pool"
+          ],
+          "rank": null
+        },
+        {
+          "target": "redis-latency",
+          "query": "Redis \u8bfb\u8d85\u65f6\uff0c\u600e\u4e48\u67e5 SLOWLOG \u548c RTT",
+          "group": "\u672f\u8bed",
+          "returned": [
+            "redis-latency",
+            "db-pool",
+            "redis-eviction"
+          ],
+          "rank": 1
+        },
+        {
+          "target": "redis-latency",
+          "query": "\u8bbf\u95ee\u7f13\u5b58\u65f6\u54cd\u5e94\u5f88\u6162\uff0c\u600e\u4e48\u533a\u5206\u662f\u94fe\u8def\u8fd8\u662f\u547d\u4ee4\u6267\u884c\u6162",
+          "group": "\u6539\u8ff0",
+          "returned": [
+            "redis-latency",
+            "http-throttle",
+            "redis-eviction"
+          ],
+          "rank": 1
+        },
+        {
+          "target": "http-upstream",
+          "query": "\u7f51\u5173 502\uff0c\u4e0a\u6e38\u5065\u5eb7\u548c\u8fde\u63a5\u62d2\u7edd\u600e\u4e48\u67e5",
+          "group": "\u672f\u8bed",
+          "returned": [
+            "http-upstream",
+            "db-pool",
+            "http-throttle"
+          ],
+          "rank": 1
+        },
+        {
+          "target": "http-upstream",
+          "query": "\u4ee3\u7406\u627e\u4e0d\u5230\u540e\u7aef\uff0c\u5148\u770b\u5e94\u7528\u662f\u4e0d\u662f\u6ca1\u6709\u76d1\u542c",
+          "group": "\u6539\u8ff0",
+          "returned": [
+            "http-upstream",
+            "http-throttle",
+            "alert-repeat"
+          ],
+          "rank": 1
+        },
+        {
+          "target": "http-throttle",
+          "query": "HTTP 429 \u548c Retry-After \u662f\u4ec0\u4e48",
+          "group": "\u672f\u8bed",
+          "returned": [
+            "http-throttle",
+            "db-pool",
+            "redis-eviction"
+          ],
+          "rank": 1
+        },
+        {
+          "target": "http-throttle",
+          "query": "\u5ba2\u6237\u7aef\u8bf7\u6c42\u592a\u9891\u7e41\u88ab\u62d2\u7edd\uff0c\u591a\u4e45\u624d\u80fd\u91cd\u8bd5",
+          "group": "\u6539\u8ff0",
+          "returned": [
+            "http-throttle",
+            "http-upstream",
+            "alert-repeat"
+          ],
+          "rank": 1
+        },
+        {
+          "target": "jvm-gc",
+          "query": "JVM GC pause \u548c\u8001\u5e74\u4ee3\u5360\u7528\u600e\u4e48\u67e5",
+          "group": "\u672f\u8bed",
+          "returned": [
+            "jvm-gc",
+            "http-upstream"
+          ],
+          "rank": 1
+        },
+        {
+          "target": "jvm-gc",
+          "query": "\u8fdb\u7a0b\u9694\u4e00\u4f1a\u505c\u987f\u4e00\u4e0b\uff0c\u6000\u7591\u5728\u6e05\u7406\u5806\u5185\u5bf9\u8c61",
+          "group": "\u6539\u8ff0",
+          "returned": [
+            "alert-repeat",
+            "http-upstream",
+            "db-pool"
+          ],
+          "rank": null
+        },
+        {
+          "target": "alert-repeat",
+          "query": "\u544a\u8b66\u6307\u7eb9\u53bb\u91cd\u4e0e\u6062\u590d\u901a\u77e5\u5982\u4f55\u5173\u8054\u539f\u4e8b\u4ef6",
+          "group": "\u672f\u8bed",
+          "returned": [
+            "alert-repeat",
+            "db-lock",
+            "http-upstream"
+          ],
+          "rank": 1
+        },
+        {
+          "target": "alert-repeat",
+          "query": "\u540c\u4e00\u4e2a\u95ee\u9898\u53d1\u4e86\u4e24\u904d\uff0c\u6062\u590d\u65f6\u600e\u4e48\u627e\u5230\u7b2c\u4e00\u6b21\u7684\u8bb0\u5f55",
+          "group": "\u6539\u8ff0",
+          "returned": [
+            "alert-repeat",
+            "db-lock",
+            "http-upstream"
+          ],
+          "rank": 1
+        }
+      ]
+    },
+    "invalidCitations": [],
+    "crossEnvironmentControlsPassed": 3,
+    "withdrawalModesChecked": 3
+  }
+}

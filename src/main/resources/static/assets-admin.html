@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Argus 资产管理</title>
+<style>
+body { font: 16px system-ui; max-width: 65rem; margin: 2rem auto; padding: 0 1rem; }
+label { display: inline-block; margin: .4rem; }
+textarea, pre { width:100%; box-sizing:border-box; padding: .7rem; }
+pre { background:#eee; overflow:auto; max-height:30rem; }
+button { margin:.3rem; }
+</style>
+<h1>Argus 资产管理</h1>
+<p>凭据仅用于当前页面发送请求。使用 HTTPS 或受控本机连接。</p>
+<label>API Key <input id="key" type="password" autocomplete="off"></label>
+<label>账号 <input id="user"></label>
+<label>资产令牌 <input id="token" type="password" autocomplete="off"></label>
+<label>环境 <input id="env"></label>
+<label>历史时间（UTC ISO） <input id="at"></label>
+<label>服务 ID <input id="service"></label>
+<p><button data-action="list">资产列表</button><button data-action="dependencies">服务依赖</button><button data-action="candidates">审核列表</button></p>
+<label>资产 ID <input id="assetId"></label>
+<button data-action="load">载入当前资产</button>
+<label>预期版本 <input id="expected" inputmode="numeric" value="0"></label>
+<label>来源编号 <input id="source" placeholder="manifest:release-01"></label>
+<label for="body">资产 JSON</label>
+<textarea id="body" rows="9" placeholder='{"id":"db-host","kind":"HOST","name":"数据库主机","active":true}'></textarea>
+<button data-action="save">保存资产</button><button data-action="submit">提交候选</button>
+<label>候选 UUID <input id="candidate"></label>
+<button data-action="approve">批准</button><button data-action="reject">拒绝</button>
+<h2>导入和历史</h2>
+<label for="snapshot">部署清单或 Prometheus 快照 JSON</label>
+<textarea id="snapshot" rows="7" placeholder='{"source":"manifest:release-02","assets":[...]}'></textarea>
+<button data-action="preview">预览差异</button><button data-action="submitBatch">提交预览候选</button>
+<label>待审 UUID（逗号分隔） <input id="batchIds"></label>
+<button data-action="approveBatch">批量批准</button><button data-action="rejectBatch">批量拒绝</button>
+<label>恢复目标版本 <input id="revision" inputmode="numeric"></label>
+<button data-action="history">资产历史</button><button data-action="restore">提交恢复候选</button>
+<h2>错误码词典</h2>
+<p>使用上方的资产 ID 指定部署。先核实部署版本和产物摘要，再提交审核包。</p>
+<label for="errorPacket">错误码审核包 JSON</label>
+<textarea id="errorPacket" rows="6" placeholder='{"revision":17,"artifactSha256":"…","dictionary":{…}}'></textarea>
+<button data-action="errorSubmit">提交词典候选</button><button data-action="errorList">词典审核列表</button>
+<label>词典候选 UUID <input id="errorCandidate"></label>
+<button data-action="errorApprove">批准词典</button><button data-action="errorReject">拒绝词典</button>
+<label>撤回词典的部署修订 <input id="errorRevision" inputmode="numeric"></label>
+<label>撤回原因 <input id="errorReason" maxlength="512"></label>
+<button data-action="errorRevoke">撤回词典</button>
+<pre id="result" aria-live="polite"></pre>
+<script>
+const el = id => document.getElementById(id);
+const val = id => el(id).value.trim();
+const out = el('result');
+let preview = null;
+async function request(path, params, method = 'GET', body) {
+  if (!val('env')) throw Error('请输入环境');
+  const qs = new URLSearchParams({env: val('env'), ...params});
+  const headers = {'X-API-Key': val('key'), 'X-Asset-User': val('user'), 'X-Asset-Token': val('token')};
+  if (body !== undefined) headers['Content-Type'] = 'application/json';
+  const response = await fetch('/api/assets' + path + '?' + qs, {method, headers, body, cache:'no-store'});
+  const text = await response.text();
+  if (!response.ok) throw Error('HTTP ' + response.status + '\n' + text);
+  return text ? JSON.parse(text) : null;
+}
+document.addEventListener('click', async event => {
+  const button = event.target.closest('button[data-action]');
+  if (!button || document.querySelector('button:disabled')) return;
+  button.disabled = true;
+  try {
+    const action = button.dataset.action;
+    const time = val('at') ? {at:val('at')} : {};
+    let result;
+    if (action === 'list') result = await request('', time);
+    if (action === 'dependencies') result = await request('/dependencies', {service:val('service'), ...time});
+    if (action === 'candidates') result = await request('/candidates', {});
+    if (action === 'load') {
+      const rows = await request('', {});
+      if (!Object.hasOwn(rows,val('assetId'))) throw Error('找不到资产');
+      const row = rows[val('assetId')];
+      el('body').value = JSON.stringify(row.asset,null,2);
+      el('expected').value = row.revision;
+      result = row;
+    }
+    if (action === 'save' || action === 'submit') {
+      const asset = JSON.parse(val('body'));
+      const expected = Number(val('expected'));
+      if (!/^\d+$/.test(val('expected')) || !Number.isSafeInteger(expected)) throw Error('无效预期版本');
+      if (action === 'save' && confirm('保存此资产到 ' + val('env') + '？')) {
+        result = await request('', {expected}, 'PUT', JSON.stringify(asset));
+        el('expected').value = result;
+      }
+      if (action === 'submit') {
+        result = await request('/candidates', {}, 'POST', JSON.stringify({source:val('source'),expected,asset}));
+        el('candidate').value = result;
+      }
+    }
+    if (action === 'history' || action === 'restore') {
+      const id = val('assetId');
+      if (!/^[a-z0-9_.-]{1,64}$/i.test(id)) throw Error('无效资产 ID');
+      if (action === 'history') result = await request('/history/' + id, {});
+      if (action === 'restore' && confirm('以历史版本创建待审候选？')) {
+        result = await request('/history/' + id + '/restore-candidate', {revision: val('revision')}, 'POST');
+        el('candidate').value = result;
+      }
+    }
+    if (action === 'preview') {
+      preview = null;
+      const context = {env:val('env'), actor:val('user'), input:val('snapshot')};
+      result = await request('/imports/preview', {}, 'POST', JSON.stringify(JSON.parse(context.input)));
+      preview = {...context, ...result};
+    }
+    if (action === 'submitBatch') {
+      if (!preview || preview.env !== val('env') || preview.actor !== val('user') || preview.input !== val('snapshot'))
+        throw Error('请重新预览');
+      if (preview.changes.some(c => c.status === 'CONFLICT')) throw Error('请先解决预览冲突');
+      const drafts = preview.changes.filter(c => c.status === 'CREATE' || c.status === 'UPDATE').map(c => c.draft);
+      if (!drafts.length) throw Error('没有可提交的变更');
+      if (confirm('提交 ' + drafts.length + ' 项候选？')) {
+        result = await request('/candidates/batch', {}, 'POST', JSON.stringify(drafts));
+        el('batchIds').value = result.join(',');
+        preview = null;
+      }
+    }
+    if (action === 'approveBatch' || action === 'rejectBatch') {
+      const ids = val('batchIds').split(',').map(s => s.trim());
+      if (ids.some(id => !/^[a-f0-9-]{36}$/i.test(id))) throw Error('无效候选 UUID 列表');
+      const approve = action === 'approveBatch';
+      if (confirm((approve ? '批准' : '拒绝') + '这 ' + ids.length + ' 项候选？'))
+        result = await request('/candidates/review-batch', {approve}, 'POST', JSON.stringify(ids));
+    }
+    if (action === 'approve' || action === 'reject') {
+      const id = val('candidate');
+      if (!/^[a-f0-9-]{36}$/i.test(id)) throw Error('无效候选 UUID');
+      if (confirm((action === 'approve' ? '批准' : '拒绝') + '此候选？')) {
+        result = await request('/candidates/' + id + '/review', {approve:action === 'approve'}, 'POST');
+      }
+    }
+    if (['errorSubmit', 'errorList', 'errorRevoke'].includes(action)) {
+      const id = val('assetId');
+      if (!/^[a-z0-9_.-]{1,64}$/i.test(id)) throw Error('请填写有效部署 ID');
+      const sync = '/' + id + '/error-sync';
+      if (action === 'errorList') result = await request(sync, {});
+      if (action === 'errorSubmit') {
+        const packet = JSON.parse(val('errorPacket'));
+        if (!Number.isSafeInteger(packet?.revision) || packet.revision < 1 ||
+            !/^[a-f0-9]{64}$/.test(packet.artifactSha256) || !packet.dictionary)
+          throw Error('审核包缺少有效的修订、产物摘要或词典');
+        if (confirm('提交 ' + val('env') + ' / ' + id + ' 的词典候选？')) {
+          result = await request(sync, {}, 'POST', JSON.stringify(packet));
+          el('errorCandidate').value = result;
+        }
+      }
+      if (action === 'errorRevoke') {
+        const revision = val('errorRevision'), reason = val('errorReason');
+        if (!/^[1-9]\d{0,18}$/.test(revision) || !reason || reason.length > 512)
+          throw Error('请填写有效修订和撤回原因');
+        if (confirm('撤回 ' + val('env') + ' / ' + id + ' 的词典？撤回后历史查码也会隐藏此词典。'))
+          result = await request('/' + id + '/error-dictionary/revoke', {revision}, 'POST', JSON.stringify({reason}));
+      }
+    }
+    if (action === 'errorApprove' || action === 'errorReject') {
+      const id = val('errorCandidate'), approve = action === 'errorApprove';
+      if (!/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(id))
+        throw Error('无效词典候选 UUID');
+      if (confirm((approve ? '批准' : '拒绝') + '环境 ' + val('env') + ' 中的词典候选 ' + id + '？')) {
+        await request('/error-sync/' + id + '/review', {approve}, 'POST');
+        result = approve ? '词典已批准' : '词典已拒绝';
+      }
+    }
+    out.textContent = result === undefined ? '已取消' : JSON.stringify(result,null,2);
+  } catch (error) { out.textContent = error.message; }
+  finally { button.disabled = false; }
+});
+</script>
+</html>

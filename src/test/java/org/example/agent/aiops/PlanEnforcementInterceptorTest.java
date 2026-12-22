@@ -168,6 +168,46 @@ class PlanEnforcementInterceptorTest {
         assertThat(response.getResult()).contains("\"code\":\"TERMINATED\"");
     }
 
+    @Test
+    void scopedPlanCannotOverrideAlertInstance() {
+        var scoped = new AiOpsExecutionContext((s,o,r,t,d) -> {}, Map.of("instance","seckill-01"));
+        scoped.updatePlan(new AiOpsPlan("EXECUTE","logs",List.of("queryLogs"),Map.of("instance","other")));
+        var guard = new PlanEnforcementInterceptor(scoped,
+                new AiOpsPlanValidator(Set.of("queryLogs"),objectMapper),objectMapper,toolExecutor);
+        var result = guard.interceptToolCall(request("queryLogs","{\"instance\":\"other\"}"),realHandler);
+        assertThat(result.getResult()).contains("PLAN_MISMATCH");
+        assertThat(realToolExecutions).hasValue(0);
+    }
+
+    @Test
+    void executeIsDispatchedOnceAndOnlyValidatedReportEndsRouting() {
+        var context = new AiOpsExecutionContext((s,o,r,t,d) -> {}, Map.of("instance","seckill-01"));
+        assertThat(context.nextRoute()).isEqualTo("planner_agent");
+        context.updatePlan(new AiOpsPlan("EXECUTE","lookup",List.of("queryLogs"),Map.of()));
+        context.recordStep();
+        assertThat(context.nextRoute()).isEqualTo("executor_agent");
+        assertThat(context.nextRoute()).isEqualTo("planner_agent");
+        context.updatePlan(new AiOpsPlan("FINISH","",List.of(),Map.of()));
+        assertThat(context.nextRoute()).isEqualTo("planner_agent");
+        context.reportReady(true);
+        assertThat(context.nextRoute()).isEqualTo("FINISH");
+    }
+
+    @Test
+    void scopedReportRequiresObservedTools() {
+        var scoped = new AiOpsExecutionContext((s,o,r,t,d) -> {}, Map.of("instance","seckill-01"));
+        scoped.requireLogs(true);
+        assertThat(scoped.acceptReport("report")).isFalse();
+        scoped.observe("queryMetricRange","OK","samples=61");
+        scoped.observe("queryLogs","DUPLICATE","rejected");
+        assertThat(scoped.acceptReport("report")).isFalse();
+        scoped.observe("queryLogs","EMPTY","rows=0");
+        assertThat(scoped.acceptReport("queryLogs EMPTY")).isTrue();
+        assertThat(scoped.limitedReport().orElseThrow()).contains("无法确认业务根因", "samples=61", "rows=0")
+                .doesNotContain("rejected");
+        assertThat(scoped.acceptReport("queryErrorLogs EMPTY")).isFalse();
+    }
+
     private static ToolCallRequest validRequest() {
         return request("queryPrometheusAlerts", "{\"region\":\"ap-guangzhou\",\"timeRange\":\"近1小时\"}");
     }
@@ -179,5 +219,52 @@ class PlanEnforcementInterceptorTest {
                 .toolCallId("call-1")
                 .context(Map.of())
                 .build();
+    }
+    @org.junit.jupiter.api.Test
+    void drillMustNotClaimProductionImpact() {
+        var ctx = new AiOpsExecutionContext((s,o,r,t,d) -> {}, Map.of("instance","seckill-01"));
+        ctx.setDrill(true);
+        ctx.observe("queryMetricRange", "OK", "PENDING");
+        ctx.observe("queryLogsByTraceId", "OK", "rows=1");
+        org.junit.jupiter.api.Assertions.assertFalse(ctx.acceptReport("## 结论 演练发生在生产，深层根因待验证"));
+        org.junit.jupiter.api.Assertions.assertFalse(ctx.acceptReport("演练 深层根因待验证 ## 结论 Redis 性能退化"));
+        org.junit.jupiter.api.Assertions.assertTrue(ctx.acceptReport("## 结论 演练观测到读取超时，深层根因待验证"));
+    }
+    @org.junit.jupiter.api.Test
+    void plannerReceivesExceptionTypeWithoutRawLog() {
+        var ctx = new AiOpsExecutionContext((s,o,r,t,d) -> {}, Map.of("instance","seckill-01"));
+        ctx.observe("queryMetricRange", "OK", "samples=2");
+        ctx.captureExceptionTypes("ERROR java.lang.NumberFormatException: private-value");
+        org.junit.jupiter.api.Assertions.assertFalse(ctx.observations().contains("private-value"));
+        org.junit.jupiter.api.Assertions.assertTrue(ctx.observations().contains("NumberFormatException"));
+        org.junit.jupiter.api.Assertions.assertFalse(ctx.acceptReport("无异常详情"));
+        org.junit.jupiter.api.Assertions.assertTrue(ctx.acceptReport("日志出现 NumberFormatException"));
+    }
+
+    @Test void compactEvenWhenWorkspaceOffline() {
+        context.bindLogs(java.util.UUID.randomUUID(),"/nonexistent/log.sock");
+        var result=interceptor.compactLogs("""
+                {"status":"OK","entries":[{"message":"private SQLTransientConnectionException: Connection is not available timed out"}]}
+                """);
+        assertThat(result).doesNotContain("private","Connection").contains("UNAVAILABLE","\"timeout\":true");
+        assertThat(context.exceptionTypes()).contains("SQLTransientConnectionException");
+        assertThat(context.workspace().available()).isFalse();
+        assertThat(interceptor.compactLogs("{\"status\":\"EMPTY\",\"entries\":[]}")).contains("SKIPPED");
+        assertThat(interceptor.compactLogs("sensitive")).doesNotContain("sensitive");
+        assertThat(context.budget()).isEqualTo(6);
+    }
+
+    @Test void retrievesSimilarRunbookWithoutLeakingMetadataOrCountingItAsEvidence() {
+        context.investigateAlert("NewRedisAlarm","REDIS_SECONDS");
+        var result=interceptor.compactGuide("""
+                [{"ref":"disk.md#0","content":"Runbook Disk DISK_FREE_RATIO"},
+                 {"ref":"redis.md#0","content":"Runbook Redis REDIS_SECONDS lookup","metadata":"private"}]
+                """);
+        assertThat(result).contains("redis.md#0").doesNotContain("private","lookup");
+        assertThat(context.followUpInstruction()).contains("REDIS_SECONDS lookup").doesNotContain("private");
+        assertThat(context.observations()).doesNotContain("lookup");
+        assertThat(interceptor.compactGuide("{\"status\":\"error\",\"message\":\"secret\"}"))
+                .contains("UNAVAILABLE").doesNotContain("secret");
+        assertThat(interceptor.compactGuide("[]")).contains("EMPTY");
     }
 }

@@ -47,7 +47,7 @@ def post(log,service,url,body):
 
 def hybrid(q,log):
     v=post(log,'embedding',API+'/compatible-mode/v1/embeddings',{'model':'text-embedding-v4','input':q,'dimensions':1024})['data'][0]['embedding']
-    hits=post(log,'milvus',ENV['MILVUS_URI'].rstrip('/')+'/v2/vectordb/entities/search',{'dbName':ENV['MILVUS_DATABASE'],'collectionName':'biz','annsField':'vector','data':[v],'limit':30,'outputFields':['metadata'],'searchParams':{'metricType':'COSINE','params':{'nprobe':16}}})['data']; vr=[]
+    hits=post(log,'milvus',ENV['MILVUS_URI'].rstrip('/')+'/v2/vectordb/entities/search',{'dbName':ENV['MILVUS_DATABASE'],'collectionName':'argus_eval','annsField':'vector','data':[v],'limit':30,'outputFields':['metadata'],'searchParams':{'metricType':'COSINE','params':{'nprobe':16}}})['data']; vr=[]
     for h in hits:
         m=h['metadata']; m=json.loads(m) if isinstance(m,str) else m; ref=f"{m['_file_name']}#{m['chunkIndex']}"; assert ref in docs,'vector_ref_missing'; vr.append(ref)
     return fuse([list(dict.fromkeys(vr)), lexical(q)])

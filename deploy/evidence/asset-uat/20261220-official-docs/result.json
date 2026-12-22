@@ -1,0 +1,35 @@
+{
+  "candidateSha256": "66f82560a0ecdb1ac8a8ccaced9e7851a8160d70abcea496052a058960c10bb3",
+  "checks": [
+    {
+      "url": "https://www.postgresql.org/docs/16/explicit-locking.html",
+      "accessedAt": "2026-12-19T16:10:18.808949200Z"
+    },
+    {
+      "url": "https://www.postgresql.org/docs/16/monitoring-stats.html",
+      "accessedAt": "2026-12-19T16:10:19.123710900Z"
+    },
+    {
+      "url": "https://www.postgresql.org/docs/16/runtime-config-client.html",
+      "accessedAt": "2026-12-19T16:10:19.437780Z"
+    },
+    {
+      "url": "https://www.postgresql.org/docs/17/explicit-locking.html",
+      "accessedAt": "2026-12-19T16:10:19.749409200Z"
+    },
+    {
+      "url": "https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/concurrent/ThreadPoolExecutor.html",
+      "accessedAt": "2026-12-19T16:10:20.595703400Z"
+    },
+    {
+      "url": "https://docs.oracle.com/en/java/javase/17/docs/api/java.net.http/java/net/http/HttpClient.html",
+      "accessedAt": "2026-12-19T16:10:21.014140400Z"
+    }
+  ],
+  "tests": [
+    "[INFO] Tests run: 15, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.741 s -- in org.example.agent.aiops.PlanEnforcementInterceptorTest",
+    "[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 10.18 s -- in org.example.agent.tool.OfficialDocsSearchToolTest",
+    "[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.671 s -- in org.example.asset.ManualSearchToolTest",
+    "[INFO] Tests run: 20, Failures: 0, Errors: 0, Skipped: 0"
+  ]
+}

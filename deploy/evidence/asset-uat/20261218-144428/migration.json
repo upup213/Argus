@@ -1,0 +1,65 @@
+{
+  "legacy_schema_sha256" : "fc4aca27a167c6c2007343f53a5ddd63d97b45a20bad05c9516de8a225564af4",
+  "event_after" : {
+    "id" : "00000000-0000-0000-0000-000000000051",
+    "event_key" : "legacy-51                                                       ",
+    "fingerprint" : "fixture-fp",
+    "alert_name" : "LegacySentinel",
+    "status" : "firing",
+    "severity" : null,
+    "starts_at" : "2026-12-18T15:02:21.411269+08:00",
+    "ends_at" : null,
+    "labels" : {
+      "environment" : "uat-a"
+    },
+    "annotations" : {
+      "summary" : "migration sentinel"
+    },
+    "generator_url" : null,
+    "alert_value" : null,
+    "repeat_count" : 1,
+    "analysis_status" : "pending",
+    "analysis_attempts" : 0,
+    "next_attempt_at" : null,
+    "processing_started_at" : null,
+    "analysis_report" : "preserve this report",
+    "analysis_error" : null,
+    "first_received_at" : "2026-12-18T15:02:21.411269+08:00",
+    "last_received_at" : "2026-12-18T15:02:21.411269+08:00",
+    "created_at" : "2026-12-18T15:02:21.411269+08:00",
+    "updated_at" : "2026-12-18T15:02:21.411269+08:00"
+  },
+  "asset_after_upgrade" : true,
+  "rows_before" : 1,
+  "rows_after" : 1,
+  "schema" : "upgrade_3823c5ac5d4548c7a3b137a2907c0521",
+  "event_before" : {
+    "id" : "00000000-0000-0000-0000-000000000051",
+    "event_key" : "legacy-51                                                       ",
+    "fingerprint" : "fixture-fp",
+    "alert_name" : "LegacySentinel",
+    "status" : "firing",
+    "severity" : null,
+    "starts_at" : "2026-12-18T15:02:21.411269+08:00",
+    "ends_at" : null,
+    "labels" : {
+      "environment" : "uat-a"
+    },
+    "annotations" : {
+      "summary" : "migration sentinel"
+    },
+    "generator_url" : null,
+    "alert_value" : null,
+    "repeat_count" : 1,
+    "analysis_status" : "pending",
+    "analysis_attempts" : 0,
+    "next_attempt_at" : null,
+    "processing_started_at" : null,
+    "analysis_report" : "preserve this report",
+    "analysis_error" : null,
+    "first_received_at" : "2026-12-18T15:02:21.411269+08:00",
+    "last_received_at" : "2026-12-18T15:02:21.411269+08:00",
+    "created_at" : "2026-12-18T15:02:21.411269+08:00",
+    "updated_at" : "2026-12-18T15:02:21.411269+08:00"
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "alert_events": true,
+  "alert_trace_steps": true,
+  "feishu_actions": true,
+  "feishu_channels": true,
+  "feishu_outbox": true,
+  "incident_history": true,
+  "incident_members": true
+}

@@ -81,3 +81,6 @@ eval/adaptive_eval_results/*
 ### 临时文件 ###
 *.tmp
 *.bak
+
+# Local retrieval benchmark fixtures only
+/aiops-docs/

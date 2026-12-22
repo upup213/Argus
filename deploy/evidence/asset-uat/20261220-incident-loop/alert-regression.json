@@ -1,0 +1,28 @@
+{
+  "sha256": "4a29b370277451f286779525fd0bb2a5b4c1bfba3256cb6c97de76186edbe950",
+  "cleaned": true,
+  "cases": [
+    "bound alert uses only current handoff",
+    "unbound alert receives no private manual",
+    "firing and recovery remain on the original event",
+    "manual API event and named targets and Feishu outbox share deployment scope",
+    "Feishu duplicate, wrong chat, unmapped identity and read-only identity issue no requests",
+    "shadow environment, revoked permission, replica ambiguity and changed binding issue no requests"
+  ],
+  "automaticCases": [
+    "one deployment query for duplicate firing, same event on recovery",
+    "denied environment, conflicting or missing labels, revoked grant, ambiguous replicas",
+    "no legacy tools, snapshots, Loki or model calls in scoped mode"
+  ],
+  "automaticTerminals": [
+    "trace_id=alert-fe420b13-ecd7-41d2-9590-d8f99eb623fe-1 path=alert-analysis route=ALERT_DEPLOYMENT http_status=0 outcome=RETURNED async_worker=true model=0 planner=0 executor=2 prometheus=1 loki=0",
+    "trace_id=alert-6d9e0a5b-1956-4398-b844-9ee6468a92a9-1 path=alert-analysis route=ALERT_DEPLOYMENT_DENIED http_status=0 outcome=RETURNED async_worker=true model=0 planner=0 executor=0 prometheus=0 loki=0",
+    "trace_id=alert-0935bf37-a2a3-4b9d-8399-04de1aaf5057-1 path=alert-analysis route=ALERT_DEPLOYMENT_DENIED http_status=0 outcome=RETURNED async_worker=true model=0 planner=0 executor=0 prometheus=0 loki=0",
+    "trace_id=alert-0cbf4cc3-3180-4f11-a7bc-9bced7011f30-1 path=alert-analysis route=ALERT_DEPLOYMENT_DENIED http_status=0 outcome=RETURNED async_worker=true model=0 planner=0 executor=0 prometheus=0 loki=0",
+    "trace_id=alert-64d62c52-2adb-4adf-937a-7f7f0f3257a6-1 path=alert-analysis route=ALERT_DEPLOYMENT_DENIED http_status=0 outcome=RETURNED async_worker=true model=0 planner=0 executor=0 prometheus=0 loki=0",
+    "trace_id=alert-3c3bc7f4-cb72-4de5-a2c7-e0cef702a3da-1 path=alert-analysis route=ALERT_DEPLOYMENT_DENIED http_status=0 outcome=RETURNED async_worker=true model=0 planner=0 executor=0 prometheus=0 loki=0"
+  ],
+  "model": "synthetic",
+  "telemetry": "loopback fixture",
+  "postgres": "16"
+}

@@ -1,0 +1,68 @@
+groups:
+  - name: seckill
+    rules:
+      - alert: SeckillScrapeFailed
+        expr: up{job="seckill"} == 0
+        for: 1m
+        labels:
+          severity: warning
+          environment: standalone
+        annotations:
+          summary: "Prometheus cannot scrape the seckill metrics endpoint for 1 minute"
+      - alert: SeckillCpuHigh
+        expr: (max by(job,instance)(system_cpu_usage{job="seckill"})) > 0.85
+        for: 2m
+        labels: {severity: warning, environment: standalone}
+        annotations:
+          summary: "应用环境 CPU 超过 85%，持续 2m"
+          metric: "CPU_RATIO"
+          observed: "{{ $value }}"
+      - alert: SeckillDiskLow
+        expr: (min by(job,instance)(disk_free_bytes{job="seckill"} / disk_total_bytes{job="seckill"})) < 0.15
+        for: 5m
+        labels: {severity: warning, environment: standalone}
+        annotations:
+          summary: "应用所在磁盘剩余不足 15%，持续 5m"
+          metric: "DISK_FREE_RATIO"
+          observed: "{{ $value }}"
+      - alert: SeckillHeapHigh
+        expr: (sum by(job,instance)(jvm_memory_used_bytes{job="seckill",area="heap"}) / sum by(job,instance)(jvm_memory_max_bytes{job="seckill",area="heap"} > 0)) > 0.85
+        for: 3m
+        labels: {severity: warning, environment: standalone}
+        annotations:
+          summary: "JVM 堆使用率超过 85%，持续 3m"
+          metric: "HEAP_RATIO"
+          observed: "{{ $value }}"
+      - alert: SeckillPoolWaiting
+        expr: (sum by(job,instance)(hikaricp_connections_pending{job="seckill"})) > 0
+        for: 30s
+        labels: {severity: warning, environment: standalone}
+        annotations:
+          summary: "数据库连接池出现排队，持续 30s"
+          snapshot: "database"
+          metric: "PENDING"
+          observed: "{{ $value }}"
+      - alert: SeckillRedisSlow
+        expr: (sum by(job,instance)(rate(lettuce_command_completion_seconds_sum{job="seckill",command!="INFO"}[1m])) / sum by(job,instance)(rate(lettuce_command_completion_seconds_count{job="seckill",command!="INFO"}[1m]))) > 0.05 and (sum by(job,instance)(rate(lettuce_command_completion_seconds_count{job="seckill",command!="INFO"}[1m])) >= 1)
+        for: 1m
+        labels: {severity: warning, environment: standalone}
+        annotations:
+          summary: "Redis 客户端平均耗时超过 50 毫秒，持续 1m"
+          metric: "REDIS_SECONDS"
+          observed: "{{ $value }}"
+      - alert: SeckillHttpErrors
+        expr: (sum by(job,instance)(rate(http_server_requests_seconds_count{job="seckill",uri=~"/api/.*",uri!~"/api/admin/.*",status=~"5.."}[1m])) / sum by(job,instance)(rate(http_server_requests_seconds_count{job="seckill",uri=~"/api/.*",uri!~"/api/admin/.*"}[1m]))) > 0.05 and (sum by(job,instance)(rate(http_server_requests_seconds_count{job="seckill",uri=~"/api/.*",uri!~"/api/admin/.*"}[1m])) >= 2)
+        for: 1m
+        labels: {severity: warning, environment: standalone}
+        annotations:
+          summary: "业务请求 5xx 占比超过 5%，持续 1m"
+          metric: "HTTP_5XX_RATIO"
+          observed: "{{ $value }}"
+      - alert: SeckillHttpSlow
+        expr: (histogram_quantile(0.99,sum by(job,instance,le)(rate(http_server_requests_seconds_bucket{job="seckill",uri=~"/api/.*",uri!~"/api/admin/.*"}[1m])))) > 1 and (sum by(job,instance)(rate(http_server_requests_seconds_count{job="seckill",uri=~"/api/.*",uri!~"/api/admin/.*"}[1m])) >= 2)
+        for: 1m
+        labels: {severity: warning, environment: standalone}
+        annotations:
+          summary: "业务请求 P99 超过 1 秒，持续 1m"
+          metric: "HTTP_P99_SECONDS"
+          observed: "{{ $value }}"

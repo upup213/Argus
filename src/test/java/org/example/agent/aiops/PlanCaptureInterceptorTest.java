@@ -58,4 +58,36 @@ class PlanCaptureInterceptorTest {
     private static PlanCaptureInterceptor newInterceptor(AiOpsExecutionContext context) {
         return new PlanCaptureInterceptor(context, new AiOpsPlanParser(new ObjectMapper()));
     }
+
+    @Test void timeoutDoesNotShortCircuitFollowUpsAndModelCannotChangeTarget() {
+        var traces = new java.util.ArrayList<String>();
+        var ctx = new AiOpsExecutionContext((stage,outcome,r,t,d)->traces.add(stage+"/"+outcome),
+                java.util.Map.of("instance","test","start","t1","end","t2","businessTraceId","trace"));
+        ctx.investigateAlert("Example","PENDING");
+        ctx.enableFollowUp(true);
+        ctx.requireLogs(true);
+        for (String metric:java.util.List.of("PENDING","ACTIVE","MAX_POOL")) {
+            ctx.recordStep();
+            ctx.sampled(metric,0);
+            ctx.observe("queryMetricRange","OK",metric);
+        }
+        ctx.recordStep();
+        ctx.observe("queryLogsByTraceId","OK","rows=12 HIKARI_TIMEOUT");
+        assertThat(ctx.limitedReport()).isEmpty();
+        var interceptor=newInterceptor(ctx);
+        interceptor.interceptModel(ModelRequest.builder().build(), req-> ModelResponse.of(
+                new AssistantMessage("locks")));
+        var plan=ctx.plan().orElseThrow();
+        assertThat(plan.expectedTools()).containsExactly("queryDatabaseLockWaits");
+        assertThat(plan.arguments()).containsExactlyEntriesOf(java.util.Map.of("instance","test"));
+        var mapper=new ObjectMapper();
+        assertThat(ctx.allowedDatabaseCall("queryDatabaseLockWaits",mapper.createObjectNode().put("instance","other"))).isFalse();
+        assertThat(ctx.allowedDatabaseCall("querySlowQueries",mapper.createObjectNode().put("instance","test"))).isFalse();
+        ctx.observe("queryDatabaseLockWaits","EMPTY","EMPTY");
+        interceptor.interceptModel(ModelRequest.builder().build(), req-> ModelResponse.of(
+                new AssistantMessage("{\"decision\":\"EXECUTE\",\"step\":\"HTTP_P99_SECONDS\",\"instance\":\"other\"}")));
+        assertThat(ctx.plan().orElseThrow().arguments()).containsEntry("instance","test").containsEntry("businessTraceId","trace");
+        assertThat(traces).contains("decision/model","decision/rejected","decision/invalid-fallback");
+        assertThat(ctx.evidenceReport()).contains("SQLTransientConnectionException");
+    }
 }

@@ -1,0 +1,15 @@
+{
+  "service": "svc-seckill",
+  "deployment": "replica-b",
+  "revision": 5,
+  "repository": "seckill",
+  "commit": "6b6c7641fbcee8d08d9da7b4315c096529389649",
+  "path": "common/src/main/java/com/seckilllab/common/result/ErrorCode.java",
+  "definition": {
+    "code": 40400,
+    "symbol": "NOT_FOUND",
+    "message": "资源不存在",
+    "httpStatus": 404,
+    "line": 17
+  }
+}

@@ -18,7 +18,7 @@ import java.security.MessageDigest;
  * 不引入 Spring Security，纯 Servlet 过滤器实现：
  * <ul>
  *   <li>静态资源（/、/index.html、/app.js、/styles.css、/vendor/**、/error）免鉴权；</li>
- *   <li>其余接口（/api/**、/milvus/**，含 SSE 端点 /api/chat_stream、/api/ai_ops）必须携带正确 X-API-Key 头；</li>
+ *   <li>其余接口（/api/**、/milvus/**）必须携带正确 X-API-Key；Alertmanager webhook 使用独立 Bearer token；</li>
  *   <li>Key 比较使用 {@link MessageDigest#isEqual} 恒定时间比较，防时序侧信道；</li>
  *   <li>鉴权失败返回 HTTP 401 + 统一错误响应体（固定常量 JSON，不插值任何外部输入）。</li>
  * </ul>
@@ -41,8 +41,10 @@ public class ApiKeyAuthFilter extends OncePerRequestFilter {
         String p = req.getRequestURI();
         // OPTIONS 预检请求放行：浏览器预检不携带 X-API-Key 自定义头，由 CORS 层决定来源是否允许
         return "OPTIONS".equalsIgnoreCase(req.getMethod())
+                || ("POST".equalsIgnoreCase(req.getMethod()) && p.equals("/api/alerts"))
                 || p.equals("/") || p.equals("/index.html") || p.equals("/app.js")
-                || p.equals("/styles.css") || p.startsWith("/vendor/") || p.equals("/error")
+                || p.equals("/styles.css") || p.equals("/assets-admin.html") || p.equals("/manuals-admin.html")
+                || p.startsWith("/vendor/") || p.equals("/error")
                 || p.startsWith("/actuator/health") || p.startsWith("/actuator/info");
     }
 

@@ -1,0 +1,208 @@
+{
+  "browser_version": "158.0.8127.108",
+  "passed_steps": [
+    "browser-dependency-workflow",
+    "dependency-move-history",
+    "restore-pending-and-approved",
+    "real-prometheus-exact-match",
+    "browser-permissions"
+  ],
+  "requests": [
+    {
+      "path": "/assets-admin.html",
+      "query": "",
+      "status": 200,
+      "method": "GET",
+      "request_id": "joint-ui-b1b12b0ba01e426b892021b392eb1635"
+    },
+    {
+      "path": "/api/assets",
+      "query": "env=joint",
+      "status": 200,
+      "method": "GET",
+      "request_id": "joint-ui-88b6cd4aa831425881f71c711deafc83"
+    },
+    {
+      "path": "/api/assets/dependencies",
+      "query": "env=joint&service=svc-app",
+      "status": 200,
+      "method": "GET",
+      "request_id": "joint-ui-1514ea10ce7d4fb1aac42f9841d9d661"
+    },
+    {
+      "path": "/api/assets",
+      "query": "env=joint",
+      "status": 200,
+      "method": "GET",
+      "request_id": "joint-ui-5d6aeaa200f34346aad525786a6fea27"
+    },
+    {
+      "path": "/api/assets",
+      "query": "env=joint&expected=7",
+      "status": 200,
+      "method": "PUT",
+      "request_id": "joint-ui-97769c2c8f0e46eeadf8f5ac71c07bfa"
+    },
+    {
+      "path": "/api/assets/dependencies",
+      "query": "env=joint&service=svc-app",
+      "status": 200,
+      "method": "GET",
+      "request_id": "joint-ui-6fcc05f16ec04952a423c3dfa6080f67"
+    },
+    {
+      "path": "/api/assets/dependencies",
+      "query": "env=joint&service=svc-app&at=2026-12-18T08%3A44%3A26.163695%2B00%3A00",
+      "status": 200,
+      "method": "GET",
+      "request_id": "joint-ui-3d46aa4b636547e4bcede73f312ce68d"
+    },
+    {
+      "path": "/api/assets/history/db-dep",
+      "query": "env=joint",
+      "status": 200,
+      "method": "GET",
+      "request_id": "joint-ui-ba5b7320fd7c4ccea575331ae67b5787"
+    },
+    {
+      "path": "/api/assets/history/db-dep/restore-candidate",
+      "query": "env=joint&revision=7",
+      "status": 200,
+      "method": "POST",
+      "request_id": "joint-ui-4a38e27cdcac48a8b08b786b8f74ab23"
+    },
+    {
+      "path": "/api/assets/dependencies",
+      "query": "env=joint&service=svc-app",
+      "status": 200,
+      "method": "GET",
+      "request_id": "joint-ui-3185c2de70f14d6692770f2ab80d5740"
+    },
+    {
+      "path": "/api/assets/candidates/acdb560e-4c4a-4776-bbde-33d40a2eff0f/review",
+      "query": "env=joint&approve=true",
+      "status": 200,
+      "method": "POST",
+      "request_id": "joint-ui-c0bbea3a52ae43c88ea6a1bafa364727"
+    },
+    {
+      "path": "/api/assets/dependencies",
+      "query": "env=joint&service=svc-app",
+      "status": 200,
+      "method": "GET",
+      "request_id": "joint-ui-da68fb91b9c0493196d73be0cf6c629f"
+    },
+    {
+      "path": "/api/assets/history/db-dep",
+      "query": "env=joint",
+      "status": 200,
+      "method": "GET",
+      "request_id": "joint-ui-d694028ec8bc437eb62eacbfce63b3f7"
+    },
+    {
+      "path": "/api/assets/imports/preview",
+      "query": "env=joint",
+      "status": 200,
+      "method": "POST",
+      "request_id": "joint-ui-510ee26fa41e4fdbb2d187982e6fba0c"
+    },
+    {
+      "path": "/api/assets/imports/preview",
+      "query": "env=joint",
+      "status": 200,
+      "method": "POST",
+      "request_id": "joint-ui-7ce8cb4ef14c49d5b4f4ed8875f83e77"
+    },
+    {
+      "path": "/api/assets/imports/preview",
+      "query": "env=joint",
+      "status": 200,
+      "method": "POST",
+      "request_id": "joint-ui-65c8d5fcfdd64c20aa2c21163280b2f9"
+    },
+    {
+      "path": "/api/assets/candidates/batch",
+      "query": "env=joint",
+      "status": 200,
+      "method": "POST",
+      "request_id": "joint-ui-b230f30983014121a7a38f2c86552b11"
+    },
+    {
+      "path": "/api/assets/candidates/review-batch",
+      "query": "env=joint&approve=true",
+      "status": 200,
+      "method": "POST",
+      "request_id": "joint-ui-f735452800df465ba6e474d1885e3629"
+    },
+    {
+      "path": "/api/assets",
+      "query": "env=joint",
+      "status": 200,
+      "method": "GET",
+      "request_id": "joint-ui-d3eff7b5047c4f0c80101714d144da21"
+    },
+    {
+      "path": "/api/assets/history/app-dep",
+      "query": "env=joint",
+      "status": 403,
+      "method": "GET",
+      "request_id": "joint-ui-9b602b72189241b981b8c2bc95153cde"
+    },
+    {
+      "path": "/api/assets/imports/preview",
+      "query": "env=joint",
+      "status": 403,
+      "method": "POST",
+      "request_id": "joint-ui-6ab3583e647741fc9d474f7662ef21fd"
+    },
+    {
+      "path": "/api/assets/dependencies",
+      "query": "env=other&service=svc-app",
+      "status": 403,
+      "method": "GET",
+      "request_id": "joint-ui-1aafe65f9e0c4ef5b8ff33edc53b1444"
+    },
+    {
+      "path": "/api/assets",
+      "query": "env=joint",
+      "status": 200,
+      "method": "GET",
+      "request_id": "joint-ui-66d2cdcda1b5420f8260dbd47a3aec42"
+    },
+    {
+      "path": "/api/assets/candidates",
+      "query": "env=joint",
+      "status": 200,
+      "method": "POST",
+      "request_id": "joint-ui-18b81df1b0f049b79e2e34e91401a869"
+    },
+    {
+      "path": "/api/assets",
+      "query": "env=joint&expected=1",
+      "status": 200,
+      "method": "PUT",
+      "request_id": "joint-ui-cdf0a9b6b7e14a3b9a0263bb600ea39e"
+    },
+    {
+      "path": "/api/assets/candidates/8d6f4dd8-547d-49a9-a94e-f385f5f8d20a/review",
+      "query": "env=joint&approve=true",
+      "status": 409,
+      "method": "POST",
+      "request_id": "joint-ui-8fb1b3cfaf4e476fb8a07241b14f7f75"
+    },
+    {
+      "path": "/api/assets",
+      "query": "env=joint",
+      "status": 200,
+      "method": "GET",
+      "request_id": "joint-ui-04a8df26d9974a9cb718cf7a7e88ce4d"
+    },
+    {
+      "path": "/api/assets/candidates",
+      "query": "env=joint",
+      "status": 200,
+      "method": "GET",
+      "request_id": "joint-ui-c9f79f3edc474d799d335aea98ab3fa9"
+    }
+  ]
+}

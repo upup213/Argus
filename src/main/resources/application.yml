@@ -53,11 +53,11 @@ spring:
             tencent-cls:
               url: https://mcp-api.tencent-cloud.com
               sse-endpoint: ${MCP_TENCENT_CLS_SSE_ENDPOINT}  # SSE端点路径（含凭证），从环境变量读取，无默认值
-    data:
-      redis:
-        host: ${REDIS_HOST:localhost}
-        port: ${REDIS_PORT:6379}
-        password: ${REDIS_PASSWORD:}
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD:}
 
 # 阿里云 DashScope Embedding API 配置
 dashscope:
@@ -100,7 +100,7 @@ rag:
     vector-weight: ${RAG_RETRIEVAL_VECTOR_WEIGHT:1.0}  # 向量路在 RRF 中的权重
     bm25-weight: ${RAG_RETRIEVAL_BM25_WEIGHT:1.0}      # BM25 路在 RRF 中的权重
     bm25:
-      dir: ${RAG_BM25_DIR:aiops-docs}  # BM25 建索引的语料目录（首次检索时懒加载）
+      dir: ${RAG_BM25_DIR:deploy/runbooks}  # BM25 建索引的语料目录（首次检索时懒加载）
     rerank:
       enabled: ${RAG_RERANK_ENABLED:true}
       provider: ${RAG_RERANK_PROVIDER:dashscope}  # dashscope | http
@@ -111,11 +111,50 @@ rag:
         api-key: ${RAG_RERANK_HTTP_KEY:}
         model: ${RAG_RERANK_HTTP_MODEL:rerank}
 
+argus:
+  chat:
+    model-intent: ${ARGUS_CHAT_MODEL_INTENT:false}
+  upload-versions:
+    directory: ${ARGUS_UPLOAD_VERSIONS_DIR:}
+    cleanup-enabled: ${ARGUS_UPLOAD_VERSIONS_CLEANUP:false}
+    cleanup-minimum-age: ${ARGUS_UPLOAD_VERSIONS_MINIMUM_AGE:PT24H}
+  public-docs:
+    online: ${ARGUS_PUBLIC_DOCS_ONLINE:false}
+    search: ${ARGUS_PUBLIC_DOCS_SEARCH:false}
+    snapshot-dir: ${ARGUS_PUBLIC_DOCS_SNAPSHOT_DIR:}
+  manuals:
+    vector:
+      environments: ${ARGUS_MANUAL_VECTOR_ENVIRONMENTS:}
+      provider: ${ARGUS_MANUAL_VECTOR_PROVIDER:ollama}
+      dashscope-host: ${ARGUS_MANUAL_VECTOR_DASHSCOPE_HOST:dashscope.aliyuncs.com}
+      port: ${ARGUS_MANUAL_VECTOR_PORT:11434}
+      model: ${ARGUS_MANUAL_VECTOR_MODEL:}
+      revision: ${ARGUS_MANUAL_VECTOR_REVISION:}
+      dimension: ${ARGUS_MANUAL_VECTOR_DIMENSION:768}
+      minimum-cosine: ${ARGUS_MANUAL_VECTOR_MINIMUM_COSINE:0.35}
+
 # Prometheus 配置
 prometheus:
   base-url: http://localhost:9090
   timeout: 10  # 超时时间（秒）
   mock-enabled: false  # 是否启用 Mock 模式（用于测试）
+
+# Alertmanager webhook 接入默认关闭。启用时需配置 PostgreSQL 与独立 webhook token。
+alerting:
+  enabled: ${ALERTING_ENABLED:false}
+  webhook-token: ${ALERT_WEBHOOK_TOKEN:}
+  analysis:
+    enabled: ${ALERT_ANALYSIS_ENABLED:false}
+    poll-interval-ms: ${ALERT_ANALYSIS_POLL_INTERVAL_MS:1000}
+    max-attempts: ${ALERT_ANALYSIS_MAX_ATTEMPTS:3}
+    incident-recall: ${ALERT_ANALYSIS_INCIDENT_RECALL:false}
+    deployment-scoped: ${ALERT_ANALYSIS_DEPLOYMENT_SCOPED:false}
+    deployment-actor: ${ALERT_ANALYSIS_DEPLOYMENT_ACTOR:}
+  database:
+    url: ${ALERT_DATABASE_URL:jdbc:postgresql://localhost:5432/argus}
+    username: ${ALERT_DATABASE_USERNAME:argus}
+    password: ${ALERT_DATABASE_PASSWORD:}
+    maximum-pool-size: ${ALERT_DATABASE_POOL_SIZE:4}
 
 # CLS 云日志服务配置
 cls:
@@ -159,3 +198,13 @@ session:
   max-size: 10000  # 内存会话最大数量，超限后按 LRU 淘汰
   ttl: 24h         # 会话存活时间，超时后定时清理
   store: redis     # 存储后端："redis" 或 "memory"（演示模式）
+
+feishu:
+  enabled: ${FEISHU_ENABLED:false}
+  app-id: ${FEISHU_APP_ID:}
+  app-secret: ${FEISHU_APP_SECRET:}
+  chat-id: ${FEISHU_CHAT_ID:}
+  readers: ${FEISHU_READERS:}
+  investigation-actors: ${FEISHU_INVESTIGATION_ACTORS:}
+  reviewers: ${FEISHU_REVIEWERS:}
+  event-base: ${FEISHU_EVENT_BASE:}

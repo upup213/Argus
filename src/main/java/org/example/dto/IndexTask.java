@@ -8,7 +8,7 @@ import lombok.Setter;
 public class IndexTask {
 
     public enum TaskType {
-        FILE, DIRECTORY_REBUILD
+        FILE, DIRECTORY_REBUILD, UPLOAD_VERSION
     }
 
     public enum TaskStatus {

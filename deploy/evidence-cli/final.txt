@@ -1,0 +1,138 @@
+0481b632-c746-46e8-b94b-f9002eb2a49e|2026-12-17 12:54:29.879417+00|0|webhook|firing|0|requestId=5c4339b4-608d-4623-90eb-a5a3f09ca2ea inserted=true
+0481b632-c746-46e8-b94b-f9002eb2a49e|2026-12-17 12:54:30.235973+00|0|dispatch|claimed|0|
+0481b632-c746-46e8-b94b-f9002eb2a49e|2026-12-17 12:54:30.239777+00|0|analysis|start|0|investigate=true
+0481b632-c746-46e8-b94b-f9002eb2a49e|2026-12-17 12:54:30.246214+00|0|supervisor|start|0|supervisor
+0481b632-c746-46e8-b94b-f9002eb2a49e|2026-12-17 12:54:30.253239+00|0|tools|scoped|0|metrics=true logs=true database=false
+0481b632-c746-46e8-b94b-f9002eb2a49e|2026-12-17 12:54:30.453423+00|0|routing|invoke|0|
+0481b632-c746-46e8-b94b-f9002eb2a49e|2026-12-17 12:54:30.591329+00|0|routing|planner_agent|0|
+0481b632-c746-46e8-b94b-f9002eb2a49e|2026-12-17 12:54:30.61681+00|0|planner|start|0|
+0481b632-c746-46e8-b94b-f9002eb2a49e|2026-12-17 12:54:30.621175+00|0|decision|baseline|4|next=1 tool=queryMetricRange check=PENDING
+0481b632-c746-46e8-b94b-f9002eb2a49e|2026-12-17 12:54:30.630558+00|0|planner|EXECUTE|13|
+0481b632-c746-46e8-b94b-f9002eb2a49e|2026-12-17 12:54:30.647175+00|1|routing|executor_agent|0|
+0481b632-c746-46e8-b94b-f9002eb2a49e|2026-12-17 12:54:30.749265+00|1|executor|start|0|queryMetricRange
+0481b632-c746-46e8-b94b-f9002eb2a49e|2026-12-17 12:54:30.80914+00|1|executor|OK|59|queryMetricRange metric=PENDING samples=6 min=0.0 max=34.0 last=34.0
+0481b632-c746-46e8-b94b-f9002eb2a49e|2026-12-17 12:54:30.828687+00|1|routing|planner_agent|0|
+0481b632-c746-46e8-b94b-f9002eb2a49e|2026-12-17 12:54:30.838124+00|1|planner|start|0|
+0481b632-c746-46e8-b94b-f9002eb2a49e|2026-12-17 12:54:30.839823+00|1|decision|baseline|1|next=2 tool=queryMetricRange check=ACTIVE
+0481b632-c746-46e8-b94b-f9002eb2a49e|2026-12-17 12:54:30.842744+00|1|planner|EXECUTE|4|
+0481b632-c746-46e8-b94b-f9002eb2a49e|2026-12-17 12:54:30.851376+00|2|routing|executor_agent|0|
+0481b632-c746-46e8-b94b-f9002eb2a49e|2026-12-17 12:54:30.864434+00|2|executor|start|0|queryMetricRange
+0481b632-c746-46e8-b94b-f9002eb2a49e|2026-12-17 12:54:30.869806+00|2|executor|OK|5|queryMetricRange metric=ACTIVE samples=6 min=0.0 max=30.0 last=30.0
+0481b632-c746-46e8-b94b-f9002eb2a49e|2026-12-17 12:54:30.886493+00|2|routing|planner_agent|0|
+0481b632-c746-46e8-b94b-f9002eb2a49e|2026-12-17 12:54:30.900285+00|2|planner|start|0|
+0481b632-c746-46e8-b94b-f9002eb2a49e|2026-12-17 12:54:30.901844+00|2|decision|baseline|1|next=3 tool=queryMetricRange check=MAX_POOL
+0481b632-c746-46e8-b94b-f9002eb2a49e|2026-12-17 12:54:30.904637+00|2|planner|EXECUTE|4|
+0481b632-c746-46e8-b94b-f9002eb2a49e|2026-12-17 12:54:30.915732+00|3|routing|executor_agent|0|
+0481b632-c746-46e8-b94b-f9002eb2a49e|2026-12-17 12:54:30.930994+00|3|executor|start|0|queryMetricRange
+0481b632-c746-46e8-b94b-f9002eb2a49e|2026-12-17 12:54:30.936384+00|3|executor|OK|5|queryMetricRange metric=MAX_POOL samples=6 min=30.0 max=30.0 last=30.0
+0481b632-c746-46e8-b94b-f9002eb2a49e|2026-12-17 12:54:30.957424+00|3|routing|planner_agent|0|
+0481b632-c746-46e8-b94b-f9002eb2a49e|2026-12-17 12:54:30.971805+00|3|planner|start|0|
+0481b632-c746-46e8-b94b-f9002eb2a49e|2026-12-17 12:54:30.974025+00|3|decision|baseline|2|next=4 tool=queryLogs check=logs
+0481b632-c746-46e8-b94b-f9002eb2a49e|2026-12-17 12:54:30.976836+00|3|planner|EXECUTE|5|
+0481b632-c746-46e8-b94b-f9002eb2a49e|2026-12-17 12:54:30.988265+00|4|routing|executor_agent|0|
+0481b632-c746-46e8-b94b-f9002eb2a49e|2026-12-17 12:54:31.006712+00|4|executor|start|0|queryLogs
+0481b632-c746-46e8-b94b-f9002eb2a49e|2026-12-17 12:54:31.060611+00|4|log-policy|skip|0|known-timeout
+0481b632-c746-46e8-b94b-f9002eb2a49e|2026-12-17 12:54:31.063837+00|4|log-file|OK|0|rows=12 rawChars=1628 summaryChars=63
+0481b632-c746-46e8-b94b-f9002eb2a49e|2026-12-17 12:54:31.065279+00|4|executor|OK|58|queryLogs rows=12 HIKARI_TIMEOUT
+0481b632-c746-46e8-b94b-f9002eb2a49e|2026-12-17 12:54:31.092064+00|4|routing|planner_agent|0|
+0481b632-c746-46e8-b94b-f9002eb2a49e|2026-12-17 12:54:31.11188+00|4|planner|start|0|
+0481b632-c746-46e8-b94b-f9002eb2a49e|2026-12-17 12:54:31.11526+00|4|decision|request|0|choices=[HTTP_5XX_RATIO, HTTP_P99_SECONDS]
+0481b632-c746-46e8-b94b-f9002eb2a49e|2026-12-17 12:54:31.919964+00|4|usage|reported|802|input=298 output=5
+0481b632-c746-46e8-b94b-f9002eb2a49e|2026-12-17 12:54:31.921577+00|4|decision|model|810|next=5 tool=queryMetricRange check=HTTP_P99_SECONDS
+0481b632-c746-46e8-b94b-f9002eb2a49e|2026-12-17 12:54:31.924252+00|4|planner|EXECUTE|812|
+0481b632-c746-46e8-b94b-f9002eb2a49e|2026-12-17 12:54:31.934953+00|5|routing|executor_agent|0|
+0481b632-c746-46e8-b94b-f9002eb2a49e|2026-12-17 12:54:31.949792+00|5|executor|start|0|queryMetricRange
+0481b632-c746-46e8-b94b-f9002eb2a49e|2026-12-17 12:54:31.955593+00|5|executor|OK|5|queryMetricRange metric=HTTP_P99_SECONDS samples=2 min=3.21764633059 max=3.21764633059 last=3.21764633059
+0481b632-c746-46e8-b94b-f9002eb2a49e|2026-12-17 12:54:31.971506+00|5|routing|planner_agent|0|
+0481b632-c746-46e8-b94b-f9002eb2a49e|2026-12-17 12:54:31.983151+00|5|planner|start|0|
+0481b632-c746-46e8-b94b-f9002eb2a49e|2026-12-17 12:54:31.984596+00|5|decision|request|0|choices=[HTTP_5XX_RATIO]
+0481b632-c746-46e8-b94b-f9002eb2a49e|2026-12-17 12:54:32.419366+00|5|usage|reported|433|input=352 output=5
+0481b632-c746-46e8-b94b-f9002eb2a49e|2026-12-17 12:54:32.420943+00|5|decision|model|437|next=6 tool=queryMetricRange check=HTTP_5XX_RATIO
+0481b632-c746-46e8-b94b-f9002eb2a49e|2026-12-17 12:54:32.424003+00|5|planner|EXECUTE|440|
+0481b632-c746-46e8-b94b-f9002eb2a49e|2026-12-17 12:54:32.434985+00|6|routing|executor_agent|0|
+0481b632-c746-46e8-b94b-f9002eb2a49e|2026-12-17 12:54:32.449661+00|6|executor|start|0|queryMetricRange
+0481b632-c746-46e8-b94b-f9002eb2a49e|2026-12-17 12:54:32.454294+00|6|executor|OK|4|queryMetricRange metric=HTTP_5XX_RATIO samples=2 min=1.0 max=1.0 last=1.0
+0481b632-c746-46e8-b94b-f9002eb2a49e|2026-12-17 12:54:32.470717+00|6|routing|planner_agent|0|
+0481b632-c746-46e8-b94b-f9002eb2a49e|2026-12-17 12:54:32.483464+00|6|planner|start|0|
+0481b632-c746-46e8-b94b-f9002eb2a49e|2026-12-17 12:54:32.484928+00|6|planner|evidence-only|1|source=policy steps=6 budget=6
+0481b632-c746-46e8-b94b-f9002eb2a49e|2026-12-17 12:54:32.496409+00|6|routing|FINISH|0|
+0481b632-c746-46e8-b94b-f9002eb2a49e|2026-12-17 12:54:32.506736+00|6|routing|report|0|calls=6
+0481b632-c746-46e8-b94b-f9002eb2a49e|2026-12-17 12:54:32.515446+00|0|memory|ok|4|cases=0
+0481b632-c746-46e8-b94b-f9002eb2a49e|2026-12-17 12:54:32.516724+00|0|supervisor|valid|2270|
+0481b632-c746-46e8-b94b-f9002eb2a49e|2026-12-17 12:54:32.519659+00|0|persist|saved|1|
+0481b632-c746-46e8-b94b-f9002eb2a49e|2026-12-17 12:54:32.520868+00|0|analysis|success|2281|
+0481b632-c746-46e8-b94b-f9002eb2a49e|2026-12-17 12:54:33.378405+00|0|webhook|resolved|0|requestId=3f6ce161-9667-403f-be30-e97b9ad6c832 inserted=false
+2bf3b7cf-384a-4d3a-ba3f-318a656876a3|2026-12-17 12:54:33.650188+00|0|webhook|firing|0|requestId=b1b0d4d0-b289-40a0-9e33-7b80cbdebe3f inserted=true
+2bf3b7cf-384a-4d3a-ba3f-318a656876a3|2026-12-17 12:54:34.250194+00|0|dispatch|claimed|0|
+2bf3b7cf-384a-4d3a-ba3f-318a656876a3|2026-12-17 12:54:34.251534+00|0|analysis|start|0|investigate=true
+2bf3b7cf-384a-4d3a-ba3f-318a656876a3|2026-12-17 12:54:34.252949+00|0|supervisor|start|0|supervisor
+2bf3b7cf-384a-4d3a-ba3f-318a656876a3|2026-12-17 12:54:34.254971+00|0|tools|scoped|0|metrics=true logs=true database=false
+2bf3b7cf-384a-4d3a-ba3f-318a656876a3|2026-12-17 12:54:34.301568+00|0|routing|invoke|0|
+2bf3b7cf-384a-4d3a-ba3f-318a656876a3|2026-12-17 12:54:34.308512+00|0|routing|planner_agent|0|
+2bf3b7cf-384a-4d3a-ba3f-318a656876a3|2026-12-17 12:54:34.313792+00|0|planner|start|0|
+2bf3b7cf-384a-4d3a-ba3f-318a656876a3|2026-12-17 12:54:34.315275+00|0|decision|baseline|1|next=1 tool=queryMetricRange check=PENDING
+2bf3b7cf-384a-4d3a-ba3f-318a656876a3|2026-12-17 12:54:34.318638+00|0|planner|EXECUTE|4|
+2bf3b7cf-384a-4d3a-ba3f-318a656876a3|2026-12-17 12:54:34.323005+00|1|routing|executor_agent|0|
+2bf3b7cf-384a-4d3a-ba3f-318a656876a3|2026-12-17 12:54:34.3322+00|1|executor|start|0|queryMetricRange
+2bf3b7cf-384a-4d3a-ba3f-318a656876a3|2026-12-17 12:54:34.33977+00|1|executor|OK|7|queryMetricRange metric=PENDING samples=61 min=0.0 max=0.0 last=0.0
+2bf3b7cf-384a-4d3a-ba3f-318a656876a3|2026-12-17 12:54:34.350227+00|1|routing|planner_agent|0|
+2bf3b7cf-384a-4d3a-ba3f-318a656876a3|2026-12-17 12:54:34.355974+00|1|planner|start|0|
+2bf3b7cf-384a-4d3a-ba3f-318a656876a3|2026-12-17 12:54:34.357456+00|1|decision|baseline|1|next=2 tool=queryMetricRange check=ACTIVE
+2bf3b7cf-384a-4d3a-ba3f-318a656876a3|2026-12-17 12:54:34.36031+00|1|planner|EXECUTE|4|
+2bf3b7cf-384a-4d3a-ba3f-318a656876a3|2026-12-17 12:54:34.365051+00|2|routing|executor_agent|0|
+2bf3b7cf-384a-4d3a-ba3f-318a656876a3|2026-12-17 12:54:34.373299+00|2|executor|start|0|queryMetricRange
+2bf3b7cf-384a-4d3a-ba3f-318a656876a3|2026-12-17 12:54:34.379557+00|2|executor|OK|6|queryMetricRange metric=ACTIVE samples=61 min=0.0 max=0.0 last=0.0
+2bf3b7cf-384a-4d3a-ba3f-318a656876a3|2026-12-17 12:54:34.390845+00|2|routing|planner_agent|0|
+2bf3b7cf-384a-4d3a-ba3f-318a656876a3|2026-12-17 12:54:34.398815+00|2|planner|start|0|
+2bf3b7cf-384a-4d3a-ba3f-318a656876a3|2026-12-17 12:54:34.400249+00|2|decision|baseline|1|next=3 tool=queryMetricRange check=MAX_POOL
+2bf3b7cf-384a-4d3a-ba3f-318a656876a3|2026-12-17 12:54:34.403045+00|2|planner|EXECUTE|4|
+2bf3b7cf-384a-4d3a-ba3f-318a656876a3|2026-12-17 12:54:34.410189+00|3|routing|executor_agent|0|
+2bf3b7cf-384a-4d3a-ba3f-318a656876a3|2026-12-17 12:54:34.41902+00|3|executor|start|0|queryMetricRange
+2bf3b7cf-384a-4d3a-ba3f-318a656876a3|2026-12-17 12:54:34.424587+00|3|executor|OK|5|queryMetricRange metric=MAX_POOL samples=61 min=30.0 max=30.0 last=30.0
+2bf3b7cf-384a-4d3a-ba3f-318a656876a3|2026-12-17 12:54:34.434299+00|3|routing|planner_agent|0|
+2bf3b7cf-384a-4d3a-ba3f-318a656876a3|2026-12-17 12:54:34.441001+00|3|planner|start|0|
+2bf3b7cf-384a-4d3a-ba3f-318a656876a3|2026-12-17 12:54:34.442334+00|3|decision|baseline|1|next=4 tool=queryLogs check=logs
+2bf3b7cf-384a-4d3a-ba3f-318a656876a3|2026-12-17 12:54:34.444656+00|3|planner|EXECUTE|3|
+2bf3b7cf-384a-4d3a-ba3f-318a656876a3|2026-12-17 12:54:34.451048+00|4|routing|executor_agent|0|
+2bf3b7cf-384a-4d3a-ba3f-318a656876a3|2026-12-17 12:54:34.463026+00|4|executor|start|0|queryLogs
+2bf3b7cf-384a-4d3a-ba3f-318a656876a3|2026-12-17 12:54:34.483384+00|4|log-policy|inspect|0|unclassified
+2bf3b7cf-384a-4d3a-ba3f-318a656876a3|2026-12-17 12:54:34.484984+00|4|log-file|OK|0|rows=12 rawChars=1647 summaryChars=64
+2bf3b7cf-384a-4d3a-ba3f-318a656876a3|2026-12-17 12:54:34.486281+00|4|executor|OK|23|queryLogs rows=12
+2bf3b7cf-384a-4d3a-ba3f-318a656876a3|2026-12-17 12:54:34.497623+00|4|routing|planner_agent|0|
+2bf3b7cf-384a-4d3a-ba3f-318a656876a3|2026-12-17 12:54:34.505579+00|4|planner|start|0|
+2bf3b7cf-384a-4d3a-ba3f-318a656876a3|2026-12-17 12:54:34.507099+00|4|decision|request|0|choices=[exceptions, timeouts, failures]
+2bf3b7cf-384a-4d3a-ba3f-318a656876a3|2026-12-17 12:54:34.865127+00|4|usage|reported|356|input=260 output=2
+2bf3b7cf-384a-4d3a-ba3f-318a656876a3|2026-12-17 12:54:34.866564+00|4|decision|model|361|next=5 tool=inspectLogFile check=timeouts
+2bf3b7cf-384a-4d3a-ba3f-318a656876a3|2026-12-17 12:54:34.86916+00|4|planner|EXECUTE|363|
+2bf3b7cf-384a-4d3a-ba3f-318a656876a3|2026-12-17 12:54:34.88523+00|5|routing|executor_agent|0|
+2bf3b7cf-384a-4d3a-ba3f-318a656876a3|2026-12-17 12:54:34.89998+00|5|executor|start|0|inspectLogFile
+2bf3b7cf-384a-4d3a-ba3f-318a656876a3|2026-12-17 12:54:34.913639+00|5|log-query|size|0|summaryChars=35
+2bf3b7cf-384a-4d3a-ba3f-318a656876a3|2026-12-17 12:54:34.915389+00|5|executor|EMPTY|15|inspectLogFile operation=timeouts none
+2bf3b7cf-384a-4d3a-ba3f-318a656876a3|2026-12-17 12:54:34.933769+00|5|routing|planner_agent|0|
+2bf3b7cf-384a-4d3a-ba3f-318a656876a3|2026-12-17 12:54:34.947558+00|5|planner|start|0|
+2bf3b7cf-384a-4d3a-ba3f-318a656876a3|2026-12-17 12:54:34.949341+00|5|decision|request|0|choices=[HTTP_5XX_RATIO, HTTP_P99_SECONDS]
+2bf3b7cf-384a-4d3a-ba3f-318a656876a3|2026-12-17 12:54:35.429232+00|5|usage|reported|478|input=274 output=5
+2bf3b7cf-384a-4d3a-ba3f-318a656876a3|2026-12-17 12:54:35.430624+00|5|decision|model|483|next=6 tool=queryMetricRange check=HTTP_P99_SECONDS
+2bf3b7cf-384a-4d3a-ba3f-318a656876a3|2026-12-17 12:54:35.433102+00|5|planner|EXECUTE|485|
+2bf3b7cf-384a-4d3a-ba3f-318a656876a3|2026-12-17 12:54:35.441719+00|6|routing|executor_agent|0|
+2bf3b7cf-384a-4d3a-ba3f-318a656876a3|2026-12-17 12:54:35.452838+00|6|executor|start|0|queryMetricRange
+2bf3b7cf-384a-4d3a-ba3f-318a656876a3|2026-12-17 12:54:35.457548+00|6|executor|EMPTY|4|queryMetricRange metric=HTTP_P99_SECONDS samples=0
+2bf3b7cf-384a-4d3a-ba3f-318a656876a3|2026-12-17 12:54:35.475033+00|6|routing|planner_agent|0|
+2bf3b7cf-384a-4d3a-ba3f-318a656876a3|2026-12-17 12:54:35.489258+00|6|planner|start|0|
+2bf3b7cf-384a-4d3a-ba3f-318a656876a3|2026-12-17 12:54:35.490952+00|6|decision|request|0|choices=[HTTP_5XX_RATIO]
+2bf3b7cf-384a-4d3a-ba3f-318a656876a3|2026-12-17 12:54:35.964999+00|6|usage|reported|472|input=283 output=5
+2bf3b7cf-384a-4d3a-ba3f-318a656876a3|2026-12-17 12:54:35.966317+00|6|decision|model|477|next=7 tool=queryMetricRange check=HTTP_5XX_RATIO
+2bf3b7cf-384a-4d3a-ba3f-318a656876a3|2026-12-17 12:54:35.968627+00|6|planner|EXECUTE|479|
+2bf3b7cf-384a-4d3a-ba3f-318a656876a3|2026-12-17 12:54:35.976774+00|7|routing|executor_agent|0|
+2bf3b7cf-384a-4d3a-ba3f-318a656876a3|2026-12-17 12:54:35.988682+00|7|executor|start|0|queryMetricRange
+2bf3b7cf-384a-4d3a-ba3f-318a656876a3|2026-12-17 12:54:35.992822+00|7|executor|EMPTY|4|queryMetricRange metric=HTTP_5XX_RATIO samples=0
+2bf3b7cf-384a-4d3a-ba3f-318a656876a3|2026-12-17 12:54:36.004224+00|7|routing|planner_agent|0|
+2bf3b7cf-384a-4d3a-ba3f-318a656876a3|2026-12-17 12:54:36.01933+00|7|planner|start|0|
+2bf3b7cf-384a-4d3a-ba3f-318a656876a3|2026-12-17 12:54:36.02101+00|7|planner|evidence-only|1|source=policy steps=7 budget=7
+2bf3b7cf-384a-4d3a-ba3f-318a656876a3|2026-12-17 12:54:36.032786+00|7|routing|FINISH|0|
+2bf3b7cf-384a-4d3a-ba3f-318a656876a3|2026-12-17 12:54:36.045755+00|7|routing|report|0|calls=7
+2bf3b7cf-384a-4d3a-ba3f-318a656876a3|2026-12-17 12:54:36.049402+00|0|memory|ok|1|cases=0
+2bf3b7cf-384a-4d3a-ba3f-318a656876a3|2026-12-17 12:54:36.050715+00|0|supervisor|valid|1797|
+2bf3b7cf-384a-4d3a-ba3f-318a656876a3|2026-12-17 12:54:36.053106+00|0|persist|saved|1|
+2bf3b7cf-384a-4d3a-ba3f-318a656876a3|2026-12-17 12:54:36.054215+00|0|analysis|success|1802|
+2bf3b7cf-384a-4d3a-ba3f-318a656876a3|2026-12-17 12:54:37.073499+00|0|webhook|resolved|0|requestId=50140cdb-c4f4-4bc3-bccf-45b85de6b733 inserted=false

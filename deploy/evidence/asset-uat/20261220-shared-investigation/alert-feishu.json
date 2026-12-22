@@ -1,0 +1,15 @@
+{
+  "sha256": "d60186d10baa064a9d8be6aff424bee1ebf749d0ebc32c39948ba788114da42c",
+  "cleaned": true,
+  "cases": [
+    "bound alert uses only current handoff",
+    "unbound alert receives no private manual",
+    "firing and recovery remain on the original event",
+    "manual API event and named targets and Feishu outbox share deployment scope",
+    "Feishu duplicate, wrong chat, unmapped identity and read-only identity issue no requests",
+    "shadow environment, revoked permission, replica ambiguity and changed binding issue no requests"
+  ],
+  "model": "synthetic",
+  "telemetry": "loopback fixture",
+  "postgres": "16"
+}

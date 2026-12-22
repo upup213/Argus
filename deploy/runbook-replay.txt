@@ -1,0 +1,135 @@
+1b2d81a0-695a-4f87-ba9b-2d2c0c61d729|2026-12-17 14:04:37.906844+00|0|webhook|firing|0|requestId=7dfcedf9-4f21-4b23-914d-6f0908d225e5 inserted=true
+1b2d81a0-695a-4f87-ba9b-2d2c0c61d729|2026-12-17 14:04:38.509961+00|0|dispatch|claimed|0|
+1b2d81a0-695a-4f87-ba9b-2d2c0c61d729|2026-12-17 14:04:38.514488+00|0|analysis|start|0|investigate=true
+1b2d81a0-695a-4f87-ba9b-2d2c0c61d729|2026-12-17 14:04:38.521134+00|0|supervisor|start|0|supervisor
+1b2d81a0-695a-4f87-ba9b-2d2c0c61d729|2026-12-17 14:04:38.529135+00|0|tools|scoped|0|metrics=true logs=true database=false
+1b2d81a0-695a-4f87-ba9b-2d2c0c61d729|2026-12-17 14:04:38.737388+00|0|routing|invoke|0|
+1b2d81a0-695a-4f87-ba9b-2d2c0c61d729|2026-12-17 14:04:38.874431+00|0|routing|planner_agent|0|
+1b2d81a0-695a-4f87-ba9b-2d2c0c61d729|2026-12-17 14:04:38.900483+00|0|planner|start|0|
+1b2d81a0-695a-4f87-ba9b-2d2c0c61d729|2026-12-17 14:04:38.904666+00|0|decision|retrieval|4|next=1 tool=queryInternalDocs check=runbook
+1b2d81a0-695a-4f87-ba9b-2d2c0c61d729|2026-12-17 14:04:38.914716+00|0|planner|EXECUTE|14|
+1b2d81a0-695a-4f87-ba9b-2d2c0c61d729|2026-12-17 14:04:38.932541+00|1|routing|executor_agent|0|
+1b2d81a0-695a-4f87-ba9b-2d2c0c61d729|2026-12-17 14:04:39.032994+00|1|executor|start|0|queryInternalDocs
+1b2d81a0-695a-4f87-ba9b-2d2c0c61d729|2026-12-17 14:04:40.853887+00|1|executor|OK|1821|queryInternalDocs ref=SeckillRedisSlow.md#0
+1b2d81a0-695a-4f87-ba9b-2d2c0c61d729|2026-12-17 14:04:40.873631+00|1|routing|planner_agent|0|
+1b2d81a0-695a-4f87-ba9b-2d2c0c61d729|2026-12-17 14:04:40.883424+00|1|planner|start|0|
+1b2d81a0-695a-4f87-ba9b-2d2c0c61d729|2026-12-17 14:04:40.888939+00|1|decision|request|0|choices=[HTTP_RPS, HTTP_5XX_RPS, HEALTH_REQUESTS_40S, HTTP_P99_SECONDS, HEAP_BYTES, CPU_RATIO, ACTIVE, MAX_POOL, PENDING, DISK_FREE_RATIO, HEAP_RATIO, REDIS_SECONDS, HTTP_5XX_RATIO, ORDER_RPS, UP, logs]
+1b2d81a0-695a-4f87-ba9b-2d2c0c61d729|2026-12-17 14:04:41.546587+00|1|usage|reported|655|input=347 output=2
+1b2d81a0-695a-4f87-ba9b-2d2c0c61d729|2026-12-17 14:04:41.548608+00|1|decision|model|665|next=2 tool=queryMetricRange check=REDIS_SECONDS
+1b2d81a0-695a-4f87-ba9b-2d2c0c61d729|2026-12-17 14:04:41.552345+00|1|planner|EXECUTE|668|
+1b2d81a0-695a-4f87-ba9b-2d2c0c61d729|2026-12-17 14:04:41.566369+00|2|routing|executor_agent|0|
+1b2d81a0-695a-4f87-ba9b-2d2c0c61d729|2026-12-17 14:04:41.588092+00|2|executor|start|0|queryMetricRange
+1b2d81a0-695a-4f87-ba9b-2d2c0c61d729|2026-12-17 14:04:41.616115+00|2|executor|NO_FINITE_DATA|28|queryMetricRange metric=REDIS_SECONDS samples=0
+1b2d81a0-695a-4f87-ba9b-2d2c0c61d729|2026-12-17 14:04:41.634184+00|2|routing|planner_agent|0|
+1b2d81a0-695a-4f87-ba9b-2d2c0c61d729|2026-12-17 14:04:41.647172+00|2|planner|start|0|
+1b2d81a0-695a-4f87-ba9b-2d2c0c61d729|2026-12-17 14:04:41.648884+00|2|decision|request|0|choices=[HTTP_RPS, HTTP_5XX_RPS, HEALTH_REQUESTS_40S, HTTP_P99_SECONDS, HEAP_BYTES, CPU_RATIO, ACTIVE, MAX_POOL, PENDING, DISK_FREE_RATIO, HEAP_RATIO, HTTP_5XX_RATIO, ORDER_RPS, UP, logs]
+1b2d81a0-695a-4f87-ba9b-2d2c0c61d729|2026-12-17 14:04:42.012316+00|2|usage|reported|361|input=361 output=5
+1b2d81a0-695a-4f87-ba9b-2d2c0c61d729|2026-12-17 14:04:42.013734+00|2|decision|model|366|next=3 tool=queryMetricRange check=HTTP_P99_SECONDS
+1b2d81a0-695a-4f87-ba9b-2d2c0c61d729|2026-12-17 14:04:42.017065+00|2|planner|EXECUTE|370|
+1b2d81a0-695a-4f87-ba9b-2d2c0c61d729|2026-12-17 14:04:42.027625+00|3|routing|executor_agent|0|
+1b2d81a0-695a-4f87-ba9b-2d2c0c61d729|2026-12-17 14:04:42.042549+00|3|executor|start|0|queryMetricRange
+1b2d81a0-695a-4f87-ba9b-2d2c0c61d729|2026-12-17 14:04:42.058116+00|3|executor|NO_FINITE_DATA|15|queryMetricRange metric=HTTP_P99_SECONDS samples=0
+1b2d81a0-695a-4f87-ba9b-2d2c0c61d729|2026-12-17 14:04:42.076013+00|3|routing|planner_agent|0|
+1b2d81a0-695a-4f87-ba9b-2d2c0c61d729|2026-12-17 14:04:42.099206+00|3|planner|start|0|
+1b2d81a0-695a-4f87-ba9b-2d2c0c61d729|2026-12-17 14:04:42.101158+00|3|decision|request|0|choices=[HTTP_RPS, HTTP_5XX_RPS, HEALTH_REQUESTS_40S, HEAP_BYTES, CPU_RATIO, ACTIVE, MAX_POOL, PENDING, DISK_FREE_RATIO, HEAP_RATIO, HTTP_5XX_RATIO, ORDER_RPS, UP, logs]
+1b2d81a0-695a-4f87-ba9b-2d2c0c61d729|2026-12-17 14:04:42.441549+00|3|usage|reported|338|input=380 output=1
+1b2d81a0-695a-4f87-ba9b-2d2c0c61d729|2026-12-17 14:04:42.442888+00|3|decision|model|344|next=4 tool=queryLogs check=logs
+1b2d81a0-695a-4f87-ba9b-2d2c0c61d729|2026-12-17 14:04:42.446627+00|3|planner|EXECUTE|347|
+1b2d81a0-695a-4f87-ba9b-2d2c0c61d729|2026-12-17 14:04:42.46333+00|4|routing|executor_agent|0|
+1b2d81a0-695a-4f87-ba9b-2d2c0c61d729|2026-12-17 14:04:42.488011+00|4|executor|start|0|queryLogs
+1b2d81a0-695a-4f87-ba9b-2d2c0c61d729|2026-12-17 14:04:42.51431+00|4|log-window|COMPLETE|0|pages=1 rows=0
+1b2d81a0-695a-4f87-ba9b-2d2c0c61d729|2026-12-17 14:04:42.518019+00|4|log-file|SKIPPED|0|rows=0 rawChars=139 summaryChars=89
+1b2d81a0-695a-4f87-ba9b-2d2c0c61d729|2026-12-17 14:04:42.519509+00|4|executor|EMPTY|31|queryLogs rows=0
+1b2d81a0-695a-4f87-ba9b-2d2c0c61d729|2026-12-17 14:04:42.545664+00|4|routing|planner_agent|0|
+1b2d81a0-695a-4f87-ba9b-2d2c0c61d729|2026-12-17 14:04:42.563517+00|4|planner|start|0|
+1b2d81a0-695a-4f87-ba9b-2d2c0c61d729|2026-12-17 14:04:42.565303+00|4|decision|request|0|choices=[HTTP_RPS, HTTP_5XX_RPS, HEALTH_REQUESTS_40S, HEAP_BYTES, CPU_RATIO, ACTIVE, MAX_POOL, PENDING, DISK_FREE_RATIO, HEAP_RATIO, HTTP_5XX_RATIO, ORDER_RPS, UP]
+1b2d81a0-695a-4f87-ba9b-2d2c0c61d729|2026-12-17 14:04:42.880164+00|4|usage|reported|313|input=387 output=3
+1b2d81a0-695a-4f87-ba9b-2d2c0c61d729|2026-12-17 14:04:42.881485+00|4|decision|model|318|next=5 tool=queryMetricRange check=HTTP_RPS
+1b2d81a0-695a-4f87-ba9b-2d2c0c61d729|2026-12-17 14:04:42.884171+00|4|planner|EXECUTE|320|
+1b2d81a0-695a-4f87-ba9b-2d2c0c61d729|2026-12-17 14:04:42.90025+00|5|routing|executor_agent|0|
+1b2d81a0-695a-4f87-ba9b-2d2c0c61d729|2026-12-17 14:04:42.921812+00|5|executor|start|0|queryMetricRange
+1b2d81a0-695a-4f87-ba9b-2d2c0c61d729|2026-12-17 14:04:42.930382+00|5|executor|OK|8|queryMetricRange metric=HTTP_RPS samples=61 min=0.2 max=0.22 last=0.2
+1b2d81a0-695a-4f87-ba9b-2d2c0c61d729|2026-12-17 14:04:42.947272+00|5|routing|planner_agent|0|
+1b2d81a0-695a-4f87-ba9b-2d2c0c61d729|2026-12-17 14:04:42.959479+00|5|planner|start|0|
+1b2d81a0-695a-4f87-ba9b-2d2c0c61d729|2026-12-17 14:04:42.961045+00|5|decision|request|0|choices=[HTTP_5XX_RPS, HEALTH_REQUESTS_40S, HEAP_BYTES, CPU_RATIO, ACTIVE, MAX_POOL, PENDING, DISK_FREE_RATIO, HEAP_RATIO, HTTP_5XX_RATIO, ORDER_RPS, UP, finish]
+1b2d81a0-695a-4f87-ba9b-2d2c0c61d729|2026-12-17 14:04:43.24033+00|5|usage|reported|277|input=419 output=1
+1b2d81a0-695a-4f87-ba9b-2d2c0c61d729|2026-12-17 14:04:43.241705+00|5|decision|model|282|finish
+1b2d81a0-695a-4f87-ba9b-2d2c0c61d729|2026-12-17 14:04:43.256889+00|5|routing|FINISH|0|
+1b2d81a0-695a-4f87-ba9b-2d2c0c61d729|2026-12-17 14:04:43.268818+00|5|routing|report|0|calls=5
+1b2d81a0-695a-4f87-ba9b-2d2c0c61d729|2026-12-17 14:04:43.27772+00|0|memory|ok|6|cases=0
+1b2d81a0-695a-4f87-ba9b-2d2c0c61d729|2026-12-17 14:04:43.278902+00|0|supervisor|valid|4758|
+1b2d81a0-695a-4f87-ba9b-2d2c0c61d729|2026-12-17 14:04:43.28182+00|0|persist|saved|1|
+1b2d81a0-695a-4f87-ba9b-2d2c0c61d729|2026-12-17 14:04:43.283033+00|0|analysis|success|4769|
+1b2d81a0-695a-4f87-ba9b-2d2c0c61d729|2026-12-17 14:04:47.973389+00|0|webhook|resolved|0|requestId=38662ddd-2fd9-4389-ab68-eb3b102d5ed6 inserted=false
+87e0c2cc-bd47-4595-8153-38fbaf1f637d|2026-12-17 14:04:47.994361+00|0|webhook|firing|0|requestId=65c09374-2e85-4dfb-8be4-e163f6d195bc inserted=true
+87e0c2cc-bd47-4595-8153-38fbaf1f637d|2026-12-17 14:04:48.53331+00|0|dispatch|claimed|0|
+87e0c2cc-bd47-4595-8153-38fbaf1f637d|2026-12-17 14:04:48.534727+00|0|analysis|start|0|investigate=true
+87e0c2cc-bd47-4595-8153-38fbaf1f637d|2026-12-17 14:04:48.536281+00|0|supervisor|start|0|supervisor
+87e0c2cc-bd47-4595-8153-38fbaf1f637d|2026-12-17 14:04:48.538456+00|0|tools|scoped|0|metrics=true logs=true database=false
+87e0c2cc-bd47-4595-8153-38fbaf1f637d|2026-12-17 14:04:48.590292+00|0|routing|invoke|0|
+87e0c2cc-bd47-4595-8153-38fbaf1f637d|2026-12-17 14:04:48.597715+00|0|routing|planner_agent|0|
+87e0c2cc-bd47-4595-8153-38fbaf1f637d|2026-12-17 14:04:48.60211+00|0|planner|start|0|
+87e0c2cc-bd47-4595-8153-38fbaf1f637d|2026-12-17 14:04:48.603263+00|0|decision|retrieval|1|next=1 tool=queryInternalDocs check=runbook
+87e0c2cc-bd47-4595-8153-38fbaf1f637d|2026-12-17 14:04:48.605836+00|0|planner|EXECUTE|3|
+87e0c2cc-bd47-4595-8153-38fbaf1f637d|2026-12-17 14:04:48.60962+00|1|routing|executor_agent|0|
+87e0c2cc-bd47-4595-8153-38fbaf1f637d|2026-12-17 14:04:48.61693+00|1|executor|start|0|queryInternalDocs
+87e0c2cc-bd47-4595-8153-38fbaf1f637d|2026-12-17 14:04:48.836948+00|1|executor|OK|219|queryInternalDocs ref=SeckillPoolWaiting.md#0
+87e0c2cc-bd47-4595-8153-38fbaf1f637d|2026-12-17 14:04:48.849322+00|1|routing|planner_agent|0|
+87e0c2cc-bd47-4595-8153-38fbaf1f637d|2026-12-17 14:04:48.853964+00|1|planner|start|0|
+87e0c2cc-bd47-4595-8153-38fbaf1f637d|2026-12-17 14:04:48.855484+00|1|decision|request|0|choices=[HTTP_RPS, HTTP_5XX_RPS, HEALTH_REQUESTS_40S, HTTP_P99_SECONDS, HEAP_BYTES, CPU_RATIO, ACTIVE, MAX_POOL, PENDING, DISK_FREE_RATIO, HEAP_RATIO, REDIS_SECONDS, HTTP_5XX_RATIO, ORDER_RPS, UP, logs]
+87e0c2cc-bd47-4595-8153-38fbaf1f637d|2026-12-17 14:04:49.1754+00|1|usage|reported|318|input=376 output=2
+87e0c2cc-bd47-4595-8153-38fbaf1f637d|2026-12-17 14:04:49.176708+00|1|decision|model|322|next=2 tool=queryMetricRange check=PENDING
+87e0c2cc-bd47-4595-8153-38fbaf1f637d|2026-12-17 14:04:49.179643+00|1|planner|EXECUTE|325|
+87e0c2cc-bd47-4595-8153-38fbaf1f637d|2026-12-17 14:04:49.1836+00|2|routing|executor_agent|0|
+87e0c2cc-bd47-4595-8153-38fbaf1f637d|2026-12-17 14:04:49.193396+00|2|executor|start|0|queryMetricRange
+87e0c2cc-bd47-4595-8153-38fbaf1f637d|2026-12-17 14:04:49.200118+00|2|executor|OK|6|queryMetricRange metric=PENDING samples=61 min=0.0 max=0.0 last=0.0
+87e0c2cc-bd47-4595-8153-38fbaf1f637d|2026-12-17 14:04:49.212354+00|2|routing|planner_agent|0|
+87e0c2cc-bd47-4595-8153-38fbaf1f637d|2026-12-17 14:04:49.221239+00|2|planner|start|0|
+87e0c2cc-bd47-4595-8153-38fbaf1f637d|2026-12-17 14:04:49.222826+00|2|decision|request|0|choices=[HTTP_RPS, HTTP_5XX_RPS, HEALTH_REQUESTS_40S, HTTP_P99_SECONDS, HEAP_BYTES, CPU_RATIO, ACTIVE, MAX_POOL, DISK_FREE_RATIO, HEAP_RATIO, REDIS_SECONDS, HTTP_5XX_RATIO, ORDER_RPS, UP, logs]
+87e0c2cc-bd47-4595-8153-38fbaf1f637d|2026-12-17 14:04:49.573791+00|2|usage|reported|349|input=403 output=1
+87e0c2cc-bd47-4595-8153-38fbaf1f637d|2026-12-17 14:04:49.57515+00|2|decision|model|353|next=3 tool=queryMetricRange check=ACTIVE
+87e0c2cc-bd47-4595-8153-38fbaf1f637d|2026-12-17 14:04:49.578186+00|2|planner|EXECUTE|356|
+87e0c2cc-bd47-4595-8153-38fbaf1f637d|2026-12-17 14:04:49.586236+00|3|routing|executor_agent|0|
+87e0c2cc-bd47-4595-8153-38fbaf1f637d|2026-12-17 14:04:49.598853+00|3|executor|start|0|queryMetricRange
+87e0c2cc-bd47-4595-8153-38fbaf1f637d|2026-12-17 14:04:49.604178+00|3|executor|OK|5|queryMetricRange metric=ACTIVE samples=61 min=0.0 max=0.0 last=0.0
+87e0c2cc-bd47-4595-8153-38fbaf1f637d|2026-12-17 14:04:49.614994+00|3|routing|planner_agent|0|
+87e0c2cc-bd47-4595-8153-38fbaf1f637d|2026-12-17 14:04:49.621786+00|3|planner|start|0|
+87e0c2cc-bd47-4595-8153-38fbaf1f637d|2026-12-17 14:04:49.623147+00|3|decision|request|0|choices=[HTTP_RPS, HTTP_5XX_RPS, HEALTH_REQUESTS_40S, HTTP_P99_SECONDS, HEAP_BYTES, CPU_RATIO, MAX_POOL, DISK_FREE_RATIO, HEAP_RATIO, REDIS_SECONDS, HTTP_5XX_RATIO, ORDER_RPS, UP, logs]
+87e0c2cc-bd47-4595-8153-38fbaf1f637d|2026-12-17 14:04:49.919589+00|3|usage|reported|294|input=430 output=2
+87e0c2cc-bd47-4595-8153-38fbaf1f637d|2026-12-17 14:04:49.920951+00|3|decision|model|299|next=4 tool=queryMetricRange check=MAX_POOL
+87e0c2cc-bd47-4595-8153-38fbaf1f637d|2026-12-17 14:04:49.923552+00|3|planner|EXECUTE|301|
+87e0c2cc-bd47-4595-8153-38fbaf1f637d|2026-12-17 14:04:49.93227+00|4|routing|executor_agent|0|
+87e0c2cc-bd47-4595-8153-38fbaf1f637d|2026-12-17 14:04:49.944927+00|4|executor|start|0|queryMetricRange
+87e0c2cc-bd47-4595-8153-38fbaf1f637d|2026-12-17 14:04:49.950029+00|4|executor|OK|5|queryMetricRange metric=MAX_POOL samples=61 min=30.0 max=30.0 last=30.0
+87e0c2cc-bd47-4595-8153-38fbaf1f637d|2026-12-17 14:04:49.965756+00|4|routing|planner_agent|0|
+87e0c2cc-bd47-4595-8153-38fbaf1f637d|2026-12-17 14:04:49.978128+00|4|planner|start|0|
+87e0c2cc-bd47-4595-8153-38fbaf1f637d|2026-12-17 14:04:49.979802+00|4|decision|request|0|choices=[HTTP_RPS, HTTP_5XX_RPS, HEALTH_REQUESTS_40S, HTTP_P99_SECONDS, HEAP_BYTES, CPU_RATIO, DISK_FREE_RATIO, HEAP_RATIO, REDIS_SECONDS, HTTP_5XX_RATIO, ORDER_RPS, UP, logs]
+87e0c2cc-bd47-4595-8153-38fbaf1f637d|2026-12-17 14:04:50.422987+00|4|usage|reported|441|input=461 output=5
+87e0c2cc-bd47-4595-8153-38fbaf1f637d|2026-12-17 14:04:50.424327+00|4|decision|model|446|next=5 tool=queryMetricRange check=HTTP_5XX_RATIO
+87e0c2cc-bd47-4595-8153-38fbaf1f637d|2026-12-17 14:04:50.427+00|4|planner|EXECUTE|449|
+87e0c2cc-bd47-4595-8153-38fbaf1f637d|2026-12-17 14:04:50.435325+00|5|routing|executor_agent|0|
+87e0c2cc-bd47-4595-8153-38fbaf1f637d|2026-12-17 14:04:50.451037+00|5|executor|start|0|queryMetricRange
+87e0c2cc-bd47-4595-8153-38fbaf1f637d|2026-12-17 14:04:50.455968+00|5|executor|EMPTY|4|queryMetricRange metric=HTTP_5XX_RATIO samples=0
+87e0c2cc-bd47-4595-8153-38fbaf1f637d|2026-12-17 14:04:50.470102+00|5|routing|planner_agent|0|
+87e0c2cc-bd47-4595-8153-38fbaf1f637d|2026-12-17 14:04:50.484618+00|5|planner|start|0|
+87e0c2cc-bd47-4595-8153-38fbaf1f637d|2026-12-17 14:04:50.486162+00|5|decision|request|0|choices=[HTTP_RPS, HTTP_5XX_RPS, HEALTH_REQUESTS_40S, HTTP_P99_SECONDS, HEAP_BYTES, CPU_RATIO, DISK_FREE_RATIO, HEAP_RATIO, REDIS_SECONDS, ORDER_RPS, UP, logs]
+87e0c2cc-bd47-4595-8153-38fbaf1f637d|2026-12-17 14:04:50.786353+00|5|usage|reported|298|input=476 output=1
+87e0c2cc-bd47-4595-8153-38fbaf1f637d|2026-12-17 14:04:50.787862+00|5|decision|model|303|next=6 tool=queryLogs check=logs
+87e0c2cc-bd47-4595-8153-38fbaf1f637d|2026-12-17 14:04:50.790762+00|5|planner|EXECUTE|306|
+87e0c2cc-bd47-4595-8153-38fbaf1f637d|2026-12-17 14:04:50.802696+00|6|routing|executor_agent|0|
+87e0c2cc-bd47-4595-8153-38fbaf1f637d|2026-12-17 14:04:50.820592+00|6|executor|start|0|queryLogs
+87e0c2cc-bd47-4595-8153-38fbaf1f637d|2026-12-17 14:04:50.833994+00|6|log-window|COMPLETE|0|pages=1 rows=0
+87e0c2cc-bd47-4595-8153-38fbaf1f637d|2026-12-17 14:04:50.835317+00|6|log-file|SKIPPED|0|rows=0 rawChars=139 summaryChars=89
+87e0c2cc-bd47-4595-8153-38fbaf1f637d|2026-12-17 14:04:50.836554+00|6|executor|EMPTY|16|queryLogs rows=0
+87e0c2cc-bd47-4595-8153-38fbaf1f637d|2026-12-17 14:04:50.853612+00|6|routing|planner_agent|0|
+87e0c2cc-bd47-4595-8153-38fbaf1f637d|2026-12-17 14:04:50.867744+00|6|planner|start|0|
+87e0c2cc-bd47-4595-8153-38fbaf1f637d|2026-12-17 14:04:50.869233+00|6|decision|request|0|choices=[HTTP_RPS, HTTP_5XX_RPS, HEALTH_REQUESTS_40S, HTTP_P99_SECONDS, HEAP_BYTES, CPU_RATIO, DISK_FREE_RATIO, HEAP_RATIO, REDIS_SECONDS, ORDER_RPS, UP, finish]
+87e0c2cc-bd47-4595-8153-38fbaf1f637d|2026-12-17 14:04:51.208618+00|6|usage|reported|337|input=485 output=1
+87e0c2cc-bd47-4595-8153-38fbaf1f637d|2026-12-17 14:04:51.209907+00|6|decision|model|342|finish
+87e0c2cc-bd47-4595-8153-38fbaf1f637d|2026-12-17 14:04:51.220217+00|6|routing|FINISH|0|
+87e0c2cc-bd47-4595-8153-38fbaf1f637d|2026-12-17 14:04:51.226887+00|6|routing|report|0|calls=6
+87e0c2cc-bd47-4595-8153-38fbaf1f637d|2026-12-17 14:04:51.230014+00|0|memory|ok|1|cases=0
+87e0c2cc-bd47-4595-8153-38fbaf1f637d|2026-12-17 14:04:51.231049+00|0|supervisor|valid|2694|
+87e0c2cc-bd47-4595-8153-38fbaf1f637d|2026-12-17 14:04:51.233296+00|0|persist|saved|1|
+87e0c2cc-bd47-4595-8153-38fbaf1f637d|2026-12-17 14:04:51.234388+00|0|analysis|success|2699|
+87e0c2cc-bd47-4595-8153-38fbaf1f637d|2026-12-17 14:04:58.026794+00|0|webhook|resolved|0|requestId=a3572bc8-1e8d-47bf-9ca2-5974c8a834ac inserted=false

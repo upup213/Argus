@@ -10,5 +10,8 @@ import org.springframework.ai.tool.ToolCallback;
 public record AiOpsRequest(
         ChatModel chatModel,
         ToolCallback[] toolCallbacks,
-        String taskPrompt) {
+        String taskPrompt, AiOpsExecutionContext context) {
+    public AiOpsRequest(ChatModel model, ToolCallback[] tools, String prompt) {
+        this(model, tools, prompt, new AiOpsExecutionContext());
+    }
 }

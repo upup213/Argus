@@ -6,7 +6,6 @@ import org.example.common.ErrorCode;
 import org.example.config.FileUploadConfig;
 import org.example.constant.SecurityConstants;
 import org.example.dto.FileUploadRes;
-import org.example.service.VectorIndexService;
 import org.example.task.IndexTaskManager;
 import org.example.util.FilenameSanitizer;
 import org.slf4j.Logger;
@@ -35,7 +34,7 @@ public class FileUploadController {
     private FileUploadConfig fileUploadConfig;
 
     @Autowired
-    private VectorIndexService vectorIndexService;
+    private org.example.service.UploadVersions uploadVersions;
 
     @Autowired
     private IndexTaskManager indexTaskManager;
@@ -71,6 +70,16 @@ public class FileUploadController {
         }
 
         try {
+            if (uploadVersions.enabled()) {
+                try (var stream=file.getInputStream()) {
+                    var job=uploadVersions.stage(safeName,stream);
+                    indexTaskManager.submitUpload(job);
+                    var response=new FileUploadRes(safeName,null,file.getSize());
+                    response.setTaskId(job.taskId());
+                    response.setIndexed(false);
+                    return ResponseEntity.ok(ApiResponse.success(response));
+                }
+            }
             String uploadPath = fileUploadConfig.getPath();
             Path uploadDir = Paths.get(uploadPath).normalize();
             if (!Files.exists(uploadDir)) {

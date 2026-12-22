@@ -1,0 +1,23 @@
+{
+  "sha256": "22e007ffeea3fda5df1010bb0081597a3b3f0719c386b9166e0fa7f89bff466f",
+  "java": 17,
+  "testsPassed": {
+    "org.example.agent.aiops.PlanEnforcementInterceptorTest": 15,
+    "org.example.agent.tool.DashScopeDocsTest": 5,
+    "org.example.agent.tool.OfficialDocsSearchToolTest": 4,
+    "org.example.agent.tool.OfficialDocsSnapshotsTest": 3,
+    "org.example.asset.ManualSearchToolTest": 1
+  },
+  "LIVE": {
+    "status": "WEB_VERIFIED",
+    "url": "https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/concurrent/CompletableFuture.html",
+    "accessedAt": "2026-12-20T06:21:24.122134100Z",
+    "bodySha256": "8c69417c18b3681d1ba964ae90971cfb97af802548f11e11d554ce6cd70fd877"
+  },
+  "PG": {
+    "status": "CATALOGUE_VERIFIED",
+    "url": "https://www.postgresql.org/docs/16/explicit-locking.html",
+    "accessedAt": "2026-12-20T06:21:31.277330700Z",
+    "bodySha256": "d431d34d4648446d91e3b56cbcb076e0cb46fd3c4ad6a434e22c2a65829063aa"
+  }
+}

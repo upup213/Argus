@@ -10,20 +10,61 @@ services:
       redis:
         condition: service_healthy
     environment:
+      ARGUS_PUBLIC_DOCS_SNAPSHOT_DIR: "${ARGUS_PUBLIC_DOCS_SNAPSHOT_DIR:-}"
+      ARGUS_PUBLIC_DOCS_SEARCH: "${ARGUS_PUBLIC_DOCS_SEARCH:-false}"
+      ARGUS_PUBLIC_DOCS_ONLINE: "${ARGUS_PUBLIC_DOCS_ONLINE:-false}"
       DASHSCOPE_API_KEY: ${DASHSCOPE_API_KEY}
       APP_API_KEY: ${APP_API_KEY}
-      SECURITY_ALLOWED_ORIGINS: ${SECURITY_ALLOWED_ORIGINS:*}
+      APP_ALLOWED_ORIGINS: ${APP_ALLOWED_ORIGINS:-}
       REDIS_HOST: redis
       REDIS_PORT: 6379
-      REDIS_PASSWORD: ${REDIS_PASSWORD}
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?set REDIS_PASSWORD}
+      MANAGEMENT_HEALTH_REDIS_ENABLED: "true"
+      MILVUS_URI: ${MILVUS_URI:-http://milvus-standalone:19530}
+      MILVUS_TOKEN: ${MILVUS_TOKEN:-}
+      MILVUS_DATABASE: ${MILVUS_DATABASE:-default}
+      PROMETHEUS_BASE_URL: ${PROMETHEUS_BASE_URL:-http://prometheus:9090}
+      ARGUS_METRICS_INSTANCES: ${ARGUS_METRICS_INSTANCES:-seckill-01}
+      ARGUS_LOGGING_PROVIDER: ${ARGUS_LOGGING_PROVIDER:-}
+      ARGUS_LOGGING_LOKI_BASE_URL: ${ARGUS_LOGGING_LOKI_BASE_URL:-http://loki:3100}
+      ARGUS_LOGGING_INSTANCE: ${ARGUS_LOGGING_INSTANCE:-seckill-01}
+      LOGGING_PATTERN_LEVEL: "%5p"
       MILVUS_COLLECTION_NAME: ${MILVUS_COLLECTION_NAME:-biz}
+      ARGUS_UPLOAD_VERSIONS_CLEANUP: "${ARGUS_UPLOAD_VERSIONS_CLEANUP:-false}"
+      ARGUS_UPLOAD_VERSIONS_MINIMUM_AGE: "${ARGUS_UPLOAD_VERSIONS_MINIMUM_AGE:-PT24H}"
+      ARGUS_UPLOAD_VERSIONS_DIR: "${ARGUS_UPLOAD_VERSIONS_DIR:-}"
       FILE_UPLOAD_PATH: /app/uploads
+      RAG_BM25_DIR: /app/deploy/runbooks
       SESSION_STORE: redis
       MCP_TENCENT_CLS_SSE_ENDPOINT: ${MCP_TENCENT_CLS_SSE_ENDPOINT}
+      FEISHU_ENABLED: ${FEISHU_ENABLED:-false}
+      FEISHU_APP_ID: ${FEISHU_APP_ID:-}
+      FEISHU_APP_SECRET: ${FEISHU_APP_SECRET:-}
+      FEISHU_CHAT_ID: ${FEISHU_CHAT_ID:-}
+      FEISHU_READERS: ${FEISHU_READERS:-}
+      FEISHU_INVESTIGATION_ACTORS: ${FEISHU_INVESTIGATION_ACTORS:-}
+      FEISHU_REVIEWERS: ${FEISHU_REVIEWERS:-}
+      FEISHU_EVENT_BASE: ${FEISHU_EVENT_BASE:-}
+      ALERTING_ENABLED: ${ALERTING_ENABLED:-false}
+      ALERT_ANALYSIS_ENABLED: ${ALERT_ANALYSIS_ENABLED:-false}
+      ALERT_ANALYSIS_POLL_INTERVAL_MS: ${ALERT_ANALYSIS_POLL_INTERVAL_MS:-1000}
+      ALERT_ANALYSIS_MAX_ATTEMPTS: ${ALERT_ANALYSIS_MAX_ATTEMPTS:-3}
+      ALERT_ANALYSIS_INCIDENT_RECALL: ${ALERT_ANALYSIS_INCIDENT_RECALL:-false}
+      ALERT_ANALYSIS_DEPLOYMENT_SCOPED: ${ALERT_ANALYSIS_DEPLOYMENT_SCOPED:-false}
+      ALERT_ANALYSIS_DEPLOYMENT_ACTOR: ${ALERT_ANALYSIS_DEPLOYMENT_ACTOR:-}
+      ALERT_WEBHOOK_TOKEN: ${ALERT_WEBHOOK_TOKEN:-}
+      ALERT_DATABASE_URL: ${ALERT_DATABASE_URL:-jdbc:postgresql://alert-db:5432/argus}
+      ALERT_DATABASE_USERNAME: ${ALERT_DATABASE_USERNAME:-argus}
+      ALERT_DATABASE_PASSWORD: ${ALERT_DATABASE_PASSWORD:-}
+      ALERTING_ANALYSIS_EVENT_ONLY: ${ALERTING_ANALYSIS_EVENT_ONLY:-true}
+      ALERT_ANALYSIS_INVESTIGATE: ${ALERT_ANALYSIS_INVESTIGATE:-false}
     volumes:
       - app-uploads:/app/uploads
+      - upload-versions:/app/upload-versions
+      - official-docs-snapshots:/app/official-docs-snapshots
+      - ./deploy/runbooks:/app/deploy/runbooks:ro
     healthcheck:
-      test: ["CMD-SHELL", "curl -f http://localhost:9900/milvus/health || exit 1"]
+      test: ["CMD-SHELL", "curl -f http://localhost:9900/actuator/health || exit 1"]
       interval: 30s
       timeout: 10s
       retries: 5
@@ -38,15 +79,50 @@ services:
       - "6379:6379"
     volumes:
       - redis-data:/data
-    command: redis-server --requirepass ${REDIS_PASSWORD}
+    environment:
+      REDISCLI_AUTH: ${REDIS_PASSWORD:?set REDIS_PASSWORD}
+    command: ["sh", "-ec", 'exec redis-server --requirepass "$$REDISCLI_AUTH"']
     healthcheck:
-      test: ["CMD-SHELL", "redis-cli -a '${REDIS_PASSWORD}' ping | grep PONG"]
+      test: ["CMD-SHELL", "redis-cli ping | grep -qx PONG"]
       interval: 10s
       timeout: 5s
       retries: 5
       start_period: 5s
     networks:
       - argus
+
+  prometheus:
+    image: prom/prometheus:v3.5.0
+    volumes:
+      - ./deploy/alerting/prometheus-local.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus-data:/prometheus
+    networks: [argus]
+
+  loki:
+    image: grafana/loki:3.5.5
+    command: ["-config.file=/etc/loki/local-config.yaml", "-reporting.enabled=false"]
+    volumes: [loki-data:/loki]
+    networks: [argus]
+
+  alert-db:
+    image: postgres:16-alpine
+    container_name: argus-alert-db
+    profiles: ["alerting"]
+    environment:
+      POSTGRES_DB: argus
+      POSTGRES_USER: ${ALERT_DATABASE_USERNAME:-argus}
+      POSTGRES_PASSWORD: ${ALERT_DATABASE_PASSWORD:-}
+    volumes:
+      - alert-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${ALERT_DATABASE_USERNAME:-argus} -d argus"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - argus
+
+  # Optional durable alert-event storage. Start with --profile alerting.
 
   milvus-etcd:
     image: quay.io/coreos/etcd:v3.5.18
@@ -58,7 +134,7 @@ services:
       - ETCD_SNAPSHOT_COUNT=50000
     volumes:
       - ./volumes/etcd:/etcd
-    command: etcd -advertise-client-urls=http://etcd:2379 -listen-client-urls http://0.0.0.0:2379 --data-dir /etcd
+    command: etcd -advertise-client-urls=http://milvus-etcd:2379 -listen-client-urls http://0.0.0.0:2379 --data-dir /etcd
     healthcheck:
       test: ["CMD", "etcdctl", "endpoint", "health"]
       interval: 30s
@@ -88,7 +164,7 @@ services:
       - argus
 
   milvus-standalone:
-    image: milvusdb/milvus:v2.5.10
+    image: ${ARGUS_MILVUS_IMAGE:-milvusdb/milvus:v2.5.10}
     container_name: argus-milvus-standalone
     security_opt:
       - seccomp:unconfined
@@ -126,9 +202,13 @@ services:
       - argus
 
 networks:
-  default:
-    name: argus
+  argus:
 
 volumes:
   app-uploads:
+  upload-versions:
+  official-docs-snapshots:
   redis-data:
+  alert-db-data:
+  prometheus-data:
+  loki-data:

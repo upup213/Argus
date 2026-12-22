@@ -1,0 +1,246 @@
+[ {
+  "result" : "PASS",
+  "environment" : "local-isolated",
+  "time" : "2026-12-18T07:02:19.966397800Z",
+  "detail" : "all assertions passed",
+  "id" : "DB-01",
+  "evidence" : "requests.jsonl"
+}, {
+  "result" : "PASS",
+  "environment" : "local-isolated",
+  "time" : "2026-12-18T07:02:20.869961Z",
+  "detail" : "all assertions passed",
+  "id" : "DB-02",
+  "evidence" : "requests.jsonl"
+}, {
+  "result" : "PASS",
+  "environment" : "local-isolated",
+  "time" : "2026-12-18T07:02:23.854886Z",
+  "detail" : "all assertions passed",
+  "id" : "SEC-01",
+  "evidence" : "requests.jsonl"
+}, {
+  "result" : "FAIL",
+  "environment" : "local-isolated",
+  "time" : "2026-12-18T07:02:23.865819900Z",
+  "detail" : "AssertionError missing identity or invalid token returned HTTP 500, expected 403",
+  "id" : "SEC-02",
+  "evidence" : "requests.jsonl"
+}, {
+  "result" : "FAIL",
+  "environment" : "local-isolated",
+  "time" : "2026-12-18T07:02:23.908581900Z",
+  "detail" : "AssertionError HTTP status contract violated",
+  "id" : "SEC-03",
+  "evidence" : "requests.jsonl"
+}, {
+  "result" : "PASS",
+  "environment" : "local-isolated",
+  "time" : "2026-12-18T07:02:23.924314400Z",
+  "detail" : "all assertions passed",
+  "id" : "SEC-04",
+  "evidence" : "requests.jsonl"
+}, {
+  "result" : "PASS",
+  "environment" : "local-isolated",
+  "time" : "2026-12-18T07:02:23.950738800Z",
+  "detail" : "all assertions passed",
+  "id" : "SEC-05",
+  "evidence" : "requests.jsonl"
+}, {
+  "result" : "PASS",
+  "environment" : "local-isolated",
+  "time" : "2026-12-18T07:02:23.974428200Z",
+  "detail" : "all assertions passed",
+  "id" : "SEC-06",
+  "evidence" : "requests.jsonl"
+}, {
+  "result" : "FAIL",
+  "environment" : "local-isolated",
+  "time" : "2026-12-18T07:02:23.999139500Z",
+  "detail" : "AssertionError invalid input returned HTTP 500, expected 400",
+  "id" : "SEC-07",
+  "evidence" : "requests.jsonl"
+}, {
+  "result" : "FAIL",
+  "environment" : "local-isolated",
+  "time" : "2026-12-18T07:02:24.059156200Z",
+  "detail" : "AssertionError forged identity returned HTTP 500",
+  "id" : "SEC-08",
+  "evidence" : "requests.jsonl"
+}, {
+  "result" : "PASS",
+  "environment" : "local-isolated",
+  "time" : "2026-12-18T07:02:24.075728200Z",
+  "detail" : "all assertions passed",
+  "id" : "SEC-09",
+  "evidence" : "requests.jsonl"
+}, {
+  "result" : "PASS",
+  "environment" : "local-isolated",
+  "time" : "2026-12-18T07:02:24.094385Z",
+  "detail" : "all assertions passed",
+  "id" : "AST-01",
+  "evidence" : "requests.jsonl"
+}, {
+  "result" : "PASS",
+  "environment" : "local-isolated",
+  "time" : "2026-12-18T07:02:24.106081300Z",
+  "detail" : "all assertions passed",
+  "id" : "AST-02",
+  "evidence" : "requests.jsonl"
+}, {
+  "result" : "PASS",
+  "environment" : "local-isolated",
+  "time" : "2026-12-18T07:02:24.113107900Z",
+  "detail" : "all assertions passed",
+  "id" : "AST-03",
+  "evidence" : "requests.jsonl"
+}, {
+  "result" : "PASS",
+  "environment" : "local-isolated",
+  "time" : "2026-12-18T07:02:24.123375400Z",
+  "detail" : "all assertions passed",
+  "id" : "AST-04",
+  "evidence" : "requests.jsonl"
+}, {
+  "result" : "PASS",
+  "environment" : "local-isolated",
+  "time" : "2026-12-18T07:02:24.131401400Z",
+  "detail" : "all assertions passed",
+  "id" : "AST-05",
+  "evidence" : "requests.jsonl"
+}, {
+  "result" : "PASS",
+  "environment" : "local-isolated",
+  "time" : "2026-12-18T07:02:24.139903300Z",
+  "detail" : "all assertions passed",
+  "id" : "DB-03",
+  "evidence" : "requests.jsonl"
+}, {
+  "result" : "FAIL",
+  "environment" : "local-isolated",
+  "time" : "2026-12-18T07:02:24.204789700Z",
+  "detail" : "AssertionError concurrent HTTP statuses [200, 500], expected [200, 409]",
+  "id" : "DB-04",
+  "evidence" : "requests.jsonl"
+}, {
+  "result" : "FAIL",
+  "environment" : "local-isolated",
+  "time" : "2026-12-18T07:02:24.229457100Z",
+  "detail" : "AssertionError bad references returned HTTP 500",
+  "id" : "DB-05",
+  "evidence" : "requests.jsonl"
+}, {
+  "result" : "PASS",
+  "environment" : "local-isolated",
+  "time" : "2026-12-18T07:02:24.289612800Z",
+  "detail" : "all assertions passed",
+  "id" : "AST-06",
+  "evidence" : "requests.jsonl"
+}, {
+  "result" : "PASS",
+  "environment" : "local-isolated",
+  "time" : "2026-12-18T07:02:24.346491700Z",
+  "detail" : "all assertions passed",
+  "id" : "AST-07",
+  "evidence" : "requests.jsonl"
+}, {
+  "result" : "PASS",
+  "environment" : "local-isolated",
+  "time" : "2026-12-18T07:02:24.464235500Z",
+  "detail" : "all assertions passed",
+  "id" : "AST-08",
+  "evidence" : "requests.jsonl"
+}, {
+  "result" : "PASS",
+  "environment" : "local-isolated",
+  "time" : "2026-12-18T07:02:24.557150400Z",
+  "detail" : "all assertions passed",
+  "id" : "AST-09",
+  "evidence" : "requests.jsonl"
+}, {
+  "result" : "PASS",
+  "environment" : "local-isolated",
+  "time" : "2026-12-18T07:02:24.594057500Z",
+  "detail" : "all assertions passed",
+  "id" : "AST-10",
+  "evidence" : "requests.jsonl"
+}, {
+  "result" : "PASS",
+  "environment" : "local-isolated",
+  "time" : "2026-12-18T07:02:24.656041700Z",
+  "detail" : "all assertions passed",
+  "id" : "AST-11",
+  "evidence" : "requests.jsonl"
+}, {
+  "result" : "PASS",
+  "environment" : "local-isolated",
+  "time" : "2026-12-18T07:02:25.082933500Z",
+  "detail" : "all assertions passed",
+  "id" : "AST-12",
+  "evidence" : "requests.jsonl"
+}, {
+  "result" : "PASS",
+  "environment" : "local-isolated",
+  "time" : "2026-12-18T07:02:25.144951200Z",
+  "detail" : "all assertions passed",
+  "id" : "CHAT-01",
+  "evidence" : "requests.jsonl"
+}, {
+  "result" : "PASS",
+  "environment" : "local-isolated",
+  "time" : "2026-12-18T07:02:25.271445800Z",
+  "detail" : "all assertions passed",
+  "id" : "CHAT-02",
+  "evidence" : "requests.jsonl"
+}, {
+  "result" : "PASS",
+  "environment" : "local-isolated",
+  "time" : "2026-12-18T07:02:25.327988Z",
+  "detail" : "all assertions passed",
+  "id" : "CHAT-03",
+  "evidence" : "requests.jsonl"
+}, {
+  "result" : "PASS",
+  "environment" : "local-isolated",
+  "time" : "2026-12-18T07:02:25.351337800Z",
+  "detail" : "all assertions passed",
+  "id" : "CHAT-04",
+  "evidence" : "requests.jsonl"
+}, {
+  "result" : "PASS",
+  "environment" : "local-isolated",
+  "time" : "2026-12-18T07:02:25.421584600Z",
+  "detail" : "all assertions passed",
+  "id" : "CHAT-05",
+  "evidence" : "requests.jsonl"
+}, {
+  "result" : "PASS",
+  "environment" : "local-isolated",
+  "time" : "2026-12-18T07:02:25.423308300Z",
+  "detail" : "all assertions passed",
+  "id" : "CHAT-06",
+  "evidence" : "requests.jsonl"
+}, {
+  "result" : "PASS",
+  "environment" : "local-isolated",
+  "time" : "2026-12-18T07:02:25.500771700Z",
+  "detail" : "all assertions passed",
+  "id" : "DB-07",
+  "evidence" : "requests.jsonl"
+}, {
+  "result" : "FAIL",
+  "environment" : "local-isolated",
+  "time" : "2026-12-18T07:02:59.080214100Z",
+  "detail" : "AssertionError expected HTTP 403 actual 500 {\"code\":500,\"message\":\"internal error\",\"data\":null}",
+  "id" : "SEC-10",
+  "evidence" : "requests.jsonl"
+}, {
+  "result" : "PASS",
+  "environment" : "local-isolated",
+  "time" : "2026-12-18T07:02:59.322150400Z",
+  "detail" : "all assertions passed",
+  "id" : "CHAT-07",
+  "evidence" : "requests.jsonl"
+} ]

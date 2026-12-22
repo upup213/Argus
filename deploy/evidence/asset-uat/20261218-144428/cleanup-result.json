@@ -1,0 +1,22 @@
+{
+  "health": "UP",
+  "isolated_container_removed": true,
+  "isolated_databases_removed": true,
+  "test_session_database_cleared": true,
+  "test_only_accounts_removed": true,
+  "retained_asset_accounts": [
+    "initializer (verified-51 writer)",
+    "real-reader (verified-51 reader)"
+  ],
+  "formal_original_tables_unchanged": {
+    "alert_events": true,
+    "alert_trace_steps": true,
+    "feishu_actions": true,
+    "feishu_channels": true,
+    "feishu_outbox": true,
+    "incident_history": true,
+    "incident_members": true
+  },
+  "rollback_backups_retained": true,
+  "internal_redis_retained": true
+}

@@ -1,0 +1,76 @@
+{
+  "sha256": "22e007ffeea3fda5df1010bb0081597a3b3f0719c386b9166e0fa7f89bff466f",
+  "cases": [
+    {
+      "path": "/api/chat",
+      "topic": "Java 17 异步任务",
+      "verified": [
+        "百炼联网搜索",
+        "官方正文访问时间",
+        "https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/concurrent/CompletableFuture.html"
+      ]
+    },
+    {
+      "path": "/api/chat",
+      "topic": "Java 17 线程池 traceId=fixture",
+      "verified": [
+        "未匹配公开主题"
+      ]
+    },
+    {
+      "path": "/api/chat",
+      "topic": "Java 8 线程池",
+      "verified": [
+        "未匹配公开主题"
+      ]
+    },
+    {
+      "path": "/api/chat",
+      "topic": "Java 17 异步任务、traceId=fixture",
+      "verified": [
+        "不在公开词表"
+      ]
+    },
+    {
+      "path": "/api/chat_stream",
+      "topic": "Java 17 异步任务",
+      "verified": [
+        "百炼联网搜索",
+        "官方正文访问时间",
+        "https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/concurrent/CompletableFuture.html"
+      ]
+    },
+    {
+      "path": "/api/chat_stream",
+      "topic": "Java 17 线程池 traceId=fixture",
+      "verified": [
+        "未匹配公开主题"
+      ]
+    },
+    {
+      "path": "/api/chat_stream",
+      "topic": "Java 8 线程池",
+      "verified": [
+        "未匹配公开主题"
+      ]
+    },
+    {
+      "path": "/api/chat_stream",
+      "topic": "Java 17 异步任务、traceId=fixture",
+      "verified": [
+        "不在公开词表"
+      ]
+    },
+    {
+      "path": "/api/chat_stream",
+      "topic": "Java 17 异步任务、线程池",
+      "source": "same-source comparison"
+    },
+    {
+      "path": "/api/chat",
+      "topic": "PostgreSQL 16 锁等待",
+      "source": "固定官方链接回查"
+    }
+  ],
+  "cleaned": true
+}

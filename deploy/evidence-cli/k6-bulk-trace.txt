@@ -1,0 +1,75 @@
+5370d1b9-2e43-47fc-9af2-c6b43e075ee1|2026-12-17 13:36:16.417278+00|0|webhook|firing|0|requestId=e420b045-7d04-4bd8-8c00-2dd7a942830a inserted=true
+5370d1b9-2e43-47fc-9af2-c6b43e075ee1|2026-12-17 13:36:17.233656+00|0|dispatch|claimed|0|
+5370d1b9-2e43-47fc-9af2-c6b43e075ee1|2026-12-17 13:36:17.237534+00|0|analysis|start|0|investigate=true
+5370d1b9-2e43-47fc-9af2-c6b43e075ee1|2026-12-17 13:36:17.247299+00|0|supervisor|start|0|supervisor
+5370d1b9-2e43-47fc-9af2-c6b43e075ee1|2026-12-17 13:36:17.254603+00|0|tools|scoped|0|metrics=true logs=true database=false
+5370d1b9-2e43-47fc-9af2-c6b43e075ee1|2026-12-17 13:36:17.445629+00|0|routing|invoke|0|
+5370d1b9-2e43-47fc-9af2-c6b43e075ee1|2026-12-17 13:36:17.561704+00|0|routing|planner_agent|0|
+5370d1b9-2e43-47fc-9af2-c6b43e075ee1|2026-12-17 13:36:17.586+00|0|planner|start|0|
+5370d1b9-2e43-47fc-9af2-c6b43e075ee1|2026-12-17 13:36:17.589887+00|0|decision|baseline|3|next=1 tool=queryMetricRange check=PENDING
+5370d1b9-2e43-47fc-9af2-c6b43e075ee1|2026-12-17 13:36:17.598912+00|0|planner|EXECUTE|13|
+5370d1b9-2e43-47fc-9af2-c6b43e075ee1|2026-12-17 13:36:17.612627+00|1|routing|executor_agent|0|
+5370d1b9-2e43-47fc-9af2-c6b43e075ee1|2026-12-17 13:36:17.702132+00|1|executor|start|0|queryMetricRange
+5370d1b9-2e43-47fc-9af2-c6b43e075ee1|2026-12-17 13:36:17.757832+00|1|executor|EMPTY|55|queryMetricRange metric=PENDING samples=0
+5370d1b9-2e43-47fc-9af2-c6b43e075ee1|2026-12-17 13:36:17.779704+00|1|routing|planner_agent|0|
+5370d1b9-2e43-47fc-9af2-c6b43e075ee1|2026-12-17 13:36:17.790335+00|1|planner|start|0|
+5370d1b9-2e43-47fc-9af2-c6b43e075ee1|2026-12-17 13:36:17.791904+00|1|decision|baseline|1|next=2 tool=queryMetricRange check=ACTIVE
+5370d1b9-2e43-47fc-9af2-c6b43e075ee1|2026-12-17 13:36:17.795227+00|1|planner|EXECUTE|5|
+5370d1b9-2e43-47fc-9af2-c6b43e075ee1|2026-12-17 13:36:17.805837+00|2|routing|executor_agent|0|
+5370d1b9-2e43-47fc-9af2-c6b43e075ee1|2026-12-17 13:36:17.820789+00|2|executor|start|0|queryMetricRange
+5370d1b9-2e43-47fc-9af2-c6b43e075ee1|2026-12-17 13:36:17.826486+00|2|executor|EMPTY|5|queryMetricRange metric=ACTIVE samples=0
+5370d1b9-2e43-47fc-9af2-c6b43e075ee1|2026-12-17 13:36:17.844523+00|2|routing|planner_agent|0|
+5370d1b9-2e43-47fc-9af2-c6b43e075ee1|2026-12-17 13:36:17.857807+00|2|planner|start|0|
+5370d1b9-2e43-47fc-9af2-c6b43e075ee1|2026-12-17 13:36:17.859308+00|2|decision|baseline|1|next=3 tool=queryMetricRange check=MAX_POOL
+5370d1b9-2e43-47fc-9af2-c6b43e075ee1|2026-12-17 13:36:17.862162+00|2|planner|EXECUTE|4|
+5370d1b9-2e43-47fc-9af2-c6b43e075ee1|2026-12-17 13:36:17.873266+00|3|routing|executor_agent|0|
+5370d1b9-2e43-47fc-9af2-c6b43e075ee1|2026-12-17 13:36:17.88867+00|3|executor|start|0|queryMetricRange
+5370d1b9-2e43-47fc-9af2-c6b43e075ee1|2026-12-17 13:36:17.893539+00|3|executor|EMPTY|4|queryMetricRange metric=MAX_POOL samples=0
+5370d1b9-2e43-47fc-9af2-c6b43e075ee1|2026-12-17 13:36:17.912953+00|3|routing|planner_agent|0|
+5370d1b9-2e43-47fc-9af2-c6b43e075ee1|2026-12-17 13:36:17.925992+00|3|planner|start|0|
+5370d1b9-2e43-47fc-9af2-c6b43e075ee1|2026-12-17 13:36:17.92824+00|3|decision|baseline|2|next=4 tool=queryLogs check=logs
+5370d1b9-2e43-47fc-9af2-c6b43e075ee1|2026-12-17 13:36:17.931053+00|3|planner|EXECUTE|5|
+5370d1b9-2e43-47fc-9af2-c6b43e075ee1|2026-12-17 13:36:17.942642+00|4|routing|executor_agent|0|
+5370d1b9-2e43-47fc-9af2-c6b43e075ee1|2026-12-17 13:36:17.96026+00|4|executor|start|0|queryLogs
+5370d1b9-2e43-47fc-9af2-c6b43e075ee1|2026-12-17 13:36:18.549463+00|4|log-policy|inspect|0|unclassified
+5370d1b9-2e43-47fc-9af2-c6b43e075ee1|2026-12-17 13:36:18.551152+00|4|log-window|COMPLETE|0|pages=11 rows=10291
+5370d1b9-2e43-47fc-9af2-c6b43e075ee1|2026-12-17 13:36:18.554075+00|4|log-file|OK|0|rows=10291 rawChars=688861 summaryChars=85
+5370d1b9-2e43-47fc-9af2-c6b43e075ee1|2026-12-17 13:36:18.555558+00|4|executor|OK|595|queryLogs rows=10291
+5370d1b9-2e43-47fc-9af2-c6b43e075ee1|2026-12-17 13:36:18.572786+00|4|routing|planner_agent|0|
+5370d1b9-2e43-47fc-9af2-c6b43e075ee1|2026-12-17 13:36:18.584755+00|4|planner|start|0|
+5370d1b9-2e43-47fc-9af2-c6b43e075ee1|2026-12-17 13:36:18.587093+00|4|decision|request|0|choices=[exceptions, timeouts, failures, context]
+5370d1b9-2e43-47fc-9af2-c6b43e075ee1|2026-12-17 13:36:19.434872+00|4|usage|reported|845|input=251 output=2
+5370d1b9-2e43-47fc-9af2-c6b43e075ee1|2026-12-17 13:36:19.436747+00|4|decision|model|852|next=5 tool=inspectLogFile check=timeouts
+5370d1b9-2e43-47fc-9af2-c6b43e075ee1|2026-12-17 13:36:19.439875+00|4|planner|EXECUTE|855|
+5370d1b9-2e43-47fc-9af2-c6b43e075ee1|2026-12-17 13:36:19.452926+00|5|routing|executor_agent|0|
+5370d1b9-2e43-47fc-9af2-c6b43e075ee1|2026-12-17 13:36:19.468371+00|5|executor|start|0|inspectLogFile
+5370d1b9-2e43-47fc-9af2-c6b43e075ee1|2026-12-17 13:36:19.644424+00|5|log-query|size|0|summaryChars=55
+5370d1b9-2e43-47fc-9af2-c6b43e075ee1|2026-12-17 13:36:19.646123+00|5|executor|OK|177|inspectLogFile operation=timeouts hits=3 lines=5290,5291,5292
+5370d1b9-2e43-47fc-9af2-c6b43e075ee1|2026-12-17 13:36:19.666509+00|5|routing|planner_agent|0|
+5370d1b9-2e43-47fc-9af2-c6b43e075ee1|2026-12-17 13:36:19.684247+00|5|planner|start|0|
+5370d1b9-2e43-47fc-9af2-c6b43e075ee1|2026-12-17 13:36:19.686793+00|5|decision|request|0|choices=[HTTP_5XX_RATIO, HTTP_P99_SECONDS]
+5370d1b9-2e43-47fc-9af2-c6b43e075ee1|2026-12-17 13:36:20.121301+00|5|usage|reported|432|input=281 output=5
+5370d1b9-2e43-47fc-9af2-c6b43e075ee1|2026-12-17 13:36:20.122997+00|5|decision|model|438|next=6 tool=queryMetricRange check=HTTP_P99_SECONDS
+5370d1b9-2e43-47fc-9af2-c6b43e075ee1|2026-12-17 13:36:20.126801+00|5|planner|EXECUTE|442|
+5370d1b9-2e43-47fc-9af2-c6b43e075ee1|2026-12-17 13:36:20.141258+00|6|routing|executor_agent|0|
+5370d1b9-2e43-47fc-9af2-c6b43e075ee1|2026-12-17 13:36:20.160465+00|6|executor|start|0|queryMetricRange
+5370d1b9-2e43-47fc-9af2-c6b43e075ee1|2026-12-17 13:36:20.165199+00|6|executor|EMPTY|4|queryMetricRange metric=HTTP_P99_SECONDS samples=0
+5370d1b9-2e43-47fc-9af2-c6b43e075ee1|2026-12-17 13:36:20.183487+00|6|routing|planner_agent|0|
+5370d1b9-2e43-47fc-9af2-c6b43e075ee1|2026-12-17 13:36:20.195591+00|6|planner|start|0|
+5370d1b9-2e43-47fc-9af2-c6b43e075ee1|2026-12-17 13:36:20.19733+00|6|decision|request|0|choices=[HTTP_5XX_RATIO]
+5370d1b9-2e43-47fc-9af2-c6b43e075ee1|2026-12-17 13:36:20.667166+00|6|usage|reported|468|input=290 output=5
+5370d1b9-2e43-47fc-9af2-c6b43e075ee1|2026-12-17 13:36:20.668588+00|6|decision|model|473|next=7 tool=queryMetricRange check=HTTP_5XX_RATIO
+5370d1b9-2e43-47fc-9af2-c6b43e075ee1|2026-12-17 13:36:20.671639+00|6|planner|EXECUTE|476|
+5370d1b9-2e43-47fc-9af2-c6b43e075ee1|2026-12-17 13:36:20.683946+00|7|routing|executor_agent|0|
+5370d1b9-2e43-47fc-9af2-c6b43e075ee1|2026-12-17 13:36:20.699329+00|7|executor|start|0|queryMetricRange
+5370d1b9-2e43-47fc-9af2-c6b43e075ee1|2026-12-17 13:36:20.704083+00|7|executor|EMPTY|4|queryMetricRange metric=HTTP_5XX_RATIO samples=0
+5370d1b9-2e43-47fc-9af2-c6b43e075ee1|2026-12-17 13:36:20.727088+00|7|routing|planner_agent|0|
+5370d1b9-2e43-47fc-9af2-c6b43e075ee1|2026-12-17 13:36:20.747752+00|7|planner|start|0|
+5370d1b9-2e43-47fc-9af2-c6b43e075ee1|2026-12-17 13:36:20.749801+00|7|planner|evidence-only|2|source=policy steps=7 budget=7
+5370d1b9-2e43-47fc-9af2-c6b43e075ee1|2026-12-17 13:36:20.766369+00|7|routing|FINISH|0|
+5370d1b9-2e43-47fc-9af2-c6b43e075ee1|2026-12-17 13:36:20.781341+00|7|routing|report|0|calls=7
+5370d1b9-2e43-47fc-9af2-c6b43e075ee1|2026-12-17 13:36:20.791055+00|0|memory|ok|5|cases=0
+5370d1b9-2e43-47fc-9af2-c6b43e075ee1|2026-12-17 13:36:20.792372+00|0|supervisor|valid|3545|
+5370d1b9-2e43-47fc-9af2-c6b43e075ee1|2026-12-17 13:36:20.795325+00|0|persist|saved|1|
+5370d1b9-2e43-47fc-9af2-c6b43e075ee1|2026-12-17 13:36:20.796544+00|0|analysis|success|3559|
+5370d1b9-2e43-47fc-9af2-c6b43e075ee1|2026-12-17 13:36:28.486145+00|0|webhook|resolved|0|requestId=c7e0d7f3-19f8-4cec-a850-cc048efd8fab inserted=false

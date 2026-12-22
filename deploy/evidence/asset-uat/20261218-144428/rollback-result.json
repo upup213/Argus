@@ -1,0 +1,10 @@
+{
+  "old_health": "UP",
+  "old_event_http": 200,
+  "old_event_preserved": true,
+  "asset_history_preserved_during_rollback": true,
+  "new_health": "UP",
+  "new_asset_http": 200,
+  "asset_history_preserved_after_upgrade": true,
+  "new_deployment_found": true
+}

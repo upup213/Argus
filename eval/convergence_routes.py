@@ -47,7 +47,7 @@ def acquire(q, depth):
     vec,log=checkpoint(prefix+'/embedding',embed)
     def vector():
         events=[]
-        hits=d.post(events,'milvus',d.ENV['MILVUS_URI'].rstrip('/')+'/v2/vectordb/entities/search',{'dbName':d.ENV['MILVUS_DATABASE'],'collectionName':'biz','annsField':'vector','data':[vec],'limit':depth,'outputFields':['metadata'],'searchParams':{'metricType':'COSINE','params':{'nprobe':16}}})['data']
+        hits=d.post(events,'milvus',d.ENV['MILVUS_URI'].rstrip('/')+'/v2/vectordb/entities/search',{'dbName':d.ENV['MILVUS_DATABASE'],'collectionName':'argus_eval','annsField':'vector','data':[vec],'limit':depth,'outputFields':['metadata'],'searchParams':{'metricType':'COSINE','params':{'nprobe':16}}})['data']
         ranks=[]
         for hit in hits:
             m=hit['metadata']; m=json.loads(m) if isinstance(m,str) else m

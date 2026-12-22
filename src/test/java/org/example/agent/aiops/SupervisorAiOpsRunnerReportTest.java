@@ -82,4 +82,18 @@ class SupervisorAiOpsRunnerReportTest {
     private static OverAllState stateWithPlan(String text) {
         return new OverAllState(Map.of(AiOpsStateKeys.PLAN, new AssistantMessage(text)));
     }
+    @org.junit.jupiter.api.Test
+    void scopedLogPlanCallsToolOnceThenReturnsToModel() {
+        var scope = java.util.Map.of("instance","seckill-01","start","a","end","b");
+        var ctx = new AiOpsExecutionContext((s,o,r,t,d)->{},scope);
+        ctx.updatePlan(new AiOpsPlan("EXECUTE","logs",java.util.List.of("queryLogs"),scope));
+        ctx.recordStep();
+        var model=SupervisorAiOpsRunner.guardedExecutor(prompt -> null,ctx);
+        var prompt=new org.springframework.ai.chat.prompt.Prompt("test");
+        org.junit.jupiter.api.Assertions.assertEquals("queryLogs",model.call(prompt).getResult().getOutput().getToolCalls().get(0).name());
+        org.junit.jupiter.api.Assertions.assertNull(model.call(prompt));
+        ctx.recordStep();
+        ctx.updatePlan(new AiOpsPlan("EXECUTE","logs",java.util.List.of("queryLogs"),java.util.Map.of()));
+        org.junit.jupiter.api.Assertions.assertNull(model.call(prompt));
+    }
 }

@@ -1,0 +1,39 @@
+{
+  "sha256": "879b7d91eb2489a5471f8269289884a02fdd04e6def220e43db74acd1df55811",
+  "checks": {
+    "manual": 3,
+    "upload": 5,
+    "official-online": 10,
+    "official-offline": 2,
+    "alerts": 3
+  },
+  "checksPassed": 23,
+  "retrieval": {
+    "bm25": {
+      "known": 24,
+      "hit1": 17,
+      "hit3": 21,
+      "unknown": 4,
+      "unexpected": 1,
+      "p95Ms": 18.5
+    },
+    "vector": {
+      "known": 24,
+      "hit1": 23,
+      "hit3": 24,
+      "unknown": 4,
+      "unexpected": 1,
+      "p95Ms": 237.0
+    },
+    "hybrid": {
+      "known": 24,
+      "hit1": 24,
+      "hit3": 24,
+      "unknown": 4,
+      "unexpected": 1,
+      "p95Ms": 244.4
+    }
+  },
+  "invalidCitations": 0,
+  "cleanupVerified": true
+}

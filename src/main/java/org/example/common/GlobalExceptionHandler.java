@@ -15,6 +15,24 @@ public class GlobalExceptionHandler {
 
     private static final Logger logger = LoggerFactory.getLogger(GlobalExceptionHandler.class);
 
+    @ExceptionHandler(org.springframework.web.server.ResponseStatusException.class)
+    public ResponseEntity<ApiResponse<Void>> handleResponseStatus(
+            org.springframework.web.server.ResponseStatusException e) {
+        int code = e.getStatusCode().value();
+        org.springframework.http.HttpStatus status = org.springframework.http.HttpStatus.resolve(code);
+        String message = status == null ? "request failed" : status.getReasonPhrase().toLowerCase(java.util.Locale.ROOT);
+        return ResponseEntity.status(code).body(ApiResponse.error(code, message));
+    }
+
+    @ExceptionHandler({
+            org.springframework.http.converter.HttpMessageNotReadableException.class,
+            org.springframework.web.bind.MissingServletRequestParameterException.class,
+            org.springframework.web.method.annotation.MethodArgumentTypeMismatchException.class
+    })
+    public ResponseEntity<ApiResponse<Void>> handleInvalidRequest(Exception e) {
+        return ResponseEntity.badRequest().body(ApiResponse.error(400, "bad request"));
+    }
+
     @ExceptionHandler(BizException.class)
     public ResponseEntity<ApiResponse<Void>> handleBizException(BizException e) {
         int code = e.getErrorCode().getCode();

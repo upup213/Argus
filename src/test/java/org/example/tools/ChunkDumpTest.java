@@ -37,6 +37,7 @@ class ChunkDumpTest {
     void dumpChunks() throws Exception {
         Path repoRoot = Paths.get(System.getProperty("user.dir"));
         Path docsDir = repoRoot.resolve("aiops-docs");
+        org.junit.jupiter.api.Assumptions.assumeTrue(Files.isDirectory(docsDir), "未准备评测语料");
         Path indexFile = repoRoot.resolve("eval/chunks.md");
         Path fullFile = repoRoot.resolve("eval/chunks-full.md");
         Path csvFile = repoRoot.resolve("eval/chunks-full.csv");
@@ -59,6 +60,7 @@ class ChunkDumpTest {
                     .toList();
         }
 
+        org.junit.jupiter.api.Assumptions.assumeFalse(docs.isEmpty(), "空语料不可覆盖评测记录");
         StringBuilder md = new StringBuilder();
         md.append("# 分片清单（自动生成，勿手改）\n\n");
         md.append("- 生成命令：`mvn -q -Dtest=ChunkDumpTest test`\n");

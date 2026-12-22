@@ -1,0 +1,18 @@
+[
+  {
+    "result": "PASS",
+    "environment": "local-isolated",
+    "time": "2026-12-18T10:25:34.924667100Z",
+    "detail": "all assertions passed",
+    "id": "CODE-01",
+    "evidence": "requests.jsonl"
+  },
+  {
+    "result": "PASS",
+    "environment": "local-isolated",
+    "time": "2026-12-18T10:25:35.271131Z",
+    "detail": "all assertions passed",
+    "id": "CODE-02",
+    "evidence": "requests.jsonl"
+  }
+]

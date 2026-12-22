@@ -1,0 +1,40 @@
+{
+  "database": "postgres:16-alpine",
+  "cases": [
+    {
+      "test": "liveLeaseCanFinishAfterRecoveryAndKeepItsReport",
+      "seconds": 7.764,
+      "result": "PASS"
+    },
+    {
+      "test": "resolvedExpiredLeaseIsSkippedBelowAndAtAttemptLimit",
+      "seconds": 13.768,
+      "result": "PASS"
+    },
+    {
+      "test": "transientFailureCanRecoverAndFinalFailureCannotRetry",
+      "seconds": 8.266,
+      "result": "PASS"
+    },
+    {
+      "test": "tenConcurrentDeliveriesAndClaimsUseOneEventAndOneAttempt",
+      "seconds": 5.947,
+      "result": "PASS"
+    },
+    {
+      "test": "resolvedFirstAndLateFiringNeverReopenButNewStartCanBeClaimed",
+      "seconds": 5.832,
+      "result": "PASS"
+    },
+    {
+      "test": "retryWaitsUntilDueAndExhaustedAttemptsBecomeDead",
+      "seconds": 8.757,
+      "result": "PASS"
+    },
+    {
+      "test": "expiredFiringLeaseIsReclaimedAndOldAttemptCannotWrite",
+      "seconds": 6.393,
+      "result": "PASS"
+    }
+  ]
+}

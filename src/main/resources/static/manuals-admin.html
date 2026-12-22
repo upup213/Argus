@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Argus 手册管理</title>
+<style>
+body{font:16px system-ui,sans-serif;color:#182438;background:#f5f7fa;margin:2rem auto;padding:0 1rem;max-width:72rem}
+section{margin:1rem 0;padding:1rem;background:white;border:1px solid #d5dce7;border-radius:8px}
+label{display:inline-grid;gap:.3rem;margin:.25rem .5rem .5rem 0}
+button,input,textarea,select{font:inherit;padding:.4rem;border:1px solid #99a8bd;border-radius:4px}
+button{cursor:pointer;margin:.25rem .25rem .25rem 0;background:#ebf3fd;color:#12325c}
+textarea{box-sizing:border-box;width:100%;min-height:10rem}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f5f7fa;padding:.8rem}
+#compare{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,22rem),1fr));gap:1rem}
+#notice{min-height:1.5em}
+</style>
+<main>
+<h1>Argus 手册管理</h1>
+<p>编辑保存为新草稿。发布前可并排查看两个版本。撤回只停止生效版本的检索，版本历史保留。</p>
+<section aria-label="连接与范围">
+<label>应用 API 密钥<input id="key" type="password" autocomplete="off"></label>
+<label>资产用户<input id="user" autocomplete="off"></label>
+<label>资产令牌<input id="token" type="password" autocomplete="off"></label>
+<label>环境<input id="env" maxlength="64"></label>
+<button id="load">加载手册</button>
+</section>
+<p id="notice" role="status" aria-live="polite"></p>
+<section>
+<h2>手册与版本</h2>
+<label>手册<select id="catalog"><option value="">请选择</option></select></label>
+<p id="active"></p>
+<label>左侧版本<select id="left"></select></label>
+<label>右侧版本<select id="right"></select></label>
+<button id="older">加载更早版本</button>
+<button id="view">查看版本</button>
+<div id="compare"><pre id="leftText"></pre><pre id="rightText"></pre></div>
+<button id="edit">将右侧版本复制到草稿</button>
+<button id="publish">发布右侧版本</button>
+<button id="withdraw">撤回生效版本</button>
+</section>
+<section>
+<h2>保存草稿</h2>
+<label>手册 ID<input id="manualId" maxlength="64"></label>
+<label>标题<input id="title" maxlength="200"></label>
+<label style="display:block">Markdown<textarea id="markdown" maxlength="65536"></textarea></label>
+<button id="save">保存新版本</button>
+</section>
+</main>
+<script>
+'use strict';
+const el = id => document.getElementById(id);
+let catalog = [], selected = null, revisions = [], cursor = null, busy = false, scope = null;
+const show = message => { el('notice').textContent = message; };
+const setOptions = (id, entries, previous = '') => {
+  el(id).replaceChildren(new Option('请选择', ''));
+  for (const [value, label] of entries) el(id).add(new Option(label, value));
+  el(id).value = entries.some(([value]) => String(value) === previous) ? previous : '';
+};
+async function api(access, method, path, params = {}, body) {
+  const q = new URLSearchParams({env: access.env, ...params});
+  const response = await fetch('/api/manuals' + path + '?' + q, {
+    method, headers: {'X-API-Key':access.key, 'X-Asset-User':access.user, 'X-Asset-Token':access.token,
+      'Content-Type':'application/json'}, body: body === undefined ? undefined : JSON.stringify(body)
+  });
+  if (!response.ok) throw new Error(response.status === 409
+    ? '版本状态已变化。请重新加载后再操作。' : '操作失败（HTTP ' + response.status + '）。');
+  return response.json();
+}
+function run(id, action) {
+  el(id).addEventListener(id === 'catalog' ? 'change' : 'click', async () => {
+    if (busy) return;
+    busy = true;
+    for (const item of document.querySelectorAll('button, select')) item.disabled = true;
+    show('');
+    try { await action(); } catch (error) { show(error.message); }
+    finally {
+      busy = false;
+      for (const item of document.querySelectorAll('button, select')) item.disabled = false;
+    }
+  });
+}
+function resetSelection() {
+  selected = null;
+  revisions = [];
+  cursor = null;
+  for (const id of ['left','right']) setOptions(id, []);
+  for (const id of ['active','leftText','rightText']) el(id).textContent = '';
+}
+function requireScope() {
+  const active = Object.fromEntries(['key','user','token','env'].map(id => [id, el(id).value.trim()]));
+  if (!scope || Object.keys(active).some(id => scope[id] !== active[id])) {
+    throw new Error('请先加载当前身份与环境的手册。');
+  }
+  return scope;
+}
+function manualPath() {
+  if (!selected) throw new Error('请先选择手册。');
+  return '/' + encodeURIComponent(selected.id);
+}
+async function page(access) {
+  const items = await api(access,'GET',manualPath()+'/versions',cursor ? {before:cursor} : {});
+  revisions.push(...items);
+  cursor = items.length === 20 ? String(items.at(-1).version) : null;
+  const entries = revisions.map(item => [item.version, 'v'+item.version+' · '+item.title+' · '+item.author+
+    (item.source ? ' · '+item.source.repository+'@'+item.source.commit.slice(0,12)+' · '+item.source.path : '')]);
+  for (const id of ['left','right']) setOptions(id, entries, el(id).value);
+}
+async function select(access, id) {
+  resetSelection();
+  selected = catalog.find(row => row.id === id);
+  if (!selected) return;
+  el('active').textContent = selected.activeVersion == null ? '无生效版本' : '当前生效版本 v'+selected.activeVersion;
+  await page(access);
+}
+async function load(access, id = '') {
+  resetSelection();
+  setOptions('catalog', []);
+  catalog = await api(access,'GET','');
+  scope = access;
+  setOptions('catalog',catalog.map(row => [row.id,row.id]),id);
+  if (id) await select(access,id);
+}
+run('load',async () => {
+  const access = Object.fromEntries(['key','user','token','env'].map(id => [id, el(id).value.trim()]));
+  if (!scope || scope.env !== access.env || scope.user !== access.user || scope.token !== access.token) {
+    for (const id of ['manualId','title','markdown']) el(id).value = '';
+  }
+  scope = null;
+  await load(access);
+  show('已加载 '+catalog.length+' 份手册。');
+});
+run('catalog', () => select(requireScope(),el('catalog').value));
+run('older',async () => {
+  const access = requireScope();
+  if (!cursor) { show('没有更早的版本。'); return; }
+  await page(access);
+});
+function read(access, field) {
+  const version = el(field).value;
+  if (!version) return Promise.resolve(null);
+  return api(access,'GET',manualPath()+'/versions/'+encodeURIComponent(version));
+}
+run('view',async () => {
+  const access = requireScope();
+  const versions = await Promise.all(['left','right'].map(field => read(access,field)));
+  for (const [i,id] of ['leftText','rightText'].entries()) {
+    const v = versions[i];
+    el(id).textContent = v ? 'v'+v.version+' · '+v.title+'\n\n'+v.markdown : '';
+  }
+});
+run('edit',async () => {
+  const version = await read(requireScope(),'right');
+  if (!version) throw new Error('请选择右侧版本。');
+  el('manualId').value = selected.id;
+  el('title').value = version.title;
+  el('markdown').value = version.markdown;
+  show('版本内容已复制到草稿。');
+});
+run('save',async () => {
+  const access = requireScope();
+  const id = el('manualId').value.trim();
+  if (!/^[a-zA-Z0-9_.-]{1,64}$/.test(id)) throw new Error('请输入有效的手册 ID。');
+  const version = await api(access,'POST','/'+encodeURIComponent(id)+'/versions',{},
+    {title:el('title').value,markdown:el('markdown').value});
+  await load(access,id);
+  el('right').value = String(version);
+  show('已保存草稿 v'+version+'。');
+});
+run('publish',async () => {
+  const access = requireScope(), path = manualPath(), version = el('right').value;
+  if (!version) throw new Error('请选择右侧版本。');
+  if (!confirm('发布 '+selected.id+' 的 v'+version+'？')) return;
+  const id = selected.id;
+  await api(access,'PUT',path+'/active',{expected:selected.generation,version});
+  await load(access,id);
+  show('已发布 v'+version+'。');
+});
+run('withdraw',async () => {
+  const access = requireScope(), path = manualPath();
+  if (selected.activeVersion == null) throw new Error('当前没有生效版本。');
+  if (!confirm('撤回 '+selected.id+' 的生效版本？')) return;
+  const id = selected.id;
+  await api(access,'DELETE',path+'/active',{expected:selected.generation});
+  await load(access,id);
+  show('已撤回，历史版本仍可查看。');
+});
+</script>
+</html>

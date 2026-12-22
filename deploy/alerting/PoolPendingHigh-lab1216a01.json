@@ -1,0 +1,259 @@
+{
+  "scenario": "PoolPendingHigh-lab1216a01",
+  "report": "# 告警分析报告\n\n## 活跃告警清单\n- 告警 ID：`add25c84-c37c-4cdc-bd03-6a2a423174ee`  \n- 告警名称：`PoolPendingHigh`  \n- 级别：warning  \n- 状态：firing  \n- 触发时间：`2026-12-16T14:46:14Z`  \n- 关联实例：`seckill-01`  \n- 业务链路标识：`lab1216a01`  \n- 触发条件：连接池等待数（`PENDING`）> 0  \n\n## 告警根因分析\n- `queryMetricRange` 实测 `PENDING` 在 `[2026-12-16T14:31:14Z, 2026-12-16T14:46:14Z]` 窗口内最大值为 `1.0`，最小值 `0.0`，末值 `0.0`，确认存在非零 `PENDING` 值，满足告警触发条件。  \n- `queryLogsByTraceId` 返回 1 条 ERROR 日志，内容为：`TimeoutError SQL connection acquisition timed out, total=1 active=1 idle=0`，表明连接池已满（active=1, idle=0），新连接获取超时，与 `PENDING=1.0` 直接对应。  \n\n## 结论\n本次为演练，观测到连接池等待数达 1.0，且日志中明确出现 `TimeoutError SQL connection acquisition timed out` 异常；深层根因待验证。",
+  "revision": "v3",
+  "traceId": "add25c84-c37c-4cdc-bd03-6a2a423174ee",
+  "state": "succeeded",
+  "steps": [
+    {
+      "sequence": 159,
+      "at": "2026-12-16T14:53:40.886397+00:00",
+      "round": 0,
+      "stage": "webhook",
+      "outcome": "firing",
+      "elapsedMs": 0,
+      "attempt": 0,
+      "detail": ""
+    },
+    {
+      "sequence": 162,
+      "at": "2026-12-16T14:53:41.687114+00:00",
+      "round": 0,
+      "stage": "dispatch",
+      "outcome": "claimed",
+      "elapsedMs": 0,
+      "attempt": 1,
+      "detail": ""
+    },
+    {
+      "sequence": 163,
+      "at": "2026-12-16T14:53:41.690939+00:00",
+      "round": 0,
+      "stage": "analysis",
+      "outcome": "start",
+      "elapsedMs": 0,
+      "attempt": 1,
+      "detail": "investigate=true"
+    },
+    {
+      "sequence": 164,
+      "at": "2026-12-16T14:53:41.697919+00:00",
+      "round": 0,
+      "stage": "supervisor",
+      "outcome": "start",
+      "elapsedMs": 0,
+      "attempt": 1,
+      "detail": "supervisor"
+    },
+    {
+      "sequence": 165,
+      "at": "2026-12-16T14:53:41.889592+00:00",
+      "round": 0,
+      "stage": "routing",
+      "outcome": "invoke",
+      "elapsedMs": 0,
+      "attempt": 1,
+      "detail": ""
+    },
+    {
+      "sequence": 166,
+      "at": "2026-12-16T14:53:42.008083+00:00",
+      "round": 0,
+      "stage": "routing",
+      "outcome": "planner_agent",
+      "elapsedMs": 0,
+      "attempt": 1,
+      "detail": ""
+    },
+    {
+      "sequence": 167,
+      "at": "2026-12-16T14:53:42.030578+00:00",
+      "round": 0,
+      "stage": "planner",
+      "outcome": "start",
+      "elapsedMs": 0,
+      "attempt": 1,
+      "detail": ""
+    },
+    {
+      "sequence": 174,
+      "at": "2026-12-16T14:53:44.809378+00:00",
+      "round": 0,
+      "stage": "planner",
+      "outcome": "EXECUTE",
+      "elapsedMs": 2778,
+      "attempt": 1,
+      "detail": ""
+    },
+    {
+      "sequence": 175,
+      "at": "2026-12-16T14:53:44.82247+00:00",
+      "round": 1,
+      "stage": "routing",
+      "outcome": "executor_agent",
+      "elapsedMs": 0,
+      "attempt": 1,
+      "detail": ""
+    },
+    {
+      "sequence": 178,
+      "at": "2026-12-16T14:53:47.037285+00:00",
+      "round": 1,
+      "stage": "executor",
+      "outcome": "start",
+      "elapsedMs": 0,
+      "attempt": 1,
+      "detail": "queryMetricRange"
+    },
+    {
+      "sequence": 179,
+      "at": "2026-12-16T14:53:47.064302+00:00",
+      "round": 1,
+      "stage": "executor",
+      "outcome": "OK",
+      "elapsedMs": 27,
+      "attempt": 1,
+      "detail": "queryMetricRange metric=PENDING samples=2 min=0.0 max=1.0 last=0.0"
+    },
+    {
+      "sequence": 182,
+      "at": "2026-12-16T14:53:48.077763+00:00",
+      "round": 1,
+      "stage": "routing",
+      "outcome": "planner_agent",
+      "elapsedMs": 0,
+      "attempt": 1,
+      "detail": ""
+    },
+    {
+      "sequence": 183,
+      "at": "2026-12-16T14:53:48.085805+00:00",
+      "round": 1,
+      "stage": "planner",
+      "outcome": "start",
+      "elapsedMs": 0,
+      "attempt": 1,
+      "detail": ""
+    },
+    {
+      "sequence": 186,
+      "at": "2026-12-16T14:53:50.654145+00:00",
+      "round": 1,
+      "stage": "planner",
+      "outcome": "EXECUTE",
+      "elapsedMs": 2567,
+      "attempt": 1,
+      "detail": ""
+    },
+    {
+      "sequence": 187,
+      "at": "2026-12-16T14:53:50.661259+00:00",
+      "round": 2,
+      "stage": "routing",
+      "outcome": "executor_agent",
+      "elapsedMs": 0,
+      "attempt": 1,
+      "detail": ""
+    },
+    {
+      "sequence": 190,
+      "at": "2026-12-16T14:53:52.961588+00:00",
+      "round": 2,
+      "stage": "executor",
+      "outcome": "start",
+      "elapsedMs": 0,
+      "attempt": 1,
+      "detail": "queryLogsByTraceId"
+    },
+    {
+      "sequence": 191,
+      "at": "2026-12-16T14:53:52.983852+00:00",
+      "round": 2,
+      "stage": "executor",
+      "outcome": "OK",
+      "elapsedMs": 22,
+      "attempt": 1,
+      "detail": "queryLogsByTraceId rows=1"
+    },
+    {
+      "sequence": 194,
+      "at": "2026-12-16T14:53:54.072392+00:00",
+      "round": 2,
+      "stage": "routing",
+      "outcome": "planner_agent",
+      "elapsedMs": 0,
+      "attempt": 1,
+      "detail": ""
+    },
+    {
+      "sequence": 195,
+      "at": "2026-12-16T14:53:54.08156+00:00",
+      "round": 2,
+      "stage": "planner",
+      "outcome": "start",
+      "elapsedMs": 0,
+      "attempt": 1,
+      "detail": ""
+    },
+    {
+      "sequence": 198,
+      "at": "2026-12-16T14:54:03.191047+00:00",
+      "round": 2,
+      "stage": "planner",
+      "outcome": "report",
+      "elapsedMs": 9109,
+      "attempt": 1,
+      "detail": ""
+    },
+    {
+      "sequence": 199,
+      "at": "2026-12-16T14:54:03.197945+00:00",
+      "round": 2,
+      "stage": "routing",
+      "outcome": "FINISH",
+      "elapsedMs": 0,
+      "attempt": 1,
+      "detail": ""
+    },
+    {
+      "sequence": 200,
+      "at": "2026-12-16T14:54:03.205311+00:00",
+      "round": 2,
+      "stage": "routing",
+      "outcome": "report",
+      "elapsedMs": 0,
+      "attempt": 1,
+      "detail": "calls=2"
+    },
+    {
+      "sequence": 201,
+      "at": "2026-12-16T14:54:03.208474+00:00",
+      "round": 0,
+      "stage": "supervisor",
+      "outcome": "valid",
+      "elapsedMs": 21510,
+      "attempt": 1,
+      "detail": ""
+    },
+    {
+      "sequence": 202,
+      "at": "2026-12-16T14:54:03.211895+00:00",
+      "round": 0,
+      "stage": "persist",
+      "outcome": "saved",
+      "elapsedMs": 2,
+      "attempt": 1,
+      "detail": ""
+    },
+    {
+      "sequence": 203,
+      "at": "2026-12-16T14:54:03.213176+00:00",
+      "round": 0,
+      "stage": "analysis",
+      "outcome": "success",
+      "elapsedMs": 21522,
+      "attempt": 1,
+      "detail": ""
+    }
+  ]
+}

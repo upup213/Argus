@@ -1,0 +1,168 @@
+{
+  "E2E-05": {
+    "status": "PASS",
+    "checks": {
+      "positive_control": true,
+      "unique_request_ids": true,
+      "two_valid_request_results": true
+    },
+    "requests": [
+      {
+        "request": {
+          "path": "/api/chat",
+          "http": 200,
+          "id": "retest-652f7d6fd51d4c35b09f3ec80bfdad79",
+          "echo": true,
+          "start": "2026-12-18T09:57:16.909748+00:00",
+          "end": "2026-12-18T09:57:16.976633+00:00",
+          "correct_asset": true,
+          "response": "joint / seckill / deployment-seckill-01 部署在 HOST_SERVICE (host-service)，Prometheus job=seckill instance=seckill-01，Loki job=seckill instance=seckill-01 service_name=seckill-app",
+          "events": []
+        },
+        "terminal_rows": [
+          {
+            "time": "2026-12-18T09:57:16.976472276Z",
+            "kind": "argus_request_evidence",
+            "id": "retest-652f7d6fd51d4c35b09f3ec80bfdad79",
+            "fields": {
+              "path": "/api/chat",
+              "route": "ASSET",
+              "http_status": "200",
+              "outcome": "COMPLETE",
+              "async_worker": "false",
+              "model": "0",
+              "planner": "0",
+              "executor": "0",
+              "prometheus": "0",
+              "loki": "0"
+            },
+            "line": "argus_request_evidence trace_id=retest-652f7d6fd51d4c35b09f3ec80bfdad79 path=/api/chat route=ASSET http_status=200 outcome=COMPLETE async_worker=false model=0 planner=0 executor=0 prometheus=0 loki=0"
+          }
+        ],
+        "pass": true
+      },
+      {
+        "request": {
+          "path": "/api/chat_stream",
+          "http": 200,
+          "id": "retest-e97b39780bcf421aacf51aa2ad238458",
+          "echo": true,
+          "start": "2026-12-18T09:57:16.976728+00:00",
+          "end": "2026-12-18T09:57:17.000843+00:00",
+          "correct_asset": true,
+          "response": "joint / seckill / deployment-seckill-01 部署在 HOST_SERVICE (host-service)，Prometheus job=seckill instance=seckill-01，Loki job=seckill instance=seckill-01 service_name=seckill-app",
+          "events": [
+            "session",
+            "content",
+            "done"
+          ]
+        },
+        "terminal_rows": [
+          {
+            "time": "2026-12-18T09:57:17.000149723Z",
+            "kind": "argus_request_evidence",
+            "id": "retest-e97b39780bcf421aacf51aa2ad238458",
+            "fields": {
+              "path": "/api/chat_stream",
+              "route": "ASSET",
+              "http_status": "200",
+              "outcome": "COMPLETE",
+              "async_worker": "true",
+              "model": "0",
+              "planner": "0",
+              "executor": "0",
+              "prometheus": "0",
+              "loki": "0"
+            },
+            "line": "argus_request_evidence trace_id=retest-e97b39780bcf421aacf51aa2ad238458 path=/api/chat_stream route=ASSET http_status=200 outcome=COMPLETE async_worker=true model=0 planner=0 executor=0 prometheus=0 loki=0"
+          }
+        ],
+        "pass": true
+      }
+    ]
+  },
+  "REG-03": {
+    "status": "PASS",
+    "checks": {
+      "positive_control": true,
+      "unique_request_ids": true,
+      "two_valid_request_results": true,
+      "overlap": true,
+      "event_completed_and_resolved": true
+    },
+    "requests": [
+      {
+        "request": {
+          "path": "/api/chat",
+          "http": 200,
+          "id": "retest-ba1959d39e2245b2a386af6a58fcf6f7",
+          "echo": true,
+          "start": "2026-12-18T09:57:17.229506+00:00",
+          "end": "2026-12-18T09:57:17.235168+00:00",
+          "correct_asset": true,
+          "response": "joint / seckill / deployment-seckill-01 部署在 HOST_SERVICE (host-service)，Prometheus job=seckill instance=seckill-01，Loki job=seckill instance=seckill-01 service_name=seckill-app",
+          "events": []
+        },
+        "terminal_rows": [
+          {
+            "time": "2026-12-18T09:57:17.235051211Z",
+            "kind": "argus_request_evidence",
+            "id": "retest-ba1959d39e2245b2a386af6a58fcf6f7",
+            "fields": {
+              "path": "/api/chat",
+              "route": "ASSET",
+              "http_status": "200",
+              "outcome": "COMPLETE",
+              "async_worker": "false",
+              "model": "0",
+              "planner": "0",
+              "executor": "0",
+              "prometheus": "0",
+              "loki": "0"
+            },
+            "line": "argus_request_evidence trace_id=retest-ba1959d39e2245b2a386af6a58fcf6f7 path=/api/chat route=ASSET http_status=200 outcome=COMPLETE async_worker=false model=0 planner=0 executor=0 prometheus=0 loki=0"
+          }
+        ],
+        "pass": true
+      },
+      {
+        "request": {
+          "path": "/api/chat_stream",
+          "http": 200,
+          "id": "retest-7bb2cb6b1a6e414fa6238ae42bfb8340",
+          "echo": true,
+          "start": "2026-12-18T09:57:17.235259+00:00",
+          "end": "2026-12-18T09:57:17.243121+00:00",
+          "correct_asset": true,
+          "response": "joint / seckill / deployment-seckill-01 部署在 HOST_SERVICE (host-service)，Prometheus job=seckill instance=seckill-01，Loki job=seckill instance=seckill-01 service_name=seckill-app",
+          "events": [
+            "session",
+            "content",
+            "done"
+          ]
+        },
+        "terminal_rows": [
+          {
+            "time": "2026-12-18T09:57:17.242823558Z",
+            "kind": "argus_request_evidence",
+            "id": "retest-7bb2cb6b1a6e414fa6238ae42bfb8340",
+            "fields": {
+              "path": "/api/chat_stream",
+              "route": "ASSET",
+              "http_status": "200",
+              "outcome": "COMPLETE",
+              "async_worker": "true",
+              "model": "0",
+              "planner": "0",
+              "executor": "0",
+              "prometheus": "0",
+              "loki": "0"
+            },
+            "line": "argus_request_evidence trace_id=retest-7bb2cb6b1a6e414fa6238ae42bfb8340 path=/api/chat_stream route=ASSET http_status=200 outcome=COMPLETE async_worker=true model=0 planner=0 executor=0 prometheus=0 loki=0"
+          }
+        ],
+        "pass": true
+      }
+    ]
+  }
+}

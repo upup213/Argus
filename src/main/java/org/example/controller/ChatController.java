@@ -9,6 +9,11 @@ import com.alibaba.cloud.ai.graph.streaming.StreamingOutput;
 import lombok.Getter;
 import lombok.Setter;
 import org.example.agent.aiops.AiOpsReportResult;
+import org.example.asset.DeploymentInvestigation;
+import org.example.asset.ManualSearchTool;
+import org.example.asset.AssetApi;
+import org.example.asset.Assets;
+import java.util.function.Supplier;
 import org.example.common.ApiResponse;
 import org.example.common.BizException;
 import org.example.common.ErrorCode;
@@ -38,6 +43,10 @@ import java.time.Duration;
 import java.time.temporal.ChronoUnit;
 import java.util.*;
 import java.util.concurrent.CompletableFuture;
+import org.example.common.RequestEvidence;
+import org.example.asset.OperationTask;
+import org.example.asset.OperationTask.Scope;
+import org.example.asset.OperationTask.Intent;
 import java.util.concurrent.atomic.AtomicInteger;
 
 /**
@@ -47,6 +56,331 @@ import java.util.concurrent.atomic.AtomicInteger;
 @RestController
 @RequestMapping("/api")
 public class ChatController {
+    @Autowired(required = false)
+    private AssetApi assetApi;
+    @Autowired(required = false)
+    private org.example.alert.IncidentService incidentService;
+    @Autowired
+    private WebFocus webFocus;
+    @Autowired
+    private WebIntentClassifier intentClassifier;
+    @Value("${argus.chat.model-intent:false}")
+    private boolean modelIntent;
+    @Autowired(required = false)
+    private org.example.asset.ManualApi manualApi;
+
+    @Autowired
+    private org.example.agent.tool.OfficialDocsSearchTool officialDocs;
+
+    private static final java.util.regex.Pattern MANUAL_QUESTION = java.util.regex.Pattern.compile(
+            "^查手册(?:\\s+环境=([A-Za-z0-9_.-]{1,64}))?(?:\\s+(.+))?$", java.util.regex.Pattern.DOTALL);
+
+    @Autowired(required = false)
+    private DeploymentInvestigation investigation;
+
+    private Supplier<String> manualAnswer(String session, String environment, String query, boolean consult) {
+        RequestEvidence.route(consult ? "CONSULT" : "MANUAL");
+        if (manualApi == null) return () -> "托管手册检索未启用。";
+        try {
+            return manualAnswer(manualApi.searchTool(), session, environment, query, consult);
+        } catch (org.springframework.web.server.ResponseStatusException e) {
+            RequestEvidence.route("DENIED");
+            return () -> "请检查手册环境权限。";
+        }
+    }
+
+    private Supplier<String> manualAnswer(ManualSearchTool tool, String session, String environment, String query, boolean consult) {
+        var task = OperationTask.web(tool.actor(), session, Intent.CONSULT, environment, null, null, null);
+        return () -> {
+        try {
+            task.require(Scope.MANUAL_READ);
+            var result = consult ? tool.consult(task.environment(), query) : tool.search(task.environment(), query);
+            if (result.status().equals("FORBIDDEN")) RequestEvidence.route("DENIED");
+            return switch (result.status()) {
+                case "FOUND" -> String.join("\n\n", result.hits().stream().map(hit ->
+                        "%s（%s，版本 %d，分片 %d）\n%s".formatted(
+                                hit.title(), hit.id(), hit.version(), hit.chunk(), hit.content())).toList());
+                case "ENVIRONMENT_REQUIRED" -> "请明确指定环境，例如：查手册 环境=prod 连接池";
+                case "FORBIDDEN" -> "请检查手册环境权限。";
+                case "NO_MATCH" -> "当前环境的生效手册没有匹配内容。";
+                default -> "请输入有效的手册检索关键词。";
+            };
+        } catch (RuntimeException e) {
+            logger.warn("托管手册检索失败 {}", e.getClass().getSimpleName());
+            return "托管手册检索暂不可用。";
+        }
+        };
+    }
+
+    private static final java.util.regex.Pattern ERROR_CODE_QUESTION = java.util.regex.Pattern.compile(
+            "^(.{1,160}?)(?:的\\s*|\\s+)(?:错误码\\s*)?([0-9]{1,20})\\s*(?:是)?什么(?:意思)?[？?]?"
+            + "(?:\\s+环境=([A-Za-z0-9_.-]{1,64}))?(?:\\s+部署=([A-Za-z0-9_.-]{1,64}))?[？?]?$");
+
+    /** Shared routing and authorization for Web chat. Prepare on the request thread. */
+    private Supplier<String> prepareAnswer(String question, String session, IntentContext context) {
+        String text = question.strip();
+        if (text.startsWith("查官方文档")) {
+            RequestEvidence.route("OFFICIAL_DOCS");
+            return () -> officialDocs.answer(text);
+        }
+        var manual = MANUAL_QUESTION.matcher(text);
+        if (manual.matches()) return manualAnswer(session, manual.group(1), manual.group(2), false);
+        var errorCode = ERROR_CODE_QUESTION.matcher(text);
+        if (errorCode.matches()) return immediate(errorCodeAnswer(errorCode));
+        var intent = ChatIntent.parse(text);
+        if (modelIntent && intent.kind() != ChatIntent.Kind.ASSET && intent.kind() != ChatIntent.Kind.INVESTIGATE)
+            return null;
+        return switch (intent.kind()) {
+            case CONSULT -> manualAnswer(session, intent.environment(), intent.target(), true);
+            case ASSET -> {
+                String result = deploymentAnswer(context == null ? captureAccess() : context.assets(), intent.target(), null, null, session, modelIntent, context);
+                yield result == null ? null : immediate(result);
+            }
+            case INVESTIGATE -> prepareInvestigation(intent, context == null ? captureAccess() : context.assets(), null, session, context);
+            case CLARIFY -> {
+                RequestEvidence.route("CLARIFY");
+                yield () -> "没有发起现场查询。若需要查询，请明确服务、环境和时间范围，例如：查 Redis 最近10分钟 环境=test。";
+            }
+            case GENERAL -> {
+                RequestEvidence.route("GENERAL");
+                yield null;
+            }
+        };
+    }
+
+    private Supplier<String> immediate(String answer) {
+        return () -> answer;
+    }
+
+    private String errorCodeAnswer(java.util.regex.Matcher match) {
+        RequestEvidence.route("ERROR_CODE");
+        if (assetApi == null) return "错误码查询未启用。";
+        try {
+            var result = assetApi.errorCodeTool().lookup(match.group(1).strip(), Integer.parseInt(match.group(2)),
+                    match.group(3), match.group(4), null);
+            return switch (result.status()) {
+                case "FOUND" -> {
+                    var value = result.definition();
+                    var code = value.definition();
+                    yield "%d %s（%s），HTTP %d。环境 %s，部署 %s，修订 %d。来源 %s %s %s:%d。"
+                            .formatted(code.code(), code.symbol(), code.message(), code.httpStatus(),
+                                    result.environment(), value.deployment(), value.revision(), value.repository(),
+                                    value.commit(), value.path(), code.line());
+                }
+                case "AMBIGUOUS_SERVICE" -> "找到多个匹配服务，请指定环境或使用准确的服务名。";
+                case "AMBIGUOUS_DEPLOYMENT" -> "请指定部署：" + String.join("、", result.choices().stream()
+                        .map(c -> "环境=" + c.environment() + " 部署=" + c.deployment()).toList());
+                case "FORBIDDEN" -> "请检查资产查询权限。";
+                case "UNKNOWN" -> "可见范围内未找到该服务。";
+                case "NO_DEPLOYMENT" -> "可见范围内未找到该服务的有效部署。";
+                case "CODE_OR_DICTIONARY_NOT_FOUND" -> "该部署修订未登记此错误码或词典。";
+                default -> "请检查服务名称和错误码格式。";
+            };
+        } catch (org.springframework.web.server.ResponseStatusException e) {
+            return "请检查资产查询权限。";
+        } catch (NumberFormatException e) {
+            return "错误码超出支持范围。";
+        } catch (RuntimeException e) {
+            logger.warn("错误码查询失败 {}", e.getClass().getSimpleName());
+            return "错误码查询暂不可用。";
+        }
+    }
+
+    private AssetApi.ChatAccess captureAccess() {
+        if (assetApi == null) return null;
+        try { return assetApi.chatAccess(); }
+        catch (org.springframework.web.server.ResponseStatusException e) { return null; }
+    }
+
+    private record IntentContext(AssetApi.ChatAccess assets, ManualSearchTool manuals, WebFocus.Snapshot focus) {}
+
+    private IntentContext captureIntentContext(String session) {
+        var assets = captureAccess();
+        ManualSearchTool manuals = null;
+        if (manualApi != null && assets != null) {
+            try { manuals = manualApi.searchTool(); }
+            catch (org.springframework.web.server.ResponseStatusException ignored) { }
+        }
+        return new IntentContext(assets, manuals, assets == null ? null : webFocus.read(assets.actor(), session));
+    }
+
+    /** A model request may only replace the focus it observed on arrival. */
+    private WebFocus.Snapshot beginFocus(AssetApi.ChatAccess access, String session, IntentContext context) {
+        if (!modelIntent || webFocus == null || access == null) return null;
+        return context == null ? webFocus.begin(access.actor(), session)
+                : webFocus.beginIfUnchanged(access.actor(), session, context.focus());
+    }
+
+    private void confirmFocus(AssetApi.ChatAccess access, String session, WebFocus.Snapshot ticket, Assets.Match match) {
+        if (ticket != null) webFocus.confirm(access.actor(), session, ticket, WebFocus.Target.from(match));
+    }
+
+    private String deploymentAnswer(AssetApi.ChatAccess access, String target, String env, String deployment,
+                                    String session, boolean fallbackOnUnknown, IntentContext context) {
+        RequestEvidence.route("ASSET");
+        if (assetApi == null) return "资产查询未启用。";
+        if (access == null) return "请检查资产查询权限和服务名称。";
+        // Capture an invalidation ticket before reading assets, except when a legacy-shaped
+        // question may fall through to the classifier which will acquire its own ticket.
+        var ticket = fallbackOnUnknown ? null : beginFocus(access, session, context);
+        try {
+            var task = OperationTask.web(access.actor(), session, Intent.ASSET, env, target, deployment, null);
+            task.require(Scope.ASSET_READ);
+            var result = access.find(task.service(), task.environment(), false);
+            if (fallbackOnUnknown && "UNKNOWN".equals(result.status())) return null;
+            if (fallbackOnUnknown) ticket = beginFocus(access, session, context);
+            if (deployment != null && "OK".equals(result.status())) {
+                var selected = result.deployments().stream().filter(m -> deployment.equals(m.deployment().id())).toList();
+                if (selected.isEmpty()) return "可见范围内未找到该部署。";
+                result = new Assets.Result("OK", result.candidates(), selected);
+            }
+            if (result.deployments().size() == 1) confirmFocus(access, session, ticket, result.deployments().get(0));
+            return assetApi.formatDeployment(result);
+        } catch (org.springframework.web.server.ResponseStatusException e) {
+            return "请检查资产查询权限和服务名称。";
+        } catch (RuntimeException e) {
+            logger.warn("资产查询失败 {}", e.getClass().getSimpleName());
+            return "资产查询暂不可用。";
+        }
+    }
+
+    private Supplier<String> interpret(String question, String session, IntentContext context) {
+        if (context == null) return null;
+        var choice = intentClassifier.classify(standardChatModel, question);
+        var access = context.assets();
+        if (choice.kind() == WebIntentClassifier.Kind.CHANGE) {
+            OperationTask.web(access == null ? null : access.actor(), session, Intent.CHANGE, null, null, null, null)
+                    .require(Scope.NONE);
+            RequestEvidence.route("CHANGE_DECLINED");
+            return immediate("聊天入口没有执行变更。请通过已授权的变更流程处理。");
+        }
+        if (choice.kind() == WebIntentClassifier.Kind.REVIEW) {
+            if (choice.eventId() == null) return clarification("请提供要查看的事件 UUID。");
+            if (access == null || incidentService == null) {
+                RequestEvidence.route("DENIED");
+                return immediate("没有权限查看该复盘。");
+            }
+            try {
+                var task = OperationTask.web(access.actor(), session, Intent.REVIEW, null, null, null, UUID.fromString(choice.eventId()));
+                task.require(Scope.EVENT_READ);
+                var result = incidentService.webReview(task.eventId(), access);
+                RequestEvidence.route("REVIEW");
+                return immediate(result);
+            } catch (org.springframework.web.server.ResponseStatusException denied) {
+                RequestEvidence.route("DENIED");
+                return immediate("没有权限查看该复盘。");
+            }
+        }
+        var snapshot = choice.target() == WebIntentClassifier.Target.PREVIOUS ? context.focus() : null;
+        var prior = snapshot == null ? null : snapshot.target();
+        if (choice.kind() == WebIntentClassifier.Kind.DECLINE) {
+            RequestEvidence.route("DECLINED");
+            return immediate("没有发起现场查询。");
+        }
+        if (choice.kind() == WebIntentClassifier.Kind.GENERAL) {
+            RequestEvidence.route("GENERAL");
+            return null;
+        }
+        if (choice.kind() == WebIntentClassifier.Kind.CLARIFY) return clarification("请明确你要查手册、部署位置还是现场抓取状态，并提供对象和所需范围。");
+        if (choice.target() == WebIntentClassifier.Target.PREVIOUS && prior == null)
+            return clarification("本会话没有已确认的唯一部署。请明确服务和环境。");
+        if (prior != null && !webFocus.current(access.actor(), session, snapshot))
+            return clarification("会话目标已变化。请明确服务和环境。");
+        if (prior != null && ((choice.environment() != null && !choice.environment().equals(prior.environment()))
+                || (choice.deployment() != null && !choice.deployment().equals(prior.deploymentId()))))
+            return clarification("指定范围与会话里的部署不同。请明确你要查询的部署。");
+        String env = prior == null ? choice.environment() : prior.environment();
+        if (choice.kind() == WebIntentClassifier.Kind.INVESTIGATE) {
+            if (env == null) return clarification("请明确现场查询的环境。");
+            return prepareInvestigation(new ChatIntent(ChatIntent.Kind.INVESTIGATE, choice.service(), env,
+                    choice.deployment(), Duration.ofMinutes(choice.minutes())), access, prior, session, context);
+        }
+        if (choice.kind() == WebIntentClassifier.Kind.ASSET && prior == null) {
+            if (choice.service() == null) return clarification("请明确服务名称。");
+            return immediate(deploymentAnswer(access, choice.service(), env, choice.deployment(), session, false, context));
+        }
+        try {
+            Assets.Match match = null;
+            if (prior != null) {
+                var task = OperationTask.web(access.actor(), session, Intent.ASSET, prior.environment(), prior.serviceId(), prior.deploymentId(), null);
+                task.require(Scope.ASSET_READ);
+                match = access.pinned(task.environment(), task.service(), task.deployment(), false);
+            }
+            if (prior != null && match == null) {
+                webFocus.beginIfUnchanged(access.actor(), session, snapshot);
+                return clarification("会话里的部署已失效。请重新指定服务和部署。");
+            }
+            if (choice.kind() == WebIntentClassifier.Kind.ASSET) {
+                RequestEvidence.route("ASSET");
+                return immediate(assetApi.formatDeployment(new Assets.Result("OK", List.of(), List.of(match))));
+            }
+            if (context.manuals() == null) {
+                RequestEvidence.route("DENIED");
+                return immediate("请检查手册环境权限。");
+            }
+            RequestEvidence.route("CONSULT");
+            String query = match == null ? question : match.service().name() + " " + question;
+            return manualAnswer(context.manuals(), session, env, query, true);
+        } catch (org.springframework.web.server.ResponseStatusException e) {
+            RequestEvidence.route("DENIED");
+            return immediate("请检查环境权限。");
+        }
+    }
+
+    private Supplier<String> prepareInvestigation(ChatIntent intent, AssetApi.ChatAccess access, WebFocus.Target prior,
+                                                   String session, IntentContext context) {
+        RequestEvidence.route("INVESTIGATE");
+        if (investigation == null) return immediate("现场只读查询未启用。");
+        if (access == null) {
+            RequestEvidence.route("DENIED");
+            return immediate("没有该环境的现场查询权限。");
+        }
+        try {
+            var task = prior == null
+                    ? investigation.forName(access, DeploymentInvestigation.Source.WEB, session, intent.target(),
+                            intent.environment(), intent.deployment(), intent.window())
+                    : investigation.forWebFocus(access, session, new DeploymentInvestigation.Target(
+                            prior.environment(), prior.serviceId(), prior.deploymentId()), intent.window());
+            if (task == null) {
+                webFocus.beginIfUnchanged(access.actor(), session, context.focus());
+                return clarification("会话里的部署已失效。请重新指定服务和部署。");
+            }
+            var ticket = prior == null ? beginFocus(access, session, context) : null;
+            return () -> {
+                if (prior != null && !webFocus.current(access.actor(), session, context.focus())) {
+                    RequestEvidence.route("CLARIFY");
+                    return "会话目标已变化。请明确服务和环境。";
+                }
+                try {
+                    var observation = investigation.execute(task);
+                    if ("OK".equals(observation.result().status())) confirmFocus(access, session, ticket, observation.match());
+                    return observation.result().answer();
+                } catch (DeploymentInvestigation.Clarification e) {
+                    return clarification(e.getMessage()).get();
+                } catch (org.springframework.web.server.ResponseStatusException e) {
+                    return investigationStatus(e).get();
+                }
+            };
+        } catch (DeploymentInvestigation.Clarification e) {
+            return clarification(e.getMessage());
+        } catch (org.springframework.web.server.ResponseStatusException e) {
+            return investigationStatus(e);
+        } catch (RuntimeException e) {
+            logger.warn("现场查询准备失败 {}", e.getClass().getSimpleName());
+            return immediate("现场查询暂不可用。");
+        }
+    }
+
+    private Supplier<String> investigationStatus(org.springframework.web.server.ResponseStatusException e) {
+        if (e.getStatusCode().value() != 403) return clarification("请检查服务名称和环境。");
+        RequestEvidence.route("DENIED");
+        return immediate("没有该环境的现场查询权限。");
+    }
+
+    private Supplier<String> clarification(String answer) {
+        RequestEvidence.route("CLARIFY");
+        return immediate(answer);
+    }
 
     private static final Logger logger = LoggerFactory.getLogger(ChatController.class);
 
@@ -85,7 +419,7 @@ public class ChatController {
     private ThreadPoolTaskExecutor sseExecutor;
 
     // 本地跟踪活跃会话（仅用于 LRU 监控和 Prometheus Gauge），不参与实际存储
-    private final Map<String, Long> activeSessions = new HashMap<>();
+    private final Map<String, Long> activeSessions = new java.util.concurrent.ConcurrentHashMap<>();
 
     /** 活跃 SSE 流式会话计数（用于 Prometheus Gauge） */
     private final AtomicInteger sseActiveSessions = new AtomicInteger();
@@ -111,7 +445,7 @@ public class ChatController {
     @PostMapping("/chat")
     public ResponseEntity<ApiResponse<ChatResponse>> chat(@RequestBody @jakarta.validation.Valid ChatRequest request) {
         try {
-            logger.info("收到对话请求 - SessionId: {}, Question: {}", request.getId(), request.getQuestion());
+            logger.debug("收到对话请求");
 
             // 参数校验
             if (request.getQuestion() == null || request.getQuestion().trim().isEmpty()) {
@@ -120,6 +454,10 @@ public class ChatController {
             }
 
             String sessionId = getOrCreateSession(request.getId());
+            var context = modelIntent ? captureIntentContext(sessionId) : null;
+            var answer = prepareAnswer(request.getQuestion(), sessionId, context);
+            if (answer == null && modelIntent) answer = interpret(request.getQuestion(), sessionId, context);
+            if (answer != null) return ResponseEntity.ok(ApiResponse.success(ChatResponse.success(answer.get(), sessionId)));
 
             // 获取历史消息
             List<SessionStore.MessageEntry> history = sessionStore.getMessages(sessionId);
@@ -168,6 +506,8 @@ public class ChatController {
                 throw new BizException(ErrorCode.NOT_FOUND, "会话不存在");
             }
 
+            var access = captureAccess();
+            if (webFocus != null && access != null) webFocus.clear(access.actor(), request.getId());
             sessionStore.clearSession(request.getId());
             activeSessions.remove(request.getId());
             return ResponseEntity.ok(ApiResponse.success("会话历史已清空"));
@@ -199,19 +539,23 @@ public class ChatController {
             return emitter;
         }
 
-        // 先提交任务到线程池，再递增活跃计数（确保 increment/decrement 配对）
-        CompletableFuture.runAsync(() -> {
+        String sessionId = getOrCreateSession(request.getId());
+        var context = modelIntent ? captureIntentContext(sessionId) : null;
+        var direct = prepareAnswer(request.getQuestion(), sessionId, context);
+        Runnable work = RequestEvidence.wrap(() -> {
+            RequestEvidence.worker();
             sseActiveSessions.incrementAndGet();
             try {
-                logger.info("收到 ReactAgent 对话请求 - SessionId: {}, Question: {}", request.getId(), request.getQuestion());
-
-                // 获取或创建会话
-                String sessionId = getOrCreateSession(request.getId());
-
-                // 发送 sessionId 作为首个 SSE frame
-                emitter.send(SseEmitter.event()
-                        .name("session")
+                var answer = direct != null ? direct : interpret(request.getQuestion(), sessionId, context);
+                emitter.send(SseEmitter.event().name(answer == null ? "session" : "message")
                         .data(SseMessage.session(sessionId), MediaType.APPLICATION_JSON));
+                if (answer != null) {
+                    emitter.send(SseEmitter.event().name("message").data(SseMessage.content(answer.get()), MediaType.APPLICATION_JSON));
+                    emitter.send(SseEmitter.event().name("message").data(SseMessage.done(), MediaType.APPLICATION_JSON));
+                    sseActiveSessions.decrementAndGet();
+                    emitter.complete();
+                    return;
+                }
 
                 // 获取历史消息
                 List<SessionStore.MessageEntry> history = sessionStore.getMessages(sessionId);
@@ -245,7 +589,6 @@ public class ChatController {
                                         emitter.send(SseEmitter.event()
                                                 .name("message")
                                                 .data(SseMessage.content(chunk), MediaType.APPLICATION_JSON));
-                                        logger.info("发送流式内容: {}", chunk);
                                     }
                                 } else if (type == OutputType.AGENT_MODEL_FINISHED) {
                                     logger.info("模型输出完成");
@@ -270,6 +613,7 @@ public class ChatController {
                             logger.error("发送错误消息失败", ex);
                         }
                         emitter.completeWithError(error);
+                        sseActiveSessions.decrementAndGet();
                     },
                     () -> {
                         try {
@@ -310,7 +654,14 @@ public class ChatController {
                 emitter.completeWithError(e);
                 sseActiveSessions.decrementAndGet();
             }
-        }, sseExecutor);
+        });
+        try {
+            if (sseExecutor == null) work.run();
+            else CompletableFuture.runAsync(work, sseExecutor);
+        } catch (java.util.concurrent.RejectedExecutionException busy) {
+            emitter.completeWithError(new org.springframework.web.server.ResponseStatusException(
+                    org.springframework.http.HttpStatus.SERVICE_UNAVAILABLE));
+        }
 
         return emitter;
     }
@@ -322,7 +673,8 @@ public class ChatController {
     public SseEmitter aiOps() {
         SseEmitter emitter = new SseEmitter(AI_OPS_TIMEOUT_MS);
 
-        CompletableFuture.runAsync(() -> {
+        CompletableFuture.runAsync(RequestEvidence.wrap(() -> {
+            RequestEvidence.worker();
             sseActiveSessions.incrementAndGet();
             try {
                 logger.info("收到 AI 智能运维请求 - 启动多 Agent 协作流程");
@@ -393,7 +745,7 @@ public class ChatController {
                 emitter.completeWithError(e);
                 sseActiveSessions.decrementAndGet();
             }
-        }, sseExecutor);
+        }), sseExecutor);
 
         return emitter;
     }

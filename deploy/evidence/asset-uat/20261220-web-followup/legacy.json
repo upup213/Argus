@@ -1,0 +1,261 @@
+{
+  "sha256": "79781842d0cedd8ce56ee4170e319ec4d5af8d2423e83d5d567a7d6f3d4c7e2f",
+  "total": 26,
+  "cases": [
+    {
+      "id": "chat-consult",
+      "route": "CONSULT",
+      "path": "/api/chat",
+      "calls": 0,
+      "model": 0,
+      "reply": "Redis 内存（redis-runbook，版本 1，分片 0）\nRedis 内存满了怎么排查？ lab-manual-marker",
+      "terminal": "argus_request_evidence trace_id=chat-consult path=/api/chat route=CONSULT http_status=200 outcome=COMPLETE async_worker=false model=0 planner=0 executor=0 prometheus=0 loki=0"
+    },
+    {
+      "id": "chat-asset",
+      "route": "ASSET",
+      "path": "/api/chat",
+      "calls": 0,
+      "model": 0,
+      "reply": "lab / 缓存服务 / redis-1 部署在 redis-fixture-lab (host-1)，Prometheus job=redis-exporter instance=redis-uat-1，Loki 未绑定\nlab / 缓存服务 / redis-2 部署在 redis-fixture-lab (host-1)，Prometheus 未绑定，Loki 未绑定",
+      "terminal": "argus_request_evidence trace_id=chat-asset path=/api/chat route=ASSET http_status=200 outcome=COMPLETE async_worker=false model=0 planner=0 executor=0 prometheus=0 loki=0"
+    },
+    {
+      "id": "chat-live",
+      "route": "INVESTIGATE",
+      "path": "/api/chat",
+      "calls": 1,
+      "model": 0,
+      "reply": "lab / 缓存服务 / redis-1 最近 10 分钟的 Prometheus 抓取状态：1/1 个样本抓取成功。抓取状态仅表示监控可达性。",
+      "terminal": "argus_request_evidence trace_id=chat-live path=/api/chat route=INVESTIGATE http_status=200 outcome=COMPLETE async_worker=false model=0 planner=0 executor=0 prometheus=1 loki=0"
+    },
+    {
+      "id": "chat-ambiguity",
+      "route": "CLARIFY",
+      "path": "/api/chat",
+      "calls": 0,
+      "model": 0,
+      "reply": "请指定部署：redis-1、redis-2",
+      "terminal": "argus_request_evidence trace_id=chat-ambiguity path=/api/chat route=CLARIFY http_status=200 outcome=COMPLETE async_worker=false model=0 planner=0 executor=0 prometheus=0 loki=0"
+    },
+    {
+      "id": "chat-missing-env",
+      "route": "CLARIFY",
+      "path": "/api/chat",
+      "calls": 0,
+      "model": 0,
+      "reply": "没有发起现场查询。若需要查询，请明确服务、环境和时间范围，例如：查 Redis 最近10分钟 环境=test。",
+      "terminal": "argus_request_evidence trace_id=chat-missing-env path=/api/chat route=CLARIFY http_status=200 outcome=COMPLETE async_worker=false model=0 planner=0 executor=0 prometheus=0 loki=0"
+    },
+    {
+      "id": "chat-negated",
+      "route": "CLARIFY",
+      "path": "/api/chat",
+      "calls": 0,
+      "model": 0,
+      "reply": "没有发起现场查询。若需要查询，请明确服务、环境和时间范围，例如：查 Redis 最近10分钟 环境=test。",
+      "terminal": "argus_request_evidence trace_id=chat-negated path=/api/chat route=CLARIFY http_status=200 outcome=COMPLETE async_worker=false model=0 planner=0 executor=0 prometheus=0 loki=0"
+    },
+    {
+      "id": "chat-denied-reader",
+      "route": "DENIED",
+      "path": "/api/chat",
+      "calls": 0,
+      "model": 0,
+      "reply": "没有该环境的现场查询权限。",
+      "terminal": "argus_request_evidence trace_id=chat-denied-reader path=/api/chat route=DENIED http_status=200 outcome=COMPLETE async_worker=false model=0 planner=0 executor=0 prometheus=0 loki=0"
+    },
+    {
+      "id": "chat-denied-env",
+      "route": "DENIED",
+      "path": "/api/chat",
+      "calls": 0,
+      "model": 0,
+      "reply": "没有该环境的现场查询权限。",
+      "terminal": "argus_request_evidence trace_id=chat-denied-env path=/api/chat route=DENIED http_status=200 outcome=COMPLETE async_worker=false model=0 planner=0 executor=0 prometheus=0 loki=0"
+    },
+    {
+      "id": "chat-denied-credentials",
+      "route": "DENIED",
+      "path": "/api/chat",
+      "calls": 0,
+      "model": 0,
+      "reply": "没有该环境的现场查询权限。",
+      "terminal": "argus_request_evidence trace_id=chat-denied-credentials path=/api/chat route=DENIED http_status=200 outcome=COMPLETE async_worker=false model=0 planner=0 executor=0 prometheus=0 loki=0"
+    },
+    {
+      "id": "chat-denied-manual",
+      "route": "DENIED",
+      "path": "/api/chat",
+      "calls": 0,
+      "model": 0,
+      "reply": "请检查手册环境权限。",
+      "terminal": "argus_request_evidence trace_id=chat-denied-manual path=/api/chat route=DENIED http_status=200 outcome=COMPLETE async_worker=false model=0 planner=0 executor=0 prometheus=0 loki=0"
+    },
+    {
+      "id": "chat-pronoun",
+      "route": "CLARIFY",
+      "path": "/api/chat",
+      "calls": 0,
+      "model": 0,
+      "reply": "没有发起现场查询。若需要查询，请明确服务、环境和时间范围，例如：查 Redis 最近10分钟 环境=test。",
+      "terminal": "argus_request_evidence trace_id=chat-pronoun path=/api/chat route=CLARIFY http_status=200 outcome=COMPLETE async_worker=false model=0 planner=0 executor=0 prometheus=0 loki=0"
+    },
+    {
+      "id": "chat-missing-binding",
+      "route": "CLARIFY",
+      "path": "/api/chat",
+      "calls": 0,
+      "model": 0,
+      "reply": "该部署未绑定 Prometheus。",
+      "terminal": "argus_request_evidence trace_id=chat-missing-binding path=/api/chat route=CLARIFY http_status=200 outcome=COMPLETE async_worker=false model=0 planner=0 executor=0 prometheus=0 loki=0"
+    },
+    {
+      "id": "chat-manual-command",
+      "route": "MANUAL",
+      "path": "/api/chat",
+      "calls": 0,
+      "model": 0,
+      "reply": "Redis 内存（redis-runbook，版本 1，分片 0）\nRedis 内存满了怎么排查？ lab-manual-marker",
+      "terminal": "argus_request_evidence trace_id=chat-manual-command path=/api/chat route=MANUAL http_status=200 outcome=COMPLETE async_worker=false model=0 planner=0 executor=0 prometheus=0 loki=0"
+    },
+    {
+      "id": "sse-consult",
+      "route": "CONSULT",
+      "path": "/api/chat_stream",
+      "calls": 0,
+      "model": 0,
+      "reply": "Redis 内存（redis-runbook，版本 1，分片 0）\nRedis 内存满了怎么排查？ lab-manual-marker",
+      "terminal": "argus_request_evidence trace_id=sse-consult path=/api/chat_stream route=CONSULT http_status=200 outcome=COMPLETE async_worker=true model=0 planner=0 executor=0 prometheus=0 loki=0"
+    },
+    {
+      "id": "sse-asset",
+      "route": "ASSET",
+      "path": "/api/chat_stream",
+      "calls": 0,
+      "model": 0,
+      "reply": "lab / 缓存服务 / redis-1 部署在 redis-fixture-lab (host-1)，Prometheus job=redis-exporter instance=redis-uat-1，Loki 未绑定\nlab / 缓存服务 / redis-2 部署在 redis-fixture-lab (host-1)，Prometheus 未绑定，Loki 未绑定",
+      "terminal": "argus_request_evidence trace_id=sse-asset path=/api/chat_stream route=ASSET http_status=200 outcome=COMPLETE async_worker=true model=0 planner=0 executor=0 prometheus=0 loki=0"
+    },
+    {
+      "id": "sse-live",
+      "route": "INVESTIGATE",
+      "path": "/api/chat_stream",
+      "calls": 1,
+      "model": 0,
+      "reply": "lab / 缓存服务 / redis-1 最近 10 分钟的 Prometheus 抓取状态：1/1 个样本抓取成功。抓取状态仅表示监控可达性。",
+      "terminal": "argus_request_evidence trace_id=sse-live path=/api/chat_stream route=INVESTIGATE http_status=200 outcome=COMPLETE async_worker=true model=0 planner=0 executor=0 prometheus=1 loki=0"
+    },
+    {
+      "id": "sse-ambiguity",
+      "route": "CLARIFY",
+      "path": "/api/chat_stream",
+      "calls": 0,
+      "model": 0,
+      "reply": "请指定部署：redis-1、redis-2",
+      "terminal": "argus_request_evidence trace_id=sse-ambiguity path=/api/chat_stream route=CLARIFY http_status=200 outcome=COMPLETE async_worker=true model=0 planner=0 executor=0 prometheus=0 loki=0"
+    },
+    {
+      "id": "sse-missing-env",
+      "route": "CLARIFY",
+      "path": "/api/chat_stream",
+      "calls": 0,
+      "model": 0,
+      "reply": "没有发起现场查询。若需要查询，请明确服务、环境和时间范围，例如：查 Redis 最近10分钟 环境=test。",
+      "terminal": "argus_request_evidence trace_id=sse-missing-env path=/api/chat_stream route=CLARIFY http_status=200 outcome=COMPLETE async_worker=true model=0 planner=0 executor=0 prometheus=0 loki=0"
+    },
+    {
+      "id": "sse-negated",
+      "route": "CLARIFY",
+      "path": "/api/chat_stream",
+      "calls": 0,
+      "model": 0,
+      "reply": "没有发起现场查询。若需要查询，请明确服务、环境和时间范围，例如：查 Redis 最近10分钟 环境=test。",
+      "terminal": "argus_request_evidence trace_id=sse-negated path=/api/chat_stream route=CLARIFY http_status=200 outcome=COMPLETE async_worker=true model=0 planner=0 executor=0 prometheus=0 loki=0"
+    },
+    {
+      "id": "sse-denied-reader",
+      "route": "DENIED",
+      "path": "/api/chat_stream",
+      "calls": 0,
+      "model": 0,
+      "reply": "没有该环境的现场查询权限。",
+      "terminal": "argus_request_evidence trace_id=sse-denied-reader path=/api/chat_stream route=DENIED http_status=200 outcome=COMPLETE async_worker=true model=0 planner=0 executor=0 prometheus=0 loki=0"
+    },
+    {
+      "id": "sse-denied-env",
+      "route": "DENIED",
+      "path": "/api/chat_stream",
+      "calls": 0,
+      "model": 0,
+      "reply": "没有该环境的现场查询权限。",
+      "terminal": "argus_request_evidence trace_id=sse-denied-env path=/api/chat_stream route=DENIED http_status=200 outcome=COMPLETE async_worker=true model=0 planner=0 executor=0 prometheus=0 loki=0"
+    },
+    {
+      "id": "sse-denied-credentials",
+      "route": "DENIED",
+      "path": "/api/chat_stream",
+      "calls": 0,
+      "model": 0,
+      "reply": "没有该环境的现场查询权限。",
+      "terminal": "argus_request_evidence trace_id=sse-denied-credentials path=/api/chat_stream route=DENIED http_status=200 outcome=COMPLETE async_worker=true model=0 planner=0 executor=0 prometheus=0 loki=0"
+    },
+    {
+      "id": "sse-denied-manual",
+      "route": "DENIED",
+      "path": "/api/chat_stream",
+      "calls": 0,
+      "model": 0,
+      "reply": "请检查手册环境权限。",
+      "terminal": "argus_request_evidence trace_id=sse-denied-manual path=/api/chat_stream route=DENIED http_status=200 outcome=COMPLETE async_worker=true model=0 planner=0 executor=0 prometheus=0 loki=0"
+    },
+    {
+      "id": "sse-pronoun",
+      "route": "CLARIFY",
+      "path": "/api/chat_stream",
+      "calls": 0,
+      "model": 0,
+      "reply": "没有发起现场查询。若需要查询，请明确服务、环境和时间范围，例如：查 Redis 最近10分钟 环境=test。",
+      "terminal": "argus_request_evidence trace_id=sse-pronoun path=/api/chat_stream route=CLARIFY http_status=200 outcome=COMPLETE async_worker=true model=0 planner=0 executor=0 prometheus=0 loki=0"
+    },
+    {
+      "id": "sse-missing-binding",
+      "route": "CLARIFY",
+      "path": "/api/chat_stream",
+      "calls": 0,
+      "model": 0,
+      "reply": "该部署未绑定 Prometheus。",
+      "terminal": "argus_request_evidence trace_id=sse-missing-binding path=/api/chat_stream route=CLARIFY http_status=200 outcome=COMPLETE async_worker=true model=0 planner=0 executor=0 prometheus=0 loki=0"
+    },
+    {
+      "id": "sse-manual-command",
+      "route": "MANUAL",
+      "path": "/api/chat_stream",
+      "calls": 0,
+      "model": 0,
+      "reply": "Redis 内存（redis-runbook，版本 1，分片 0）\nRedis 内存满了怎么排查？ lab-manual-marker",
+      "terminal": "argus_request_evidence trace_id=sse-manual-command path=/api/chat_stream route=MANUAL http_status=200 outcome=COMPLETE async_worker=true model=0 planner=0 executor=0 prometheus=0 loki=0"
+    }
+  ],
+  "prometheus": [
+    {
+      "end": "2026-12-20T08:37:51.606Z",
+      "query": "up{job=\"redis-exporter\",instance=\"redis-uat-1\",argus_env=\"lab\"}",
+      "start": "2026-12-20T08:27:51.606Z",
+      "step": 15
+    },
+    {
+      "end": "2026-12-20T08:37:53.533Z",
+      "query": "up{job=\"redis-exporter\",instance=\"redis-uat-1\",argus_env=\"lab\"}",
+      "start": "2026-12-20T08:27:53.533Z",
+      "step": 15
+    }
+  ],
+  "controlEnvironments": [
+    "lab",
+    "shadow"
+  ],
+  "noPublishedPorts": true,
+  "semantic": false,
+  "cleanup": "complete"
+}

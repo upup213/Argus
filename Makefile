@@ -4,7 +4,7 @@
 # 配置变量
 SERVER_URL = http://localhost:9900
 UPLOAD_API = $(SERVER_URL)/api/upload
-DOCS_DIR = aiops-docs
+DOCS_DIR = deploy/runbooks
 HEALTH_CHECK_API = $(SERVER_URL)/milvus/health
 DOCKER_COMPOSE_FILE = vector-database.yml
 MILVUS_CONTAINER = milvus-standalone
@@ -30,7 +30,7 @@ help:
 	@echo "  $(YELLOW)make stop$(NC)    - 停止 Spring Boot 服务"
 	@echo "  $(YELLOW)make restart$(NC) - 重启 Spring Boot 服务"
 	@echo "  $(YELLOW)make check$(NC)   - 检查服务器是否运行"
-	@echo "  $(YELLOW)make upload$(NC)  - 上传 aiops-docs 目录下的所有文档"
+	@echo "  $(YELLOW)make upload$(NC)  - 上传 deploy/runbooks 目录下的所有文档"
 	@echo "  $(YELLOW)make clean$(NC)   - 清理临时文件"
 	@echo "  $(YELLOW)make test$(NC)    - 运行单元测试（mvn test）"
 	@echo "  $(YELLOW)make ci$(NC)      - 运行 CI 门禁（build+test+覆盖率+密钥检查）"
@@ -69,7 +69,7 @@ init:
 # 启动 Spring Boot 服务（后台运行）
 start:
 	@echo "$(YELLOW)🚀 启动 Spring Boot 服务...$(NC)"
-	@if curl -s -f $(HEALTH_CHECK_API) > /dev/null 2>&1; then \
+	@if curl -s -f -H "X-API-Key: $$APP_API_KEY" $(HEALTH_CHECK_API) > /dev/null 2>&1; then \
 		echo "$(GREEN)✅ 服务已经在运行中 ($(SERVER_URL))$(NC)"; \
 	else \
 		echo "$(YELLOW)📦 正在启动服务（后台运行）...$(NC)"; \
@@ -86,7 +86,7 @@ wait:
 	@max_attempts=60; \
 	attempt=0; \
 	while [ $$attempt -lt $$max_attempts ]; do \
-		if curl -s -f $(HEALTH_CHECK_API) > /dev/null 2>&1; then \
+		if curl -s -f -H "X-API-Key: $$APP_API_KEY" $(HEALTH_CHECK_API) > /dev/null 2>&1; then \
 			echo "$(GREEN)✅ 服务器已就绪！($(SERVER_URL))$(NC)"; \
 			exit 0; \
 		fi; \
@@ -102,7 +102,7 @@ wait:
 # 检查服务器是否运行
 check:
 	@echo "$(YELLOW)🔍 检查服务器状态...$(NC)"
-	@if curl -s -f $(HEALTH_CHECK_API) > /dev/null 2>&1; then \
+	@if curl -s -f -H "X-API-Key: $$APP_API_KEY" $(HEALTH_CHECK_API) > /dev/null 2>&1; then \
 		echo "$(GREEN)✅ 服务器运行正常 ($(SERVER_URL))$(NC)"; \
 	else \
 		echo "$(RED)❌ 服务器未运行或无法连接！$(NC)"; \
@@ -125,7 +125,7 @@ upload:
 			count=$$((count + 1)); \
 			filename=$$(basename "$$file"); \
 			echo "$(YELLOW)  [$$count] 上传文件: $$filename$(NC)"; \
-			response=$$(curl -s -w "\n%{http_code}" -X POST $(UPLOAD_API) \
+			response=$$(curl -s -w "\n%{http_code}" -X POST $(UPLOAD_API) -H "X-API-Key: $$APP_API_KEY" \
 				-F "file=@$$file" \
 				-H "Accept: application/json"); \
 			http_code=$$(echo "$$response" | tail -n1); \
@@ -199,9 +199,9 @@ list-docs:
 # 测试单个文件上传
 test-upload:
 	@echo "$(YELLOW)🧪 测试上传单个文件...$(NC)"
-	@if [ -f "$(DOCS_DIR)/cpu_high_usage.md" ]; then \
-		curl -X POST $(UPLOAD_API) \
-			-F "file=@$(DOCS_DIR)/cpu_high_usage.md" \
+	@if [ -f "$(DOCS_DIR)/SeckillCpuHigh.md" ]; then \
+		curl -X POST $(UPLOAD_API) -H "X-API-Key: $$APP_API_KEY" \
+			-F "file=@$(DOCS_DIR)/SeckillCpuHigh.md" \
 			-H "Accept: application/json" | jq .; \
 	else \
 		echo "$(RED)测试文件不存在$(NC)"; \

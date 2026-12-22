@@ -1,0 +1,20 @@
+[
+  {
+    "time": "2026-12-18T09:57:16.756206572Z",
+    "kind": "argus_request_evidence",
+    "id": "alert-cfb02ae5-240a-495d-a1ac-24d3f3553528-1",
+    "fields": {
+      "path": "alert-analysis",
+      "route": "ALERT",
+      "http_status": "0",
+      "outcome": "RETURNED",
+      "async_worker": "false",
+      "model": "4",
+      "planner": "4",
+      "executor": "8",
+      "prometheus": "2",
+      "loki": "1"
+    },
+    "line": "argus_request_evidence trace_id=alert-cfb02ae5-240a-495d-a1ac-24d3f3553528-1 path=alert-analysis route=ALERT http_status=0 outcome=RETURNED async_worker=false model=4 planner=4 executor=8 prometheus=2 loki=1"
+  }
+]

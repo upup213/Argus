@@ -1,0 +1,1 @@
+{"status": "PASS", "commit": "df517b5fc666e863b66452b28242578f466b304c", "checks": ["reader denied", "draft invisible", "committed blob selected", "publication generation", "stale publication leaves active version in place", "outside path rejected", "provenance persisted for authorized editors", "invalid provenance leaves history unchanged"]}

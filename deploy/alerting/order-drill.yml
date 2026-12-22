@@ -1,0 +1,11 @@
+groups:
+  - name: order-drill
+    rules:
+      - alert: SeckillOrderDrill
+        expr: (sum by(job,instance)(rate(http_server_requests_seconds_count{job="seckill",uri="/api/orders/{orderNo}"}[1m]))) > 5
+        for: 10s
+        labels: {severity: warning, environment: standalone, drill: "true"}
+        annotations:
+          summary: "订单查询超过每秒 5 次，持续 10s"
+          metric: "ORDER_RPS"
+          observed: "{{ $value }}"

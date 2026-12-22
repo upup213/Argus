@@ -1,0 +1,26 @@
+{
+  "java": "17.0.16",
+  "command": "mvn -B clean verify",
+  "source_manifest_sha256": "861caf69522ed8a27a6d1572c11d79cc2c4a5cf7782bd3f1997822e4b031d162",
+  "jar_sha256": "0e457983f758da3632524187a2e4a80d7ca664af58fe469976e1f03135a8c201",
+  "instructions": {
+    "org.example.service": {
+      "covered": 3979,
+      "missed": 1618,
+      "ratio": 0.710917
+    },
+    "org.example.agent.tool": {
+      "covered": 2891,
+      "missed": 1043,
+      "ratio": 0.734875
+    }
+  },
+  "log": [
+    "[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.491 s -- in org.example.agent.tool.PrometheusAlertsHttpTest",
+    "[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.082 s -- in org.example.service.Bm25IndexServiceTest",
+    "[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.083 s -- in org.example.service.MilvusMigrationServiceTest",
+    "[WARNING] Tests run: 221, Failures: 0, Errors: 0, Skipped: 19",
+    "[INFO] All coverage checks have been met.",
+    "[INFO] BUILD SUCCESS"
+  ]
+}

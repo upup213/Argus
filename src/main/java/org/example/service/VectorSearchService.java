@@ -33,6 +33,9 @@ public class VectorSearchService {
     private VectorRepository vectorRepository;
 
     @Autowired
+    private UploadVersions uploadVersions;
+
+    @Autowired
     private VectorEmbeddingService embeddingService;
 
     @Autowired
@@ -63,12 +66,16 @@ public class VectorSearchService {
             // 2. 委托 VectorRepository 执行搜索（COSINE metric, nprobe from config）
             String paramsJson = "{\"nprobe\":" + nprobe + "}";
 
-            R<SearchResults> searchResponse = vectorRepository.search(
-                    milvusProperties.getCollectionName(),
-                    queryVector, topK,
-                    List.of("id", "content", "metadata"),
-                    paramsJson
-            );
+            var fields=List.of("id", "content", "metadata");
+            R<SearchResults> searchResponse;
+            if (uploadVersions!=null && uploadVersions.enabled()) {
+                try (var lease=uploadVersions.beginRead()) {
+                    searchResponse=vectorRepository.search(milvusProperties.getCollectionName(),queryVector,topK,
+                            fields,paramsJson,lease.visibility());
+                }
+            } else {
+                searchResponse=vectorRepository.search(milvusProperties.getCollectionName(),queryVector,topK,fields,paramsJson);
+            }
 
             if (searchResponse.getStatus() != 0) {
                 throw new RuntimeException("向量搜索失败: " + searchResponse.getMessage());

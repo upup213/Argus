@@ -1,0 +1,30 @@
+{
+  "documents": {
+    "db-pool": "数据库连接池耗尽时，检查 HikariCP 的 Pending、Active 和 Max。等待线程持续增加且活跃连接打满时，核对事务持有时间和连接归还。",
+    "db-lock": "数据库锁等待时，检查 PostgreSQL 的阻塞会话与等待事件。用 pg_blocking_pids 定位占锁事务，记录阻塞链、事务时长和业务影响。",
+    "redis-eviction": "Redis 内存淘汰增多时，查看 evicted_keys、used_memory 和 maxmemory。确认淘汰策略及热键分布，先区分过期删除和内存驱逐。",
+    "redis-latency": "Redis 读超时先查慢命令和网络延迟。核对 SLOWLOG、客户端 RTT 与连接数，区分服务端阻塞、网络抖动和连接池排队。",
+    "http-upstream": "网关返回 502 时，查看上游应用健康、反向代理错误日志和连接拒绝。确认目标端口监听以及网关和上游的路由是否一致。",
+    "http-throttle": "HTTP 429 表示请求被限流。核对限流计数、租户配额和 Retry-After 响应头，确认限流发生在网关还是应用。",
+    "jvm-gc": "JVM 垃圾回收暂停过长时，查看 GC pause、堆占用和分配速率。比较回收前后的老年代占用，排除短时流量波动。",
+    "alert-repeat": "同一告警重复投递时，检查告警指纹和开始时间，确认去重是否生效。恢复通知应关联到原事件并保留原报告。"
+  },
+  "queries": [
+    ["db-pool", "数据库连接池耗尽怎么查 HikariCP Pending", "术语"],
+    ["db-pool", "拿不到数据库连接，业务线程都在等", "改述"],
+    ["db-lock", "PostgreSQL 锁等待怎么查 pg_blocking_pids", "术语"],
+    ["db-lock", "哪笔交易占着资源不放，导致后面的写入卡住", "改述"],
+    ["redis-eviction", "Redis evicted_keys 增长，检查 maxmemory", "术语"],
+    ["redis-eviction", "缓存容量满了以后，键为什么被挤掉", "改述"],
+    ["redis-latency", "Redis 读超时，怎么查 SLOWLOG 和 RTT", "术语"],
+    ["redis-latency", "访问缓存时响应很慢，怎么区分是链路还是命令执行慢", "改述"],
+    ["http-upstream", "网关 502，上游健康和连接拒绝怎么查", "术语"],
+    ["http-upstream", "代理找不到后端，先看应用是不是没有监听", "改述"],
+    ["http-throttle", "HTTP 429 和 Retry-After 是什么", "术语"],
+    ["http-throttle", "客户端请求太频繁被拒绝，多久才能重试", "改述"],
+    ["jvm-gc", "JVM GC pause 和老年代占用怎么查", "术语"],
+    ["jvm-gc", "进程隔一会停顿一下，怀疑在清理堆内对象", "改述"],
+    ["alert-repeat", "告警指纹去重与恢复通知如何关联原事件", "术语"],
+    ["alert-repeat", "同一个问题发了两遍，恢复时怎么找到第一次的记录", "改述"]
+  ]
+}

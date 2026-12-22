@@ -1,0 +1,16 @@
+{
+  "sha256": "879b7d91eb2489a5471f8269289884a02fdd04e6def220e43db74acd1df55811",
+  "cases": [
+    {
+      "path": "/api/chat",
+      "topic": "PostgreSQL 16 锁等待",
+      "source": "unavailable with local fallback"
+    },
+    {
+      "path": "/api/chat_stream",
+      "topic": "PostgreSQL 16 锁等待",
+      "source": "unavailable with local fallback"
+    }
+  ],
+  "cleaned": true
+}

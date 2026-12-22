@@ -1,0 +1,18 @@
+[
+  {
+    "environment": "local-isolated",
+    "result": "PASS",
+    "evidence": "summary.md",
+    "id": "CODE-03",
+    "detail": "all assertions passed",
+    "time": "2026-12-18T11:03:43.629803500Z"
+  },
+  {
+    "environment": "local-isolated",
+    "result": "PASS",
+    "evidence": "request-evidence.log",
+    "id": "CODE-04",
+    "detail": "all assertions passed",
+    "time": "2026-12-18T11:03:43.791641Z"
+  }
+]

@@ -1,0 +1,49 @@
+traceId=fa023bbf-d057-476e-8bb2-34b6221da74d {"alert_name": "SeckillPoolWaiting", "status": "resolved", "analysis_status": "succeeded", "drill": "true", "starts_at": "2026-12-17T09:19:54.803+00:00", "ends_at": "2026-12-17T09:20:34.803+00:00"}
+2026-12-17T17:19:56.903+08:00 #241 attempt=0 round=0 webhook/firing 0ms
+2026-12-17T17:19:57.051+08:00 #242 attempt=1 round=0 dispatch/claimed 0ms
+2026-12-17T17:19:57.055+08:00 #243 attempt=1 round=0 analysis/start 0ms investigate=true
+2026-12-17T17:19:57.066+08:00 #244 attempt=1 round=0 supervisor/start 0ms supervisor
+2026-12-17T17:19:57.180+08:00 #245 attempt=0 round=0 db-locks/OK 272ms [{"kind":"MDL","object":"seckill_order","thread":60,"count":30,"millis":0}]
+2026-12-17T17:19:57.284+08:00 #246 attempt=0 round=0 db-tx/OK 101ms [{"kind":"TX","object":"","thread":55,"count":1,"millis":43420}]
+2026-12-17T17:19:57.385+08:00 #247 attempt=0 round=0 db-slow/OK 99ms [{"kind":"SLOW","object":"","thread":15,"count":1,"millis":1000}]
+2026-12-17T17:19:57.581+08:00 #248 attempt=1 round=0 routing/invoke 0ms
+2026-12-17T17:19:57.716+08:00 #249 attempt=1 round=0 routing/planner_agent 0ms
+2026-12-17T17:19:57.740+08:00 #250 attempt=1 round=0 planner/start 0ms
+2026-12-17T17:19:57.750+08:00 #251 attempt=1 round=0 planner/EXECUTE 10ms
+2026-12-17T17:19:57.764+08:00 #252 attempt=1 round=1 routing/executor_agent 0ms
+2026-12-17T17:19:57.851+08:00 #253 attempt=1 round=1 executor/start 0ms queryMetricRange
+2026-12-17T17:19:57.909+08:00 #254 attempt=1 round=1 executor/OK 57ms queryMetricRange metric=PENDING samples=6 min=0.0 max=34.0 last=34.0
+2026-12-17T17:19:58.703+08:00 feishu/enqueued firing
+2026-12-17T17:19:59.273+08:00 #255 attempt=1 round=1 routing/planner_agent 0ms
+2026-12-17T17:19:59.283+08:00 #256 attempt=1 round=1 planner/start 0ms
+2026-12-17T17:19:59.286+08:00 #257 attempt=1 round=1 planner/EXECUTE 3ms
+2026-12-17T17:19:59.294+08:00 #258 attempt=1 round=2 routing/executor_agent 0ms
+2026-12-17T17:19:59.306+08:00 #259 attempt=1 round=2 executor/start 0ms queryMetricRange
+2026-12-17T17:19:59.311+08:00 #260 attempt=1 round=2 executor/OK 5ms queryMetricRange metric=ACTIVE samples=6 min=0.0 max=30.0 last=30.0
+2026-12-17T17:19:59.797+08:00 feishu/sent firing attempts=1
+2026-12-17T17:20:00.454+08:00 #261 attempt=1 round=2 routing/planner_agent 0ms
+2026-12-17T17:20:00.462+08:00 #262 attempt=1 round=2 planner/start 0ms
+2026-12-17T17:20:00.465+08:00 #263 attempt=1 round=2 planner/EXECUTE 2ms
+2026-12-17T17:20:00.472+08:00 #264 attempt=1 round=3 routing/executor_agent 0ms
+2026-12-17T17:20:00.483+08:00 #265 attempt=1 round=3 executor/start 0ms queryMetricRange
+2026-12-17T17:20:00.488+08:00 #266 attempt=1 round=3 executor/OK 4ms queryMetricRange metric=MAX_POOL samples=6 min=30.0 max=30.0 last=30.0
+2026-12-17T17:20:01.619+08:00 #267 attempt=1 round=3 routing/planner_agent 0ms
+2026-12-17T17:20:01.628+08:00 #268 attempt=1 round=3 planner/start 0ms
+2026-12-17T17:20:01.633+08:00 #269 attempt=1 round=3 planner/EXECUTE 4ms
+2026-12-17T17:20:01.640+08:00 #270 attempt=1 round=4 routing/executor_agent 0ms
+2026-12-17T17:20:01.652+08:00 #271 attempt=1 round=4 executor/start 0ms queryLogs
+2026-12-17T17:20:01.686+08:00 #272 attempt=1 round=4 executor/OK 34ms queryLogs rows=12 HIKARI_TIMEOUT
+2026-12-17T17:20:02.707+08:00 #273 attempt=1 round=4 routing/planner_agent 0ms
+2026-12-17T17:20:02.714+08:00 #274 attempt=1 round=4 planner/start 0ms
+2026-12-17T17:20:02.715+08:00 #275 attempt=1 round=4 planner/evidence-only 1ms bounded-evidence
+2026-12-17T17:20:02.721+08:00 #276 attempt=1 round=4 routing/FINISH 0ms
+2026-12-17T17:20:02.727+08:00 #277 attempt=1 round=4 routing/report 0ms calls=4
+2026-12-17T17:20:02.735+08:00 #278 attempt=1 round=0 memory/ok 4ms cases=0
+2026-12-17T17:20:02.736+08:00 #279 attempt=1 round=0 supervisor/valid 5670ms
+2026-12-17T17:20:02.739+08:00 #280 attempt=1 round=0 persist/saved 1ms
+2026-12-17T17:20:02.740+08:00 #281 attempt=1 round=0 analysis/success 5685ms
+2026-12-17T17:20:03.800+08:00 feishu/enqueued analysis
+2026-12-17T17:20:04.391+08:00 feishu/sent analysis attempts=1
+2026-12-17T17:20:36.819+08:00 #282 attempt=0 round=0 webhook/resolved 0ms
+2026-12-17T17:20:38.410+08:00 feishu/enqueued resolved
+2026-12-17T17:20:39.021+08:00 feishu/sent resolved attempts=1

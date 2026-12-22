@@ -6,6 +6,7 @@ import com.alibaba.cloud.ai.graph.agent.interceptor.ToolCallResponse;
 import com.alibaba.cloud.ai.graph.agent.interceptor.ToolInterceptor;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.slf4j.Logger;
+import org.example.common.RequestEvidence;
 import org.slf4j.LoggerFactory;
 
 import java.util.LinkedHashMap;
@@ -29,6 +30,7 @@ public class PlanEnforcementInterceptor extends ToolInterceptor {
 
     static final long DEFAULT_TOOL_TIMEOUT_MILLIS = 5_000L;
 
+    private final RequestEvidence evidence = RequestEvidence.capture();
     private final AiOpsExecutionContext context;
     private final AiOpsPlanValidator validator;
     private final ObjectMapper objectMapper;
@@ -61,6 +63,87 @@ public class PlanEnforcementInterceptor extends ToolInterceptor {
 
     @Override
     public ToolCallResponse interceptToolCall(ToolCallRequest request, ToolCallHandler handler) {
+        long start = System.nanoTime();
+        String tool = request.getToolName();
+        context.trace("executor", "start", 0, tool);
+        try {
+            ToolCallResponse response = execute(request, handler);
+            String outcome = context.lastToolExecution().map(AiOpsToolExecution::status).orElse("NO_RESULT");
+            String detail = tool;
+            try {
+                var data = objectMapper.readTree(response.getResult());
+                if (data.has("status") && data.path("status").asText().matches("[A-Z_0-9]{1,32}"))
+                    outcome = data.path("status").asText();
+                if (context.deploymentScoped() && DeploymentAlertTool.NAME.equals(tool)) {
+                    context.deploymentObservation(outcome, data);
+                    int count = data.path("sampleCount").asInt(-1);
+                    long successful = data.path("successful").asLong(-1);
+                    if ("OK".equals(outcome) && count > 0 && successful >= 0 && successful <= count)
+                        detail += " successful=" + successful + " samples=" + count;
+                }
+                if ("queryPrometheusAlerts".equals(tool) && data.path("success").asBoolean() &&
+                        data.path("alerts").isArray()) {
+                    outcome = data.path("alerts").isEmpty() ? "EMPTY" : "OK";
+                }
+                if ("queryInternalDocs".equals(tool)) detail+=" ref="+data.path("ref").asText("none");
+                if (org.example.alert.IncidentRecallTool.NAME.equals(tool)) {
+                    context.recalled(data);
+                    detail += " cases=" + data.path("cases").size();
+                }
+                if (data.has("samples")) {
+                    String metric = objectMapper.readTree(request.getArguments()).path("metric").asText();
+                    if (metric.matches("[A-Z0-9_]{1,48}")) detail += " metric=" + metric;
+                    var points = data.path("samples");
+                    var stats = new java.util.DoubleSummaryStatistics();
+                    points.forEach(point -> stats.accept(point.path("value").asDouble()));
+                    if ("OK".equals(outcome) || "EMPTY".equals(outcome) || "NO_FINITE_DATA".equals(outcome))
+                        context.sampled(metric,stats.getMin());
+                    detail += " samples=" + points.size();
+                    if (!points.isEmpty()) detail += " min=" + stats.getMin() + " max=" + stats.getMax()
+                            + " last=" + points.get(points.size()-1).path("value").asDouble();
+                }
+                if (data.path("rows").isArray()) {
+                    detail += " liveRows=" + data.path("rows").size();
+                    var row = data.path("rows").path(0);
+                    if ("OK".equals(outcome) && row.path("kind").asText().matches("MDL|INNODB|TX|SLOW"))
+                        detail += " kind="+row.path("kind").asText()+" thread="+row.path("thread").asLong()
+                                +" count="+row.path("count").asLong()+" millis="+row.path("millis").asLong();
+                }
+                if ("inspectLogFile".equals(tool)) {
+                    context.trace("log-query","size",0,"summaryChars="+response.getResult().length());
+                    String op=objectMapper.readTree(request.getArguments()).path("operation").asText();
+                    String summary=data.path("summary").asText("");
+                    if (LogWorkspace.OPERATIONS.contains(op) && summary.matches("[A-Za-z0-9,= ]{0,384}"))
+                        detail+=" operation="+op+" "+summary;
+                }
+                if (data.has("sampleRows")) {
+                    detail+=" rows="+data.path("sampleRows").asInt();
+                    if (data.path("truncated").asBoolean()) detail+=" truncated=true";
+                    if (data.path("timeout").asBoolean()) detail+=" HIKARI_TIMEOUT";
+                }
+                if (data.has("entries")) {
+                    detail += " rows=" + data.path("entries").size();
+                    if ("OK".equals(outcome) && (tool.startsWith("queryLog") || tool.equals("queryErrorLogs"))) {
+                        for (var entry : data.path("entries")) {
+                            String message = entry.path("message").asText("");
+                            context.captureExceptionTypes(message);
+                            if (message.contains("SQLTransientConnectionException") && message.contains("Connection is not available")
+                                    && message.contains("timed out") && !detail.endsWith(" HIKARI_TIMEOUT"))
+                                detail += " HIKARI_TIMEOUT";
+                        }
+                    }
+                }
+            } catch (Exception ignored) { /* Plain text tools have no structured status. */ }
+            if (!"queryInternalDocs".equals(tool) && !org.example.alert.IncidentRecallTool.NAME.equals(tool)) context.observe(tool, outcome, outcome + " " + detail);
+            context.trace("executor", outcome, start, detail);
+            return response;
+        } catch (RuntimeException e) {
+            context.trace("executor", "failed", start, e.getClass().getSimpleName());
+            throw e;
+        }
+    }
+
+    private ToolCallResponse execute(ToolCallRequest request, ToolCallHandler handler) {
         if (context.isTerminated()) {
             return ToolCallResponse.of(request.getToolCallId(), request.getToolName(),
                     terminatedPayload(request.getToolName(),
@@ -77,6 +160,29 @@ public class PlanEnforcementInterceptor extends ToolInterceptor {
         // 闸 2 前置：执行前校验计划
         AiOpsPlanValidation validation = validator.validate(
                 context.plan().orElse(null), request.getToolName(), request.getArguments());
+        if (validation.valid() && context.deploymentScoped()) {
+            try {
+                if (!context.permitsDeploymentTool(request.getToolName(), objectMapper.readTree(request.getArguments())))
+                    validation = AiOpsPlanValidation.mismatch(Map.of(), Map.of(), "outside deployment alert scope");
+            } catch (Exception invalid) {
+                validation = AiOpsPlanValidation.mismatch(Map.of(), Map.of(), "invalid arguments");
+            }
+        } else if (validation.valid() && !context.scope().isEmpty()) {
+            try {
+                var args = objectMapper.readTree(request.getArguments());
+                boolean metric = "queryMetricRange".equals(request.getToolName());
+                boolean scopedLogs = context.scope().containsKey("businessTraceId");
+                boolean logs = scopedLogs ? "queryLogsByTraceId".equals(request.getToolName())
+                        : java.util.Set.of("queryLogs", "queryErrorLogs").contains(request.getToolName());
+                if (!context.allowedRecall(request.getToolName(),args) && !context.allowedDocs(request.getToolName(),args) && !context.allowedInspection(request.getToolName(),args) && !context.allowedDatabaseCall(request.getToolName(),args) && (!(metric || logs) || context.scope().entrySet().stream()
+                        .filter(e -> !metric || !e.getKey().equals("businessTraceId"))
+                        .anyMatch(e -> !e.getValue().equals(args.path(e.getKey()).asText())))) {
+                    validation = AiOpsPlanValidation.mismatch(Map.of(), Map.of(), "outside alert scope");
+                }
+            } catch (Exception invalid) {
+                validation = AiOpsPlanValidation.mismatch(Map.of(), Map.of(), "invalid arguments");
+            }
+        }
         if (!validation.valid()) {
             int count = context.recordPlanMismatch();
             String payload = mismatchPayload(request.getToolName(),
@@ -99,14 +205,21 @@ public class PlanEnforcementInterceptor extends ToolInterceptor {
             String payload = duplicatePayload(request);
             context.recordToolExecution(new AiOpsToolExecution(request.getToolName(),
                     request.getArguments(), payload, AiOpsToolExecution.STATUS_DUPLICATE));
-            logger.warn("拒绝重复工具调用: {} {}", request.getToolName(), request.getArguments());
+            logger.warn("拒绝重复工具调用: {}", request.getToolName());
             return ToolCallResponse.of(request.getToolCallId(), request.getToolName(), payload);
         }
 
         // 闸 2：单次工具超时 5s，超时记 degraded 并交回 Planner
-        Future<ToolCallResponse> future = toolExecutor.submit(() -> handler.call(request));
+        Future<ToolCallResponse> future = toolExecutor.submit(() -> RequestEvidence.within(evidence, () -> handler.call(request)));
         try {
             ToolCallResponse response = future.get(toolTimeoutMillis, TimeUnit.MILLISECONDS);
+            if (context.automatic() && "queryInternalDocs".equals(request.getToolName())) {
+                response = ToolCallResponse.of(request.getToolCallId(),request.getToolName(),compactGuide(response.getResult()));
+            }
+            if (context.workspace()!=null && (request.getToolName().startsWith("queryLog")
+                    || request.getToolName().equals("queryErrorLogs"))) {
+                response = ToolCallResponse.of(request.getToolCallId(),request.getToolName(),compactLogs(response.getResult()));
+            }
             context.recordToolExecution(new AiOpsToolExecution(request.getToolName(),
                     request.getArguments(), response.getResult(), AiOpsToolExecution.STATUS_SUCCESS));
             return response;
@@ -127,6 +240,65 @@ public class PlanEnforcementInterceptor extends ToolInterceptor {
                 throw runtimeException;
             }
             throw new IllegalStateException("工具调用失败: " + request.getToolName(), cause);
+        }
+    }
+
+    // Compact before both the execution ledger and ReactAgent receive the result.
+    String compactGuide(String payload) {
+        try {
+            var results = objectMapper.readTree(payload);
+            if (results.isTextual()) results = objectMapper.readTree(results.asText());
+            if (results.isArray()) {
+                String bestRef = "";
+                String bestText = "";
+                for (var row : results) {
+                    String ref = row.path("ref").asText("");
+                    String text = row.path("content").asText("").strip();
+                    if (!ref.matches("[A-Za-z0-9_-]{1,128}[.]md#[0-9]+") || !text.startsWith("Runbook ")) continue;
+                    boolean exact = text.startsWith("Runbook " + context.alertName() + " ");
+                    if (!exact && (!bestRef.isEmpty() || !context.matchesMetric(text))) continue;
+                    bestRef = ref;
+                    bestText = text.substring(0, Math.min(text.length(),600));
+                    if (exact) break;
+                }
+                if (!bestRef.isEmpty()) {
+                    context.guidance(bestText);
+                    return objectMapper.createObjectNode().put("status","OK").put("ref",bestRef).toString();
+                }
+            }
+            if (results.isArray() || "no_results".equals(results.path("status").asText()))
+                return "{\"status\":\"EMPTY\"}";
+        } catch (Exception ignored) {
+            // Never pass retrieval errors or raw metadata into the model.
+        }
+        return "{\"status\":\"UNAVAILABLE\"}";
+    }
+
+    String compactLogs(String payload) {
+        try {
+            var data = objectMapper.readTree(payload);
+            var rows = data.path("entries");
+            String status = data.path("status").asText();
+            if (!rows.isArray() || !status.matches("[A-Z_]{1,32}")) throw new IllegalArgumentException();
+            boolean timeout = false;
+            for (var row: rows) {
+                String message = row.path("message").asText("");
+                context.captureExceptionTypes(message);
+                timeout |= message.contains("SQLTransientConnectionException")
+                        && message.contains("Connection is not available") && message.contains("timed out");
+            }
+            String storage = rows.isEmpty() ? "SKIPPED" : context.workspace().store(rows);
+            boolean partial = data.path("truncated").asBoolean();
+            context.logSample(timeout && rows.size() <= 12);
+            context.trace("log-window",!status.matches("OK|EMPTY") ? status : partial ? "PARTIAL" : "COMPLETE",0,
+                    "pages="+data.path("pages").asInt()+" rows="+rows.size());
+            String result = objectMapper.createObjectNode().put("status",status).put("sampleRows",rows.size())
+                    .put("timeout",timeout).put("workspace",storage).put("truncated",partial).toString();
+            context.trace("log-file",storage,0,"rows="+rows.size()+" rawChars="+payload.length()+" summaryChars="+result.length());
+            return result;
+        } catch (Exception invalid) {
+            context.trace("log-file","INVALID",0,"");
+            return "{\"status\":\"UNAVAILABLE\",\"sampleRows\":0}";
         }
     }
 

@@ -1,0 +1,34 @@
+[
+  {
+    "environment": "local-isolated",
+    "time": "2026-12-18T08:23:52.447184300Z",
+    "detail": "all assertions passed",
+    "id": "IMP-01",
+    "evidence": "requests.jsonl",
+    "result": "PASS"
+  },
+  {
+    "environment": "local-isolated",
+    "time": "2026-12-18T08:23:52.516249100Z",
+    "detail": "all assertions passed",
+    "id": "IMP-02",
+    "evidence": "requests.jsonl",
+    "result": "PASS"
+  },
+  {
+    "environment": "local-isolated",
+    "time": "2026-12-18T08:23:52.540043300Z",
+    "detail": "all assertions passed",
+    "id": "IMP-03",
+    "evidence": "requests.jsonl",
+    "result": "PASS"
+  },
+  {
+    "environment": "local-isolated",
+    "time": "2026-12-18T08:23:52.556288200Z",
+    "detail": "all assertions passed",
+    "id": "IMP-04",
+    "evidence": "requests.jsonl",
+    "result": "PASS"
+  }
+]

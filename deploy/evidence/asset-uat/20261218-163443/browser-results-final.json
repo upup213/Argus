@@ -1,0 +1,78 @@
+{
+  "browser_version": "158.0.8127.108",
+  "passed_steps": [
+    "stale-and-repeat-review"
+  ],
+  "requests": [
+    {
+      "path": "/assets-admin.html",
+      "query": "",
+      "status": 200,
+      "method": "GET",
+      "request_id": "joint-ui-37bd8d4faafa44e5906a7140b24203d9"
+    },
+    {
+      "path": "/api/assets",
+      "query": "env=joint",
+      "status": 200,
+      "method": "GET",
+      "request_id": "joint-ui-da0fbf4c67fd4a52a96489d5b2d551d1"
+    },
+    {
+      "path": "/api/assets/candidates",
+      "query": "env=joint",
+      "status": 200,
+      "method": "POST",
+      "request_id": "joint-ui-cefdf91e5c63456dad767f1a0992cba5"
+    },
+    {
+      "path": "/api/assets",
+      "query": "env=joint&expected=12",
+      "status": 200,
+      "method": "PUT",
+      "request_id": "joint-ui-2ec785a112e748859ec41ac5880b516a"
+    },
+    {
+      "path": "/api/assets/candidates/a53bd6f9-db71-4f3d-b947-aafd747b202e/review",
+      "query": "env=joint&approve=true",
+      "status": 409,
+      "method": "POST",
+      "request_id": "joint-ui-5e4d2c80828a4a8386fc7de10eee0097"
+    },
+    {
+      "path": "/api/assets",
+      "query": "env=joint",
+      "status": 200,
+      "method": "GET",
+      "request_id": "joint-ui-9c4c26958cfb41f099be3d2445aa31fc"
+    },
+    {
+      "path": "/api/assets/candidates",
+      "query": "env=joint",
+      "status": 200,
+      "method": "GET",
+      "request_id": "joint-ui-982bdc4b0d6e46eeaa60dea5829762e6"
+    },
+    {
+      "path": "/api/assets/candidates/a53bd6f9-db71-4f3d-b947-aafd747b202e/review",
+      "query": "env=joint&approve=false",
+      "status": 200,
+      "method": "POST",
+      "request_id": "joint-ui-b3fbd106b49d4575b5c51911da486713"
+    },
+    {
+      "path": "/api/assets/candidates/a53bd6f9-db71-4f3d-b947-aafd747b202e/review",
+      "query": "env=joint&approve=true",
+      "status": 409,
+      "method": "POST",
+      "request_id": "joint-ui-f04eb7eb950b4421a213e2a5bec9cc5e"
+    },
+    {
+      "path": "/api/assets/imports/preview",
+      "query": "env=joint",
+      "status": 200,
+      "method": "POST",
+      "request_id": "joint-ui-726fd7e2786642cb9fcece8990d958ad"
+    }
+  ]
+}

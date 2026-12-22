@@ -1,0 +1,12 @@
+{
+  "status": "PASS",
+  "cases": [
+    "existing manuals: keyword available and vector reports missing index",
+    "partial backfill, stale-generation rejection, retry and unchanged published state",
+    "warmed caches on both instances reject superseded and withdrawn versions",
+    "index revision compatibility, same-version rebuild and rollback to historical manual"
+  ],
+  "candidateSha256": "9a0e6166ba25b59d1ee9c6664edb89c8aa9e8b9a8d7dd3f79b036ef49b94c328",
+  "modelSha256": "1b226e2802dbb772b5fc32a58f103ca1804ef7501331012de126ab22f67475ef",
+  "cleanupVerified": true
+}

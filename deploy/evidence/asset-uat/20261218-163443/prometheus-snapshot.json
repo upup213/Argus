@@ -1,0 +1,14 @@
+{
+  "status": "success",
+  "data": {
+    "activeTargets": [
+      {
+        "labels": {
+          "job": "seckill",
+          "instance": "seckill-01"
+        },
+        "health": "up"
+      }
+    ]
+  }
+}

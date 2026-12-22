@@ -19,6 +19,8 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.verifyNoInteractions;
+import static org.mockito.Mockito.inOrder;
 
 /**
  * Tests for VectorIndexService using pure Mockito (no real Milvus connection).
@@ -76,6 +78,23 @@ class VectorIndexServiceTest {
         assertThatThrownBy(() -> svc.indexSingleFile(file.toString()))
                 .isInstanceOf(RuntimeException.class)
                 .hasMessageContaining("embedding failed");
+        verifyNoInteractions(vectorRepository);
+    }
+
+    @Test
+    void preparesReplacementBeforeDeletingExistingChunks() throws Exception {
+        VectorIndexService service=createService();
+        Path file=Files.writeString(tempDir.resolve("update.txt"),"updated content");
+        var chunk=new DocumentChunk();
+        chunk.setContent("updated content");
+        when(chunkService.chunkDocument(anyString(), anyString())).thenReturn(List.of(chunk));
+        when(embeddingService.generateEmbeddings(List.of("updated content"))).thenReturn(List.of(List.of(1f)));
+        service.indexSingleFile(file.toString());
+        var order=inOrder(embeddingService,vectorRepository);
+        order.verify(embeddingService).generateEmbeddings(List.of("updated content"));
+        order.verify(vectorRepository).loadCollectionOnce("biz");
+        order.verify(vectorRepository).deleteBySource(file.toString(),"biz");
+        order.verify(vectorRepository).insertBatch(org.mockito.ArgumentMatchers.eq("biz"),any());
     }
 
     @Test

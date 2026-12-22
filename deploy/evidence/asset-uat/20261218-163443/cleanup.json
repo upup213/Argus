@@ -1,0 +1,9 @@
+{
+  "local_target_restored_sha256": "3B93ED195E5A0E4D87479F4DC998F7B289481A6667EF300884F4FF9B1766A6FC",
+  "isolated_local_data_retained": true,
+  "artifact_location": "C:\\Users\\86159\\AppData\\Local\\Temp\\argus-joint-20261218-163443\\joint-5.2.jar",
+  "remote_formal_change": false,
+  "build_52_sha256": "2964CF9F96F33EAB30199B95B62E480896C437E35E8F891593CEA7230C3A4F19",
+  "local_app_stopped": true,
+  "postgres_stopped": true
+}

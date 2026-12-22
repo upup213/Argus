@@ -1,0 +1,16 @@
+services:
+  loki:
+    image: grafana/loki:3.5.5
+    command: -config.file=/etc/loki/local-config.yaml -compactor.retention-enabled=true -compactor.delete-request-store=filesystem -compactor.working-directory=/loki/compactor -table-manager.retention-period=168h -reporting.enabled=false
+    volumes: [logs:/loki]
+    restart: unless-stopped
+  ingest:
+    image: nginx:alpine
+    depends_on: [loki]
+    ports: ["${INGEST_IP:?private IP required}:9443:9443"]
+    volumes:
+      - ./push.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./tls:/tls:ro
+    restart: unless-stopped
+volumes:
+  logs:

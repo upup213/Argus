@@ -1,0 +1,12 @@
+{
+  "sha256": "2f38d76d21e06526fddb471908015522bfaa2c2369e38fa1f2bb93c726cac0e6",
+  "cleaned": true,
+  "cases": [
+    "bound alert uses only current handoff",
+    "unbound alert receives no private manual",
+    "firing and recovery remain on the original event"
+  ],
+  "model": "synthetic",
+  "telemetry": "loopback fixture",
+  "postgres": "16"
+}

@@ -1,0 +1,19 @@
+{
+  "workspace": [
+    {
+      "Name": " D",
+      "Count": 2148
+    },
+    {
+      "Name": " M",
+      "Count": 37
+    },
+    {
+      "Name": "??",
+      "Count": 29
+    }
+  ],
+  "application_version": "1.0-SNAPSHOT",
+  "candidate_sha256": "03231B63AEEAC4E9714DDD5C7487B63A5C715621AE25A928D5CEB70B3429E2A8",
+  "head": "9b4b2d6804fbca1618627b3eb37e2d4ade8c0b75"
+}

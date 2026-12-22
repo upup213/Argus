@@ -1,0 +1,6 @@
+{
+  "status": "FAIL",
+  "diagnostic": "Traceback (most recent call last):\n  File \"/tmp/argus-kb07-e5ce6d11455d4fcdab4452a631363eb8/verify_manual_multi.py\", line 251, in <module>\n    main()\n  File \"/tmp/argus-kb07-e5ce6d11455d4fcdab4452a631363eb8/verify_manual_multi.py\", line 161, in main\n    assert actual.get(model) == model_sha, actual\nAssertionError: {'all-minilm:22m': '692629b6278dbb5874038a004782bf661d23d1fae05c1c551a3d70dc2e2fe092'}\n",
+  "productionBefore": "3b93ed195e5a0e4d87479f4dc998f7b289481a6667ef300884f4ff9b1766a6fc",
+  "productionAfter": "3b93ed195e5a0e4d87479f4dc998f7b289481a6667ef300884f4ff9b1766a6fc"
+}

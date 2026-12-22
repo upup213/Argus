@@ -1,0 +1,11 @@
+{
+  "sha256": "879b7d91eb2489a5471f8269289884a02fdd04e6def220e43db74acd1df55811",
+  "cases": [
+    "multipart upload, status and first publication",
+    "pending same-name upload leaves old version searchable",
+    "replacement container resumes task from the same named volume",
+    "cleanup removes retired attempt and preserves active content",
+    "second replacement retains completed status and new content"
+  ],
+  "cleaned": true
+}

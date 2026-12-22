@@ -8,7 +8,8 @@ RUN mvn -B package -DskipTests
 
 # ---- Run Stage ----
 FROM eclipse-temurin:17-jre
-RUN useradd -r -u 1001 argus
+RUN useradd -r -u 1001 argus \
+    && install -d -o argus -g argus /app/official-docs-snapshots /app/upload-versions
 USER argus
 WORKDIR /app
 COPY --from=build /build/target/*.jar app.jar

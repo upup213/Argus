@@ -2,13 +2,12 @@ package org.example.service;
 
 import com.alibaba.cloud.ai.dashscope.api.DashScopeApi;
 import com.alibaba.cloud.ai.dashscope.chat.DashScopeChatModel;
+import org.example.common.RequestEvidence;
+import com.alibaba.cloud.ai.graph.agent.interceptor.*;
 import com.alibaba.cloud.ai.dashscope.chat.DashScopeChatOptions;
 import com.alibaba.cloud.ai.graph.agent.ReactAgent;
 import com.alibaba.cloud.ai.graph.exception.GraphRunnerException;
 import org.example.agent.tool.DateTimeTools;
-import org.example.agent.tool.InternalDocsTools;
-import org.example.agent.tool.QueryLogsTools;
-import org.example.agent.tool.QueryMetricsTools;
 import org.example.common.session.SessionStore;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -23,7 +22,6 @@ import io.micrometer.core.instrument.Timer;
 import io.github.resilience4j.ratelimiter.annotation.RateLimiter;
 
 import java.util.List;
-import java.util.Map;
 
 /**
  * 聊天服务
@@ -35,16 +33,7 @@ public class ChatService {
     private static final Logger logger = LoggerFactory.getLogger(ChatService.class);
 
     @Autowired
-    private InternalDocsTools internalDocsTools;
-
-    @Autowired
     private DateTimeTools dateTimeTools;
-
-    @Autowired
-    private QueryMetricsTools queryMetricsTools;
-
-    @Autowired(required = false)  // Mock 模式下才注册，所以设置为 optional,真实环境通过mcp配置注入
-    private QueryLogsTools queryLogsTools;
 
     @Autowired(required = false)
     private ToolCallbackProvider tools;
@@ -97,13 +86,8 @@ public class ChatService {
     public String buildSystemPrompt(List<SessionStore.MessageEntry> history) {
         StringBuilder systemPromptBuilder = new StringBuilder();
         
-        // 基础系统提示
-        systemPromptBuilder.append("你是一个专业的智能助手，可以获取当前时间、查询天气信息、搜索内部文档知识库，以及查询 Prometheus 告警信息。\n");
-        systemPromptBuilder.append("当用户询问时间相关问题时，使用 getCurrentDateTime 工具。\n");
-        systemPromptBuilder.append("当用户需要查询公司内部文档、流程、最佳实践或技术指南时，使用 queryInternalDocs 工具。\n");
-        systemPromptBuilder.append("当用户需要查询 Prometheus 告警、监控指标或系统告警状态时，使用 queryPrometheusAlerts 工具。\n");
-        systemPromptBuilder.append("当用户需要查询腾讯云日志时，请调用腾讯云mcp服务查询,默认查询地域").append(QueryLogsTools.DEFAULT_REGION).append(",查询时间范围为近一个月。\n\n");
-        
+        systemPromptBuilder.append("你是一个通用助手。可以使用 getCurrentDateTime 查询时间。不要声称已读取内部资料、部署、监控或日志。\n");
+
         // 添加历史消息
         if (!history.isEmpty()) {
             systemPromptBuilder.append("--- 对话历史 ---\n");
@@ -124,22 +108,9 @@ public class ChatService {
         return systemPromptBuilder.toString();
     }
 
-    /**
-     * 动态构建方法工具数组（公共静态逻辑）
-     * 根据 cls.mock-enabled 决定是否包含 QueryLogsTools
-     */
-    public Object[] buildMethodToolsArray(
-            Object dateTimeTool,
-            Object internalDocsTool,
-            Object queryMetricsTool,
-            Object queryLogsTool) {
-        if (queryLogsTool != null) {
-            // Mock 模式：包含 QueryLogsTools
-            return new Object[]{dateTimeTool, internalDocsTool, queryMetricsTool, queryLogsTool};
-        } else {
-            // 真实模式：不包含 QueryLogsTools（由 MCP 提供日志查询功能）
-            return new Object[]{dateTimeTool, internalDocsTool, queryMetricsTool};
-        }
+    /** Legacy Supervisor tool registration. Web chat does not use this list. */
+    public Object[] buildMethodToolsArray(Object clock, Object documents, Object metrics, Object logs) {
+        return logs == null ? new Object[]{clock, documents, metrics} : new Object[]{clock, documents, metrics, logs};
     }
 
     /**
@@ -167,14 +138,35 @@ public class ChatService {
      * @return 配置好的 ReactAgent
      */
     public ReactAgent createReactAgent(DashScopeChatModel chatModel, String systemPrompt) {
-        return ReactAgent.builder()
+        var scope = RequestEvidence.capture();
+        var builder = ReactAgent.builder()
                 .name("intelligent_assistant")
-                .model(chatModel)
+                .model(RequestEvidence.observe(chatModel, RequestEvidence.Entry.MODEL))
                 .systemPrompt(systemPrompt)
-                .methodTools(buildMethodToolsArray(dateTimeTools, internalDocsTools, queryMetricsTools, queryLogsTools))
-                .tools(getToolCallbacks())
-                .build();
+                .methodTools(dateTimeTools);
+        builder.interceptors(new ToolInterceptor() {
+            @Override public String getName() { return "generalChatToolScope"; }
+            @Override public ToolCallResponse interceptToolCall(ToolCallRequest request, ToolCallHandler handler) {
+                if (!allowedGeneralChatTool(request.getToolName(), request.getArguments()))
+                    return ToolCallResponse.of(request.getToolCallId(), request.getToolName(), "{\"status\":\"DENIED\"}");
+                return RequestEvidence.invoke(scope, () -> handler.call(request));
+            }
+        });
+        return builder.build();
     }
+
+    static boolean allowedGeneralChatTool(String tool, String arguments) {
+        if (!"getCurrentDateTime".equals(tool) || arguments == null) return false;
+        try {
+            var value = CHAT_TOOL_JSON.readTree(arguments);
+            return value != null && value.isObject() && value.isEmpty();
+        } catch (com.fasterxml.jackson.core.JsonProcessingException invalid) {
+            return false;
+        }
+    }
+
+    private static final com.fasterxml.jackson.databind.ObjectMapper CHAT_TOOL_JSON =
+            new com.fasterxml.jackson.databind.ObjectMapper().enable(com.fasterxml.jackson.databind.DeserializationFeature.FAIL_ON_TRAILING_TOKENS);
 
     /**
      * 执行 ReactAgent 对话（非流式）

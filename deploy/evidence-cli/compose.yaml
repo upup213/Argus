@@ -1,0 +1,23 @@
+services:
+  app:
+    environment:
+      ARGUS_LOG_SOCKET: /ipc/log.sock
+    volumes:
+      - ./evidence-cli/ipc:/ipc:ro
+  log-cli:
+    image: argus-log-cli:1
+    command: python -IB /worker.py
+    network_mode: none
+    user: "65532:65532"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    pids_limit: 16
+    mem_limit: 96m
+    cpus: 0.5
+    restart: unless-stopped
+    tmpfs:
+      - /work:size=32m,mode=0700,uid=65532,gid=65532,noexec,nosuid,nodev
+    volumes:
+      - ./evidence-cli/worker.py:/worker.py:ro
+      - ./evidence-cli/ipc:/ipc

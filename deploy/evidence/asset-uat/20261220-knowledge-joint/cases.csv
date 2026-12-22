@@ -1,0 +1,24 @@
+﻿ID,套件,用例,结论,证据
+manual-01,托管手册,same-version cloud backfill is visible to the other instance,PASS,manual.json
+manual-02,托管手册,"cloud dual-instance version switch, withdrawal, citation and permissions",PASS,manual.json
+manual-03,托管手册,"chat and SSE current citations, withdrawn result, and denied environment",PASS,manual.json
+upload-01,通用上传,"multipart upload, status and first publication",PASS,upload.json
+upload-02,通用上传,pending same-name upload leaves old version searchable,PASS,upload.json
+upload-03,通用上传,replacement container resumes task from the same named volume,PASS,upload.json
+upload-04,通用上传,cleanup removes retired attempt and preserves active content,PASS,upload.json
+upload-05,通用上传,second replacement retains completed status and new content,PASS,upload.json
+official-online-01,官方文档联网,/api/chat Java 17 异步任务,PASS,official-online.json
+official-online-02,官方文档联网,/api/chat Java 17 线程池 traceId=fixture,PASS,official-online.json
+official-online-03,官方文档联网,/api/chat Java 8 线程池,PASS,official-online.json
+official-online-04,官方文档联网,/api/chat Java 17 异步任务、traceId=fixture,PASS,official-online.json
+official-online-05,官方文档联网,/api/chat_stream Java 17 异步任务,PASS,official-online.json
+official-online-06,官方文档联网,/api/chat_stream Java 17 线程池 traceId=fixture,PASS,official-online.json
+official-online-07,官方文档联网,/api/chat_stream Java 8 线程池,PASS,official-online.json
+official-online-08,官方文档联网,/api/chat_stream Java 17 异步任务、traceId=fixture,PASS,official-online.json
+official-online-09,官方文档联网,/api/chat_stream Java 17 异步任务、线程池,PASS,official-online.json
+official-online-10,官方文档联网,/api/chat PostgreSQL 16 锁等待,PASS,official-online.json
+official-offline-01,官方文档断网,/api/chat PostgreSQL 16 锁等待,PASS,official-offline.json
+official-offline-02,官方文档断网,/api/chat_stream PostgreSQL 16 锁等待,PASS,official-offline.json
+alerts-01,告警回放,bound alert uses only current handoff,PASS,alerts.json
+alerts-02,告警回放,unbound alert receives no private manual,PASS,alerts.json
+alerts-03,告警回放,firing and recovery remain on the original event,PASS,alerts.json

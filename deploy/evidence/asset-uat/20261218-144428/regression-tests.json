@@ -1,0 +1,196 @@
+[
+  {
+    "suite": "org.example.agent.aiops.AiOpsOrchestrationTest",
+    "tests": "6",
+    "failures": "0",
+    "errors": "0",
+    "skipped": "0",
+    "methods": [
+      "scenario6_planMismatch_doesNotExecuteTool",
+      "scenario4_toolTimeout_marksDegradedAndFlowContinues",
+      "scenario3_endlessSteps_stopAtSixWithPartialReport",
+      "scenario5_emptyOrJsonReport_isRejectedWithErrorCode",
+      "scenario1_normalFlow_finishesWithValidatedReport",
+      "scenario2_duplicateCall_isRejectedAndToolExecutesOnce"
+    ]
+  },
+  {
+    "suite": "org.example.agent.aiops.AiOpsPlanParserTest",
+    "tests": "2",
+    "failures": "0",
+    "errors": "0",
+    "skipped": "0",
+    "methods": [
+      "ignoresMarkdownReport",
+      "parsesExpectedToolsAndKeyArguments"
+    ]
+  },
+  {
+    "suite": "org.example.agent.aiops.AiOpsPoolTest",
+    "tests": "2",
+    "failures": "0",
+    "errors": "0",
+    "skipped": "0",
+    "methods": [
+      "alertStartsWithRetrievalAndOffersScopedChecks",
+      "rejectsContinuousClaim"
+    ]
+  },
+  {
+    "suite": "org.example.agent.aiops.PlanCaptureInterceptorTest",
+    "tests": "3",
+    "failures": "0",
+    "errors": "0",
+    "skipped": "0",
+    "methods": [
+      "capturesPlanFromPlannerModelResponse",
+      "seventhExecuteStep_terminatesDeterministically",
+      "timeoutDoesNotShortCircuitFollowUpsAndModelCannotChangeTarget"
+    ]
+  },
+  {
+    "suite": "org.example.agent.aiops.PlanEnforcementInterceptorTest",
+    "tests": "15",
+    "failures": "0",
+    "errors": "0",
+    "skipped": "0",
+    "methods": [
+      "retrievesSimilarRunbookWithoutLeakingMetadataOrCountingItAsEvidence",
+      "matchingPlan_executesTool",
+      "plannerReceivesExceptionTypeWithoutRawLog",
+      "duplicateCallWithNormalizedArguments_isRejected",
+      "wrongToolName_isRejectedWithoutExecutingTool",
+      "drillMustNotClaimProductionImpact",
+      "toolTimeout_marksDegradedAndReturnsToPlanner",
+      "secondMismatch_terminatesImmediately",
+      "executeIsDispatchedOnceAndOnlyValidatedReportEndsRouting",
+      "scopedReportRequiresObservedTools",
+      "wrongRegion_isRejectedWithoutExecutingTool",
+      "requestTimeout_terminatesBeforeCallingTool",
+      "terminatedContext_doesNotExecuteNewTools",
+      "compactEvenWhenWorkspaceOffline",
+      "scopedPlanCannotOverrideAlertInstance"
+    ]
+  },
+  {
+    "suite": "org.example.agent.aiops.SupervisorAiOpsRunnerReportTest",
+    "tests": "5",
+    "failures": "0",
+    "errors": "0",
+    "skipped": "0",
+    "methods": [
+      "finishMarkdown_isPromotedToReportKey",
+      "scopedLogPlanCallsToolOnceThenReturnsToModel",
+      "terminatedState_containsFourElementsOfPartialReport",
+      "jsonPlan_isNotPromotedToReportKey",
+      "degradedExecution_marksFinalReport"
+    ]
+  },
+  {
+    "suite": "org.example.agent.tool.LokiLogQueryProviderTest",
+    "tests": "4",
+    "failures": "0",
+    "errors": "0",
+    "skipped": "0",
+    "methods": [
+      "windowReplaysBoundaryTimestamp",
+      "enforceScope",
+      "redactSecrets",
+      "unavailableIsNotEmpty"
+    ]
+  },
+  {
+    "suite": "org.example.agent.tool.PrometheusMetricsTest",
+    "tests": "5",
+    "failures": "0",
+    "errors": "0",
+    "skipped": "0",
+    "methods": [
+      "restrictScope",
+      "fiveHundredRateIsScoped",
+      "empty",
+      "rangeSkipsNaN",
+      "instant"
+    ]
+  },
+  {
+    "suite": "org.example.alert.AgentTraceTest",
+    "tests": "3",
+    "failures": "0",
+    "errors": "0",
+    "skipped": "0",
+    "methods": [
+      "restoreRequestAndClearWorker",
+      "categorizeWithoutRecordingModelText",
+      "invalidTraceCannotBroadenQuery"
+    ]
+  },
+  {
+    "suite": "org.example.alert.AlertInvestigationTest",
+    "tests": "1",
+    "failures": "0",
+    "errors": "0",
+    "skipped": "0",
+    "methods": [
+      "malformedPlanStillCollectsLogs"
+    ]
+  },
+  {
+    "suite": "org.example.alert.DatabaseSnapshotsTest",
+    "tests": "2",
+    "failures": "0",
+    "errors": "0",
+    "skipped": "0",
+    "methods": [
+      "unknownInstancesAndInvalidWindowsNeverConnect",
+      "formatsOnlyBoundedStructuredFindings"
+    ]
+  },
+  {
+    "suite": "org.example.alert.FeishuQueueTest",
+    "tests": "4",
+    "failures": "0",
+    "errors": "0",
+    "skipped": "0",
+    "methods": [
+      "translatesMeasurementsWithoutExportingPayloads",
+      "privacy",
+      "legacyEvidenceExportsOnlyCounts",
+      "deliveryAndReview"
+    ]
+  },
+  {
+    "suite": "org.example.alert.IncidentReviewTest",
+    "tests": "2",
+    "failures": "0",
+    "errors": "0",
+    "skipped": "0",
+    "methods": [
+      "report",
+      "noMixedAttemptsOrUnverifiedClaims"
+    ]
+  },
+  {
+    "suite": "org.example.alert.IncidentServiceTest",
+    "tests": "3",
+    "failures": "0",
+    "errors": "0",
+    "skipped": "0",
+    "methods": [
+      "conflictDoesNotRecommendHistoricalRemedy",
+      "matchRetainsSourceAndUncertainty",
+      "noEvidenceOrNoHistory"
+    ]
+  },
+  {
+    "suite": "org.example.asset.AssetsTest",
+    "tests": "2",
+    "failures": "0",
+    "errors": "0",
+    "skipped": "0",
+    "methods": [
+      "lifecycle",
+      "permissions"
+    ]
+  }
+]

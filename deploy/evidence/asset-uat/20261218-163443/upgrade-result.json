@@ -1,0 +1,6 @@
+{
+  "event_equal": true,
+  "asset_inventory_equal": true,
+  "resolve_ok": true,
+  "migration_method": "JAR SQL applied explicitly in the isolated database"
+}

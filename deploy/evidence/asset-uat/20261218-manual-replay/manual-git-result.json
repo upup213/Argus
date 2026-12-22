@@ -1,0 +1,1 @@
+{"status": "PASS", "commit": "7f8a008f04d0b21b074ee95d6ee6513fe46dc206", "checks": ["reader denied", "draft invisible", "committed blob selected", "publication generation", "stale publication leaves active version in place", "outside path rejected"]}

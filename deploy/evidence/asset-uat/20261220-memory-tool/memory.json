@@ -1,0 +1,7 @@
+{
+  "sha256": "9cfa4d075cd92ce93f9f0f38451dfe58e5cd7da586fb0b488ec263d05d3cc995",
+  "fixtureSha256": "01c0a1ac9ce86951f2a3377deba2633965807798e0fe99ce9867f7017f7591da",
+  "cleaned": true,
+  "postgres": "16",
+  "result": "INCIDENT_RECALL_PASS"
+}

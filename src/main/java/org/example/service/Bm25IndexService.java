@@ -34,7 +34,7 @@ public class Bm25IndexService {
     @Autowired
     private DocumentChunkService chunkService;
 
-    @Value("${rag.retrieval.bm25.dir:aiops-docs}")
+    @Value("${rag.retrieval.bm25.dir:deploy/runbooks}")
     private String docsDir;
 
     private volatile Bm25Index index;

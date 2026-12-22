@@ -1,0 +1,8 @@
+{
+  "evidence": "requests.jsonl",
+  "id": "TRACE-01",
+  "detail": "all assertions passed",
+  "time": "2026-12-18T08:59:22.216402Z",
+  "environment": "local-isolated",
+  "result": "PASS"
+}

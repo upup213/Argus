@@ -25,6 +25,7 @@ public class IndexTaskManager {
     private static final String DEFAULT_UPLOAD_PATH = "./uploads";
 
     private final ConcurrentHashMap<String, IndexTask> tasks = new ConcurrentHashMap<>();
+    private final java.util.Set<String> queuedUploads=ConcurrentHashMap.newKeySet();
 
     @Autowired
     @Qualifier("indexExecutor")
@@ -32,6 +33,9 @@ public class IndexTaskManager {
 
     @Autowired
     private VectorIndexService vectorIndexService;
+
+    @Autowired
+    private org.example.service.UploadVersions uploadVersions;
 
     @Autowired
     private MeterRegistry meterRegistry;
@@ -53,6 +57,33 @@ public class IndexTaskManager {
 
         indexExecutor.execute(() -> runWithRetry(task.getTaskId()));
         return task.getTaskId();
+    }
+
+    public void submitUpload(org.example.service.UploadVersions.Job job) {
+        var task=IndexTask.pending(IndexTask.TaskType.UPLOAD_VERSION,job.name());
+        task.setTaskId(job.taskId());
+        task.setStatus(IndexTask.TaskStatus.valueOf(job.status()));
+        tasks.putIfAbsent(job.taskId(),task);
+        if (task.getStatus()==IndexTask.TaskStatus.PENDING) dispatchUpload(task.getTaskId());
+    }
+
+    private void dispatchUpload(String id) {
+        if (!queuedUploads.add(id)) return;
+        try { indexExecutor.execute(() -> {
+            try { runWithRetry(id); }
+            finally { queuedUploads.remove(id); }
+        }); }
+        catch (java.util.concurrent.RejectedExecutionException busy) {
+            queuedUploads.remove(id);
+            log.warn("Upload indexing queue is busy; task remains pending");
+        }
+    }
+
+    @Scheduled(fixedDelayString="${argus.upload-versions.dispatch-delay-ms:10000}")
+    public void dispatchPendingUploads() {
+        if (uploadVersions==null || !uploadVersions.enabled()) return;
+        tasks.values().stream().filter(t -> t.getType()==IndexTask.TaskType.UPLOAD_VERSION
+                && t.getStatus()==IndexTask.TaskStatus.PENDING).forEach(t -> dispatchUpload(t.getTaskId()));
     }
 
     /**
@@ -80,11 +111,20 @@ public class IndexTaskManager {
         try {
             executeTask(task);
             transitionSuccess(task);
+            if (task.getType()==IndexTask.TaskType.UPLOAD_VERSION) cleanUploadDraft(task);
         } catch (Exception e) {
             if (isRetriable(e) && task.getRetryCount() < maxRetries) {
                 backoffAndRetry(taskId);
             } else {
-                transitionFailed(task, sanitizeFailReason(e.getMessage()));
+                if (task.getType()==IndexTask.TaskType.UPLOAD_VERSION) {
+                    try {
+                        uploadVersions.fail(task.getTarget(),task.getTaskId());
+                        cleanUploadDraft(task);
+                    } catch (java.io.IOException persistFailed) {
+                        log.error("Unable to persist upload failure state",persistFailed);
+                    }
+                    transitionFailed(task,"Upload indexing failed or version was superseded");
+                } else transitionFailed(task, sanitizeFailReason(e.getMessage()));
             }
         } finally {
             cleanupTaskActiveMetric(task.getType());
@@ -96,8 +136,13 @@ public class IndexTaskManager {
      */
     private void executeTask(IndexTask task) throws Exception {
         switch (task.getType()) {
+            case UPLOAD_VERSION -> vectorIndexService.indexUpload(task.getTarget(),task.getTaskId());
             case FILE -> vectorIndexService.indexSingleFile(task.getTarget());
-            case DIRECTORY_REBUILD -> vectorIndexService.indexDirectory(task.getTarget());
+            case DIRECTORY_REBUILD -> {
+                var result = vectorIndexService.indexDirectory(task.getTarget());
+                if (!result.isSuccess() || result.getFailCount() > 0)
+                    throw new IllegalStateException("Directory indexing failed, files failed=" + result.getFailCount());
+            }
         }
     }
 
@@ -143,8 +188,13 @@ public class IndexTaskManager {
             return;
         }
 
-        // Re-enqueue via executor
-        indexExecutor.execute(() -> runWithRetry(taskId));
+        task.setStatus(IndexTask.TaskStatus.PENDING);
+        if (task.getType()!=IndexTask.TaskType.UPLOAD_VERSION) indexExecutor.execute(() -> runWithRetry(taskId));
+    }
+
+    private void cleanUploadDraft(IndexTask task) {
+        try { uploadVersions.removeDraft(task.getTaskId()); }
+        catch (java.io.IOException cleanup) { log.warn("Unable to remove completed upload draft"); }
     }
 
     /**
@@ -160,6 +210,7 @@ public class IndexTaskManager {
             updated.setTaskId(taskId);
             updated.setType(existing.getType());
             updated.setTarget(existing.getTarget());
+            updated.setCreateTime(existing.getCreateTime());
             updated.setStatus(IndexTask.TaskStatus.RUNNING);
             updated.setProgressDone(0);
             updated.setProgressTotal(1);
@@ -179,6 +230,7 @@ public class IndexTaskManager {
         updated.setTaskId(task.getTaskId());
         updated.setType(task.getType());
         updated.setTarget(task.getTarget());
+        updated.setCreateTime(task.getCreateTime());
         updated.setStatus(IndexTask.TaskStatus.SUCCESS);
         updated.setProgressDone(task.getProgressTotal() > 0 ? task.getProgressTotal() : 1);
         updated.setProgressTotal(task.getProgressTotal() > 0 ? task.getProgressTotal() : 1);
@@ -198,6 +250,7 @@ public class IndexTaskManager {
         updated.setTaskId(task.getTaskId());
         updated.setType(task.getType());
         updated.setTarget(task.getTarget());
+        updated.setCreateTime(task.getCreateTime());
         updated.setStatus(IndexTask.TaskStatus.FAILED);
         updated.setFailReason(failReason);
         updated.setStartTime(task.getStartTime());
@@ -264,6 +317,11 @@ public class IndexTaskManager {
     /**
      * Startup compensation: re-enqueue PENDING/RUNNING tasks from last shutdown.
      */
+    @org.springframework.context.event.EventListener(org.springframework.boot.context.event.ApplicationReadyEvent.class)
+    public void restoreUploads() {
+        if (uploadVersions!=null && uploadVersions.enabled()) uploadVersions.jobs().forEach(this::submitUpload);
+    }
+
     @PostConstruct
     public void startupCompensation() {
         List<IndexTask> incompleteTasks = tasks.values().stream()

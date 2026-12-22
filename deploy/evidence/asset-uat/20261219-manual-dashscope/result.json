@@ -1,0 +1,1637 @@
+{
+  "status": "PASS",
+  "cases": [
+    "same-version cloud backfill is visible to the other instance",
+    "cloud dual-instance version switch, withdrawal, citation and permissions"
+  ],
+  "candidateSha256": "c4575ffaeee9b25b874ff46d824db0737b9f0a8163e78b835c1ce3fb9bce2315",
+  "cleanupVerified": true,
+  "provider": "dashscope",
+  "model": "text-embedding-v4",
+  "dimension": 1024,
+  "chineseEvaluation": {
+    "summary": {
+      "bm25": {
+        "all": {
+          "queries": 16,
+          "hit1": 11,
+          "hit3": 13
+        },
+        "改述": {
+          "queries": 8,
+          "hit1": 3,
+          "hit3": 5
+        },
+        "术语": {
+          "queries": 8,
+          "hit1": 8,
+          "hit3": 8
+        }
+      },
+      "vector": {
+        "all": {
+          "queries": 16,
+          "hit1": 16,
+          "hit3": 16
+        },
+        "改述": {
+          "queries": 8,
+          "hit1": 8,
+          "hit3": 8
+        },
+        "术语": {
+          "queries": 8,
+          "hit1": 8,
+          "hit3": 8
+        }
+      },
+      "hybrid": {
+        "all": {
+          "queries": 16,
+          "hit1": 16,
+          "hit3": 16
+        },
+        "改述": {
+          "queries": 8,
+          "hit1": 8,
+          "hit3": 8
+        },
+        "术语": {
+          "queries": 8,
+          "hit1": 8,
+          "hit3": 8
+        }
+      }
+    },
+    "queries": {
+      "bm25": [
+        {
+          "target": "db-pool",
+          "query": "数据库连接池耗尽怎么查 HikariCP Pending",
+          "group": "术语",
+          "returned": [
+            "db-pool",
+            "redis-latency",
+            "db-lock"
+          ],
+          "rank": 1
+        },
+        {
+          "target": "db-pool",
+          "query": "拿不到数据库连接，业务线程都在等",
+          "group": "改述",
+          "returned": [
+            "db-pool",
+            "db-lock",
+            "redis-latency"
+          ],
+          "rank": 1
+        },
+        {
+          "target": "db-lock",
+          "query": "PostgreSQL 锁等待怎么查 pg_blocking_pids",
+          "group": "术语",
+          "returned": [
+            "db-lock",
+            "db-pool"
+          ],
+          "rank": 1
+        },
+        {
+          "target": "db-lock",
+          "query": "哪笔交易占着资源不放，导致后面的写入卡住",
+          "group": "改述",
+          "returned": [],
+          "rank": null
+        },
+        {
+          "target": "redis-eviction",
+          "query": "Redis evicted_keys 增长，检查 maxmemory",
+          "group": "术语",
+          "returned": [
+            "redis-eviction",
+            "redis-latency",
+            "db-lock"
+          ],
+          "rank": 1
+        },
+        {
+          "target": "redis-eviction",
+          "query": "缓存容量满了以后，键为什么被挤掉",
+          "group": "改述",
+          "returned": [],
+          "rank": null
+        },
+        {
+          "target": "redis-latency",
+          "query": "Redis 读超时，怎么查 SLOWLOG 和 RTT",
+          "group": "术语",
+          "returned": [
+            "redis-latency",
+            "redis-eviction",
+            "db-pool"
+          ],
+          "rank": 1
+        },
+        {
+          "target": "redis-latency",
+          "query": "访问缓存时响应很慢，怎么区分是链路还是命令执行慢",
+          "group": "改述",
+          "returned": [
+            "http-throttle",
+            "redis-latency",
+            "redis-eviction"
+          ],
+          "rank": 2
+        },
+        {
+          "target": "http-upstream",
+          "query": "网关 502，上游健康和连接拒绝怎么查",
+          "group": "术语",
+          "returned": [
+            "http-upstream",
+            "db-pool",
+            "redis-latency"
+          ],
+          "rank": 1
+        },
+        {
+          "target": "http-upstream",
+          "query": "代理找不到后端，先看应用是不是没有监听",
+          "group": "改述",
+          "returned": [
+            "http-upstream",
+            "http-throttle"
+          ],
+          "rank": 1
+        },
+        {
+          "target": "http-throttle",
+          "query": "HTTP 429 和 Retry-After 是什么",
+          "group": "术语",
+          "returned": [
+            "http-throttle",
+            "redis-eviction",
+            "db-pool"
+          ],
+          "rank": 1
+        },
+        {
+          "target": "http-throttle",
+          "query": "客户端请求太频繁被拒绝，多久才能重试",
+          "group": "改述",
+          "returned": [
+            "redis-latency",
+            "http-throttle",
+            "http-upstream"
+          ],
+          "rank": 2
+        },
+        {
+          "target": "jvm-gc",
+          "query": "JVM GC pause 和老年代占用怎么查",
+          "group": "术语",
+          "returned": [
+            "jvm-gc"
+          ],
+          "rank": 1
+        },
+        {
+          "target": "jvm-gc",
+          "query": "进程隔一会停顿一下，怀疑在清理堆内对象",
+          "group": "改述",
+          "returned": [],
+          "rank": null
+        },
+        {
+          "target": "alert-repeat",
+          "query": "告警指纹去重与恢复通知如何关联原事件",
+          "group": "术语",
+          "returned": [
+            "alert-repeat",
+            "db-lock"
+          ],
+          "rank": 1
+        },
+        {
+          "target": "alert-repeat",
+          "query": "同一个问题发了两遍，恢复时怎么找到第一次的记录",
+          "group": "改述",
+          "returned": [
+            "alert-repeat",
+            "db-lock"
+          ],
+          "rank": 1
+        }
+      ],
+      "vector": [
+        {
+          "target": "db-pool",
+          "query": "数据库连接池耗尽怎么查 HikariCP Pending",
+          "group": "术语",
+          "returned": [
+            "db-pool",
+            "redis-latency",
+            "db-lock"
+          ],
+          "rank": 1
+        },
+        {
+          "target": "db-pool",
+          "query": "拿不到数据库连接，业务线程都在等",
+          "group": "改述",
+          "returned": [
+            "db-pool",
+            "db-lock",
+            "redis-latency"
+          ],
+          "rank": 1
+        },
+        {
+          "target": "db-lock",
+          "query": "PostgreSQL 锁等待怎么查 pg_blocking_pids",
+          "group": "术语",
+          "returned": [
+            "db-lock",
+            "db-pool",
+            "redis-latency"
+          ],
+          "rank": 1
+        },
+        {
+          "target": "db-lock",
+          "query": "哪笔交易占着资源不放，导致后面的写入卡住",
+          "group": "改述",
+          "returned": [
+            "db-lock",
+            "db-pool",
+            "redis-latency"
+          ],
+          "rank": 1
+        },
+        {
+          "target": "redis-eviction",
+          "query": "Redis evicted_keys 增长，检查 maxmemory",
+          "group": "术语",
+          "returned": [
+            "redis-eviction",
+            "redis-latency",
+            "db-pool"
+          ],
+          "rank": 1
+        },
+        {
+          "target": "redis-eviction",
+          "query": "缓存容量满了以后，键为什么被挤掉",
+          "group": "改述",
+          "returned": [
+            "redis-eviction",
+            "redis-latency",
+            "db-pool"
+          ],
+          "rank": 1
+        },
+        {
+          "target": "redis-latency",
+          "query": "Redis 读超时，怎么查 SLOWLOG 和 RTT",
+          "group": "术语",
+          "returned": [
+            "redis-latency",
+            "redis-eviction",
+            "http-upstream"
+          ],
+          "rank": 1
+        },
+        {
+          "target": "redis-latency",
+          "query": "访问缓存时响应很慢，怎么区分是链路还是命令执行慢",
+          "group": "改述",
+          "returned": [
+            "redis-latency",
+            "redis-eviction",
+            "db-pool"
+          ],
+          "rank": 1
+        },
+        {
+          "target": "http-upstream",
+          "query": "网关 502，上游健康和连接拒绝怎么查",
+          "group": "术语",
+          "returned": [
+            "http-upstream",
+            "http-throttle",
+            "redis-latency"
+          ],
+          "rank": 1
+        },
+        {
+          "target": "http-upstream",
+          "query": "代理找不到后端，先看应用是不是没有监听",
+          "group": "改述",
+          "returned": [
+            "http-upstream",
+            "http-throttle",
+            "db-pool"
+          ],
+          "rank": 1
+        },
+        {
+          "target": "http-throttle",
+          "query": "HTTP 429 和 Retry-After 是什么",
+          "group": "术语",
+          "returned": [
+            "http-throttle",
+            "http-upstream",
+            "redis-latency"
+          ],
+          "rank": 1
+        },
+        {
+          "target": "http-throttle",
+          "query": "客户端请求太频繁被拒绝，多久才能重试",
+          "group": "改述",
+          "returned": [
+            "http-throttle",
+            "redis-latency",
+            "http-upstream"
+          ],
+          "rank": 1
+        },
+        {
+          "target": "jvm-gc",
+          "query": "JVM GC pause 和老年代占用怎么查",
+          "group": "术语",
+          "returned": [
+            "jvm-gc",
+            "db-pool",
+            "redis-eviction"
+          ],
+          "rank": 1
+        },
+        {
+          "target": "jvm-gc",
+          "query": "进程隔一会停顿一下，怀疑在清理堆内对象",
+          "group": "改述",
+          "returned": [
+            "jvm-gc",
+            "db-pool",
+            "redis-eviction"
+          ],
+          "rank": 1
+        },
+        {
+          "target": "alert-repeat",
+          "query": "告警指纹去重与恢复通知如何关联原事件",
+          "group": "术语",
+          "returned": [
+            "alert-repeat",
+            "http-upstream",
+            "redis-eviction"
+          ],
+          "rank": 1
+        },
+        {
+          "target": "alert-repeat",
+          "query": "同一个问题发了两遍，恢复时怎么找到第一次的记录",
+          "group": "改述",
+          "returned": [
+            "alert-repeat",
+            "redis-eviction",
+            "http-upstream"
+          ],
+          "rank": 1
+        }
+      ],
+      "hybrid": [
+        {
+          "target": "db-pool",
+          "query": "数据库连接池耗尽怎么查 HikariCP Pending",
+          "group": "术语",
+          "returned": [
+            "db-pool",
+            "redis-latency",
+            "db-lock"
+          ],
+          "rank": 1
+        },
+        {
+          "target": "db-pool",
+          "query": "拿不到数据库连接，业务线程都在等",
+          "group": "改述",
+          "returned": [
+            "db-pool",
+            "db-lock",
+            "redis-latency"
+          ],
+          "rank": 1
+        },
+        {
+          "target": "db-lock",
+          "query": "PostgreSQL 锁等待怎么查 pg_blocking_pids",
+          "group": "术语",
+          "returned": [
+            "db-lock",
+            "db-pool",
+            "redis-latency"
+          ],
+          "rank": 1
+        },
+        {
+          "target": "db-lock",
+          "query": "哪笔交易占着资源不放，导致后面的写入卡住",
+          "group": "改述",
+          "returned": [
+            "db-lock",
+            "db-pool",
+            "redis-latency"
+          ],
+          "rank": 1
+        },
+        {
+          "target": "redis-eviction",
+          "query": "Redis evicted_keys 增长，检查 maxmemory",
+          "group": "术语",
+          "returned": [
+            "redis-eviction",
+            "redis-latency",
+            "db-pool"
+          ],
+          "rank": 1
+        },
+        {
+          "target": "redis-eviction",
+          "query": "缓存容量满了以后，键为什么被挤掉",
+          "group": "改述",
+          "returned": [
+            "redis-eviction",
+            "redis-latency",
+            "db-pool"
+          ],
+          "rank": 1
+        },
+        {
+          "target": "redis-latency",
+          "query": "Redis 读超时，怎么查 SLOWLOG 和 RTT",
+          "group": "术语",
+          "returned": [
+            "redis-latency",
+            "redis-eviction",
+            "db-pool"
+          ],
+          "rank": 1
+        },
+        {
+          "target": "redis-latency",
+          "query": "访问缓存时响应很慢，怎么区分是链路还是命令执行慢",
+          "group": "改述",
+          "returned": [
+            "redis-latency",
+            "redis-eviction",
+            "http-throttle"
+          ],
+          "rank": 1
+        },
+        {
+          "target": "http-upstream",
+          "query": "网关 502，上游健康和连接拒绝怎么查",
+          "group": "术语",
+          "returned": [
+            "http-upstream",
+            "db-pool",
+            "http-throttle"
+          ],
+          "rank": 1
+        },
+        {
+          "target": "http-upstream",
+          "query": "代理找不到后端，先看应用是不是没有监听",
+          "group": "改述",
+          "returned": [
+            "http-upstream",
+            "http-throttle",
+            "db-pool"
+          ],
+          "rank": 1
+        },
+        {
+          "target": "http-throttle",
+          "query": "HTTP 429 和 Retry-After 是什么",
+          "group": "术语",
+          "returned": [
+            "http-throttle",
+            "redis-eviction",
+            "db-pool"
+          ],
+          "rank": 1
+        },
+        {
+          "target": "http-throttle",
+          "query": "客户端请求太频繁被拒绝，多久才能重试",
+          "group": "改述",
+          "returned": [
+            "http-throttle",
+            "redis-latency",
+            "http-upstream"
+          ],
+          "rank": 1
+        },
+        {
+          "target": "jvm-gc",
+          "query": "JVM GC pause 和老年代占用怎么查",
+          "group": "术语",
+          "returned": [
+            "jvm-gc",
+            "db-pool",
+            "redis-eviction"
+          ],
+          "rank": 1
+        },
+        {
+          "target": "jvm-gc",
+          "query": "进程隔一会停顿一下，怀疑在清理堆内对象",
+          "group": "改述",
+          "returned": [
+            "jvm-gc",
+            "db-pool",
+            "redis-eviction"
+          ],
+          "rank": 1
+        },
+        {
+          "target": "alert-repeat",
+          "query": "告警指纹去重与恢复通知如何关联原事件",
+          "group": "术语",
+          "returned": [
+            "alert-repeat",
+            "db-lock",
+            "http-upstream"
+          ],
+          "rank": 1
+        },
+        {
+          "target": "alert-repeat",
+          "query": "同一个问题发了两遍，恢复时怎么找到第一次的记录",
+          "group": "改述",
+          "returned": [
+            "alert-repeat",
+            "db-lock",
+            "redis-eviction"
+          ],
+          "rank": 1
+        }
+      ]
+    },
+    "invalidCitations": [],
+    "crossEnvironmentControlsPassed": 3,
+    "withdrawalModesChecked": 3
+  },
+  "modelComparison": {
+    "dashscope": {
+      "bm25": {
+        "summary": {
+          "改述": {
+            "queries": 8,
+            "hit1": 3,
+            "hit3": 5,
+            "nonEmpty": 5
+          },
+          "无匹配": {
+            "queries": 4,
+            "hit1": 0,
+            "hit3": 0,
+            "nonEmpty": 1
+          },
+          "术语": {
+            "queries": 8,
+            "hit1": 8,
+            "hit3": 8,
+            "nonEmpty": 8
+          },
+          "独立改述": {
+            "queries": 8,
+            "hit1": 6,
+            "hit3": 8,
+            "nonEmpty": 8
+          }
+        },
+        "rows": [
+          {
+            "target": "db-pool",
+            "query": "数据库连接池耗尽怎么查 HikariCP Pending",
+            "group": "术语",
+            "returned": [
+              "db-pool",
+              "redis-latency",
+              "db-lock"
+            ],
+            "rank": 1,
+            "ms": 17.86
+          },
+          {
+            "target": "db-pool",
+            "query": "拿不到数据库连接，业务线程都在等",
+            "group": "改述",
+            "returned": [
+              "db-pool",
+              "db-lock",
+              "redis-latency"
+            ],
+            "rank": 1,
+            "ms": 18.11
+          },
+          {
+            "target": "db-lock",
+            "query": "PostgreSQL 锁等待怎么查 pg_blocking_pids",
+            "group": "术语",
+            "returned": [
+              "db-lock",
+              "db-pool"
+            ],
+            "rank": 1,
+            "ms": 18.53
+          },
+          {
+            "target": "db-lock",
+            "query": "哪笔交易占着资源不放，导致后面的写入卡住",
+            "group": "改述",
+            "returned": [],
+            "rank": null,
+            "ms": 17.57
+          },
+          {
+            "target": "redis-eviction",
+            "query": "Redis evicted_keys 增长，检查 maxmemory",
+            "group": "术语",
+            "returned": [
+              "redis-eviction",
+              "redis-latency",
+              "db-lock"
+            ],
+            "rank": 1,
+            "ms": 18.27
+          },
+          {
+            "target": "redis-eviction",
+            "query": "缓存容量满了以后，键为什么被挤掉",
+            "group": "改述",
+            "returned": [],
+            "rank": null,
+            "ms": 17.81
+          },
+          {
+            "target": "redis-latency",
+            "query": "Redis 读超时，怎么查 SLOWLOG 和 RTT",
+            "group": "术语",
+            "returned": [
+              "redis-latency",
+              "redis-eviction",
+              "db-pool"
+            ],
+            "rank": 1,
+            "ms": 18.26
+          },
+          {
+            "target": "redis-latency",
+            "query": "访问缓存时响应很慢，怎么区分是链路还是命令执行慢",
+            "group": "改述",
+            "returned": [
+              "http-throttle",
+              "redis-latency",
+              "redis-eviction"
+            ],
+            "rank": 2,
+            "ms": 18.55
+          },
+          {
+            "target": "http-upstream",
+            "query": "网关 502，上游健康和连接拒绝怎么查",
+            "group": "术语",
+            "returned": [
+              "http-upstream",
+              "db-pool",
+              "redis-latency"
+            ],
+            "rank": 1,
+            "ms": 17.68
+          },
+          {
+            "target": "http-upstream",
+            "query": "代理找不到后端，先看应用是不是没有监听",
+            "group": "改述",
+            "returned": [
+              "http-upstream",
+              "http-throttle"
+            ],
+            "rank": 1,
+            "ms": 17.44
+          },
+          {
+            "target": "http-throttle",
+            "query": "HTTP 429 和 Retry-After 是什么",
+            "group": "术语",
+            "returned": [
+              "http-throttle",
+              "redis-eviction",
+              "db-pool"
+            ],
+            "rank": 1,
+            "ms": 17.96
+          },
+          {
+            "target": "http-throttle",
+            "query": "客户端请求太频繁被拒绝，多久才能重试",
+            "group": "改述",
+            "returned": [
+              "redis-latency",
+              "http-throttle",
+              "http-upstream"
+            ],
+            "rank": 2,
+            "ms": 17.47
+          },
+          {
+            "target": "jvm-gc",
+            "query": "JVM GC pause 和老年代占用怎么查",
+            "group": "术语",
+            "returned": [
+              "jvm-gc"
+            ],
+            "rank": 1,
+            "ms": 17.88
+          },
+          {
+            "target": "jvm-gc",
+            "query": "进程隔一会停顿一下，怀疑在清理堆内对象",
+            "group": "改述",
+            "returned": [],
+            "rank": null,
+            "ms": 17.22
+          },
+          {
+            "target": "alert-repeat",
+            "query": "告警指纹去重与恢复通知如何关联原事件",
+            "group": "术语",
+            "returned": [
+              "alert-repeat",
+              "db-lock"
+            ],
+            "rank": 1,
+            "ms": 17.88
+          },
+          {
+            "target": "alert-repeat",
+            "query": "同一个问题发了两遍，恢复时怎么找到第一次的记录",
+            "group": "改述",
+            "returned": [
+              "alert-repeat",
+              "db-lock"
+            ],
+            "rank": 1,
+            "ms": 17.5
+          },
+          {
+            "target": "db-pool",
+            "query": "数据库还活着，但应用迟迟拿不到可用的连接",
+            "group": "独立改述",
+            "returned": [
+              "db-pool",
+              "db-lock",
+              "http-upstream"
+            ],
+            "rank": 1,
+            "ms": 17.64
+          },
+          {
+            "target": "db-lock",
+            "query": "更新一行的时候一直挂着，另一个事务没提交",
+            "group": "独立改述",
+            "returned": [
+              "db-lock",
+              "db-pool"
+            ],
+            "rank": 1,
+            "ms": 18.13
+          },
+          {
+            "target": "redis-eviction",
+            "query": "内存到了上限，原本没过期的缓存条目也消失了",
+            "group": "独立改述",
+            "returned": [
+              "redis-eviction"
+            ],
+            "rank": 1,
+            "ms": 17.85
+          },
+          {
+            "target": "redis-latency",
+            "query": "读缓存偶尔要等很久，想看是否有耗时特别长的命令",
+            "group": "独立改述",
+            "returned": [
+              "redis-latency",
+              "alert-repeat",
+              "http-upstream"
+            ],
+            "rank": 1,
+            "ms": 17.36
+          },
+          {
+            "target": "http-upstream",
+            "query": "反向代理无法连到应用，怎么确定后端端口开没开",
+            "group": "独立改述",
+            "returned": [
+              "http-upstream",
+              "http-throttle"
+            ],
+            "rank": 1,
+            "ms": 17.52
+          },
+          {
+            "target": "http-throttle",
+            "query": "某个租户超过频率限制，怎么告知调用方稍后再试",
+            "group": "独立改述",
+            "returned": [
+              "http-throttle"
+            ],
+            "rank": 1,
+            "ms": 17.32
+          },
+          {
+            "target": "jvm-gc",
+            "query": "Java 服务周期性停顿，想看回收后堆内存还剩多少",
+            "group": "独立改述",
+            "returned": [
+              "redis-eviction",
+              "jvm-gc",
+              "redis-latency"
+            ],
+            "rank": 2,
+            "ms": 17.65
+          },
+          {
+            "target": "alert-repeat",
+            "query": "报警消失后如何把恢复消息挂回最初那条记录",
+            "group": "独立改述",
+            "returned": [
+              "db-lock",
+              "alert-repeat"
+            ],
+            "rank": 2,
+            "ms": 17.25
+          },
+          {
+            "target": null,
+            "query": "怎样给阳台上的兰花浇水",
+            "group": "无匹配",
+            "returned": [],
+            "rank": null,
+            "ms": 17.63
+          },
+          {
+            "target": null,
+            "query": "法国古典音乐作曲家有哪些",
+            "group": "无匹配",
+            "returned": [],
+            "rank": null,
+            "ms": 17.57
+          },
+          {
+            "target": null,
+            "query": "办公室打印机卡纸后怎么取出纸张",
+            "group": "无匹配",
+            "returned": [],
+            "rank": null,
+            "ms": 17.69
+          },
+          {
+            "target": null,
+            "query": "怎么轮换 TLS 证书并确认信任链",
+            "group": "无匹配",
+            "returned": [
+              "http-throttle",
+              "redis-eviction",
+              "alert-repeat"
+            ],
+            "rank": null,
+            "ms": 17.78
+          }
+        ],
+        "medianMs": 17.685000000000002,
+        "p95Ms": 18.53
+      },
+      "vector": {
+        "summary": {
+          "改述": {
+            "queries": 8,
+            "hit1": 8,
+            "hit3": 8,
+            "nonEmpty": 8
+          },
+          "无匹配": {
+            "queries": 4,
+            "hit1": 0,
+            "hit3": 0,
+            "nonEmpty": 1
+          },
+          "术语": {
+            "queries": 8,
+            "hit1": 8,
+            "hit3": 8,
+            "nonEmpty": 8
+          },
+          "独立改述": {
+            "queries": 8,
+            "hit1": 7,
+            "hit3": 8,
+            "nonEmpty": 8
+          }
+        },
+        "rows": [
+          {
+            "target": "db-pool",
+            "query": "数据库连接池耗尽怎么查 HikariCP Pending",
+            "group": "术语",
+            "returned": [
+              "db-pool",
+              "redis-latency",
+              "db-lock"
+            ],
+            "rank": 1,
+            "ms": 127.17
+          },
+          {
+            "target": "db-pool",
+            "query": "拿不到数据库连接，业务线程都在等",
+            "group": "改述",
+            "returned": [
+              "db-pool",
+              "db-lock",
+              "redis-latency"
+            ],
+            "rank": 1,
+            "ms": 136.71
+          },
+          {
+            "target": "db-lock",
+            "query": "PostgreSQL 锁等待怎么查 pg_blocking_pids",
+            "group": "术语",
+            "returned": [
+              "db-lock",
+              "db-pool",
+              "redis-latency"
+            ],
+            "rank": 1,
+            "ms": 126.73
+          },
+          {
+            "target": "db-lock",
+            "query": "哪笔交易占着资源不放，导致后面的写入卡住",
+            "group": "改述",
+            "returned": [
+              "db-lock",
+              "db-pool",
+              "redis-latency"
+            ],
+            "rank": 1,
+            "ms": 163.34
+          },
+          {
+            "target": "redis-eviction",
+            "query": "Redis evicted_keys 增长，检查 maxmemory",
+            "group": "术语",
+            "returned": [
+              "redis-eviction",
+              "redis-latency",
+              "db-pool"
+            ],
+            "rank": 1,
+            "ms": 151.01
+          },
+          {
+            "target": "redis-eviction",
+            "query": "缓存容量满了以后，键为什么被挤掉",
+            "group": "改述",
+            "returned": [
+              "redis-eviction",
+              "redis-latency",
+              "db-pool"
+            ],
+            "rank": 1,
+            "ms": 161.72
+          },
+          {
+            "target": "redis-latency",
+            "query": "Redis 读超时，怎么查 SLOWLOG 和 RTT",
+            "group": "术语",
+            "returned": [
+              "redis-latency",
+              "redis-eviction",
+              "http-upstream"
+            ],
+            "rank": 1,
+            "ms": 175.83
+          },
+          {
+            "target": "redis-latency",
+            "query": "访问缓存时响应很慢，怎么区分是链路还是命令执行慢",
+            "group": "改述",
+            "returned": [
+              "redis-latency",
+              "redis-eviction",
+              "db-pool"
+            ],
+            "rank": 1,
+            "ms": 123.53
+          },
+          {
+            "target": "http-upstream",
+            "query": "网关 502，上游健康和连接拒绝怎么查",
+            "group": "术语",
+            "returned": [
+              "http-upstream",
+              "http-throttle",
+              "redis-latency"
+            ],
+            "rank": 1,
+            "ms": 132.02
+          },
+          {
+            "target": "http-upstream",
+            "query": "代理找不到后端，先看应用是不是没有监听",
+            "group": "改述",
+            "returned": [
+              "http-upstream",
+              "http-throttle",
+              "db-pool"
+            ],
+            "rank": 1,
+            "ms": 163.4
+          },
+          {
+            "target": "http-throttle",
+            "query": "HTTP 429 和 Retry-After 是什么",
+            "group": "术语",
+            "returned": [
+              "http-throttle",
+              "http-upstream",
+              "redis-latency"
+            ],
+            "rank": 1,
+            "ms": 167.79
+          },
+          {
+            "target": "http-throttle",
+            "query": "客户端请求太频繁被拒绝，多久才能重试",
+            "group": "改述",
+            "returned": [
+              "http-throttle",
+              "redis-latency",
+              "http-upstream"
+            ],
+            "rank": 1,
+            "ms": 176.05
+          },
+          {
+            "target": "jvm-gc",
+            "query": "JVM GC pause 和老年代占用怎么查",
+            "group": "术语",
+            "returned": [
+              "jvm-gc",
+              "db-pool",
+              "redis-eviction"
+            ],
+            "rank": 1,
+            "ms": 168.07
+          },
+          {
+            "target": "jvm-gc",
+            "query": "进程隔一会停顿一下，怀疑在清理堆内对象",
+            "group": "改述",
+            "returned": [
+              "jvm-gc",
+              "db-pool",
+              "redis-eviction"
+            ],
+            "rank": 1,
+            "ms": 172.02
+          },
+          {
+            "target": "alert-repeat",
+            "query": "告警指纹去重与恢复通知如何关联原事件",
+            "group": "术语",
+            "returned": [
+              "alert-repeat",
+              "http-upstream",
+              "redis-eviction"
+            ],
+            "rank": 1,
+            "ms": 148.95
+          },
+          {
+            "target": "alert-repeat",
+            "query": "同一个问题发了两遍，恢复时怎么找到第一次的记录",
+            "group": "改述",
+            "returned": [
+              "alert-repeat",
+              "redis-eviction",
+              "http-upstream"
+            ],
+            "rank": 1,
+            "ms": 121.83
+          },
+          {
+            "target": "db-pool",
+            "query": "数据库还活着，但应用迟迟拿不到可用的连接",
+            "group": "独立改述",
+            "returned": [
+              "db-pool",
+              "redis-latency",
+              "http-upstream"
+            ],
+            "rank": 1,
+            "ms": 172.06
+          },
+          {
+            "target": "db-lock",
+            "query": "更新一行的时候一直挂着，另一个事务没提交",
+            "group": "独立改述",
+            "returned": [
+              "db-pool",
+              "db-lock",
+              "redis-latency"
+            ],
+            "rank": 2,
+            "ms": 167.68
+          },
+          {
+            "target": "redis-eviction",
+            "query": "内存到了上限，原本没过期的缓存条目也消失了",
+            "group": "独立改述",
+            "returned": [
+              "redis-eviction",
+              "redis-latency",
+              "db-pool"
+            ],
+            "rank": 1,
+            "ms": 153.44
+          },
+          {
+            "target": "redis-latency",
+            "query": "读缓存偶尔要等很久，想看是否有耗时特别长的命令",
+            "group": "独立改述",
+            "returned": [
+              "redis-latency",
+              "redis-eviction",
+              "db-pool"
+            ],
+            "rank": 1,
+            "ms": 151.06
+          },
+          {
+            "target": "http-upstream",
+            "query": "反向代理无法连到应用，怎么确定后端端口开没开",
+            "group": "独立改述",
+            "returned": [
+              "http-upstream",
+              "http-throttle",
+              "redis-latency"
+            ],
+            "rank": 1,
+            "ms": 138.15
+          },
+          {
+            "target": "http-throttle",
+            "query": "某个租户超过频率限制，怎么告知调用方稍后再试",
+            "group": "独立改述",
+            "returned": [
+              "http-throttle",
+              "http-upstream",
+              "redis-latency"
+            ],
+            "rank": 1,
+            "ms": 150.76
+          },
+          {
+            "target": "jvm-gc",
+            "query": "Java 服务周期性停顿，想看回收后堆内存还剩多少",
+            "group": "独立改述",
+            "returned": [
+              "jvm-gc",
+              "redis-eviction",
+              "db-pool"
+            ],
+            "rank": 1,
+            "ms": 179.71
+          },
+          {
+            "target": "alert-repeat",
+            "query": "报警消失后如何把恢复消息挂回最初那条记录",
+            "group": "独立改述",
+            "returned": [
+              "alert-repeat",
+              "http-upstream",
+              "redis-eviction"
+            ],
+            "rank": 1,
+            "ms": 153.17
+          },
+          {
+            "target": null,
+            "query": "怎样给阳台上的兰花浇水",
+            "group": "无匹配",
+            "returned": [],
+            "rank": null,
+            "ms": 273.27
+          },
+          {
+            "target": null,
+            "query": "法国古典音乐作曲家有哪些",
+            "group": "无匹配",
+            "returned": [],
+            "rank": null,
+            "ms": 140.68
+          },
+          {
+            "target": null,
+            "query": "办公室打印机卡纸后怎么取出纸张",
+            "group": "无匹配",
+            "returned": [],
+            "rank": null,
+            "ms": 137.47
+          },
+          {
+            "target": null,
+            "query": "怎么轮换 TLS 证书并确认信任链",
+            "group": "无匹配",
+            "returned": [
+              "http-upstream",
+              "http-throttle",
+              "alert-repeat"
+            ],
+            "rank": null,
+            "ms": 153.55
+          }
+        ],
+        "medianMs": 153.305,
+        "p95Ms": 179.71
+      },
+      "hybrid": {
+        "summary": {
+          "改述": {
+            "queries": 8,
+            "hit1": 8,
+            "hit3": 8,
+            "nonEmpty": 8
+          },
+          "无匹配": {
+            "queries": 4,
+            "hit1": 0,
+            "hit3": 0,
+            "nonEmpty": 1
+          },
+          "术语": {
+            "queries": 8,
+            "hit1": 8,
+            "hit3": 8,
+            "nonEmpty": 8
+          },
+          "独立改述": {
+            "queries": 8,
+            "hit1": 8,
+            "hit3": 8,
+            "nonEmpty": 8
+          }
+        },
+        "rows": [
+          {
+            "target": "db-pool",
+            "query": "数据库连接池耗尽怎么查 HikariCP Pending",
+            "group": "术语",
+            "returned": [
+              "db-pool",
+              "redis-latency",
+              "db-lock"
+            ],
+            "rank": 1,
+            "ms": 136.16
+          },
+          {
+            "target": "db-pool",
+            "query": "拿不到数据库连接，业务线程都在等",
+            "group": "改述",
+            "returned": [
+              "db-pool",
+              "db-lock",
+              "redis-latency"
+            ],
+            "rank": 1,
+            "ms": 177.24
+          },
+          {
+            "target": "db-lock",
+            "query": "PostgreSQL 锁等待怎么查 pg_blocking_pids",
+            "group": "术语",
+            "returned": [
+              "db-lock",
+              "db-pool",
+              "redis-latency"
+            ],
+            "rank": 1,
+            "ms": 180.43
+          },
+          {
+            "target": "db-lock",
+            "query": "哪笔交易占着资源不放，导致后面的写入卡住",
+            "group": "改述",
+            "returned": [
+              "db-lock",
+              "db-pool",
+              "redis-latency"
+            ],
+            "rank": 1,
+            "ms": 157.43
+          },
+          {
+            "target": "redis-eviction",
+            "query": "Redis evicted_keys 增长，检查 maxmemory",
+            "group": "术语",
+            "returned": [
+              "redis-eviction",
+              "redis-latency",
+              "db-pool"
+            ],
+            "rank": 1,
+            "ms": 161.47
+          },
+          {
+            "target": "redis-eviction",
+            "query": "缓存容量满了以后，键为什么被挤掉",
+            "group": "改述",
+            "returned": [
+              "redis-eviction",
+              "redis-latency",
+              "db-pool"
+            ],
+            "rank": 1,
+            "ms": 143.21
+          },
+          {
+            "target": "redis-latency",
+            "query": "Redis 读超时，怎么查 SLOWLOG 和 RTT",
+            "group": "术语",
+            "returned": [
+              "redis-latency",
+              "redis-eviction",
+              "db-pool"
+            ],
+            "rank": 1,
+            "ms": 160.6
+          },
+          {
+            "target": "redis-latency",
+            "query": "访问缓存时响应很慢，怎么区分是链路还是命令执行慢",
+            "group": "改述",
+            "returned": [
+              "redis-latency",
+              "redis-eviction",
+              "http-throttle"
+            ],
+            "rank": 1,
+            "ms": 128.12
+          },
+          {
+            "target": "http-upstream",
+            "query": "网关 502，上游健康和连接拒绝怎么查",
+            "group": "术语",
+            "returned": [
+              "http-upstream",
+              "db-pool",
+              "http-throttle"
+            ],
+            "rank": 1,
+            "ms": 159.0
+          },
+          {
+            "target": "http-upstream",
+            "query": "代理找不到后端，先看应用是不是没有监听",
+            "group": "改述",
+            "returned": [
+              "http-upstream",
+              "http-throttle",
+              "db-pool"
+            ],
+            "rank": 1,
+            "ms": 147.31
+          },
+          {
+            "target": "http-throttle",
+            "query": "HTTP 429 和 Retry-After 是什么",
+            "group": "术语",
+            "returned": [
+              "http-throttle",
+              "redis-eviction",
+              "db-pool"
+            ],
+            "rank": 1,
+            "ms": 151.48
+          },
+          {
+            "target": "http-throttle",
+            "query": "客户端请求太频繁被拒绝，多久才能重试",
+            "group": "改述",
+            "returned": [
+              "http-throttle",
+              "redis-latency",
+              "http-upstream"
+            ],
+            "rank": 1,
+            "ms": 154.4
+          },
+          {
+            "target": "jvm-gc",
+            "query": "JVM GC pause 和老年代占用怎么查",
+            "group": "术语",
+            "returned": [
+              "jvm-gc",
+              "db-pool",
+              "redis-eviction"
+            ],
+            "rank": 1,
+            "ms": 405.01
+          },
+          {
+            "target": "jvm-gc",
+            "query": "进程隔一会停顿一下，怀疑在清理堆内对象",
+            "group": "改述",
+            "returned": [
+              "jvm-gc",
+              "db-pool",
+              "redis-eviction"
+            ],
+            "rank": 1,
+            "ms": 168.43
+          },
+          {
+            "target": "alert-repeat",
+            "query": "告警指纹去重与恢复通知如何关联原事件",
+            "group": "术语",
+            "returned": [
+              "alert-repeat",
+              "db-lock",
+              "http-upstream"
+            ],
+            "rank": 1,
+            "ms": 159.67
+          },
+          {
+            "target": "alert-repeat",
+            "query": "同一个问题发了两遍，恢复时怎么找到第一次的记录",
+            "group": "改述",
+            "returned": [
+              "alert-repeat",
+              "db-lock",
+              "redis-eviction"
+            ],
+            "rank": 1,
+            "ms": 167.47
+          },
+          {
+            "target": "db-pool",
+            "query": "数据库还活着，但应用迟迟拿不到可用的连接",
+            "group": "独立改述",
+            "returned": [
+              "db-pool",
+              "http-upstream",
+              "db-lock"
+            ],
+            "rank": 1,
+            "ms": 165.31
+          },
+          {
+            "target": "db-lock",
+            "query": "更新一行的时候一直挂着，另一个事务没提交",
+            "group": "独立改述",
+            "returned": [
+              "db-lock",
+              "db-pool",
+              "redis-latency"
+            ],
+            "rank": 1,
+            "ms": 150.63
+          },
+          {
+            "target": "redis-eviction",
+            "query": "内存到了上限，原本没过期的缓存条目也消失了",
+            "group": "独立改述",
+            "returned": [
+              "redis-eviction",
+              "redis-latency",
+              "db-pool"
+            ],
+            "rank": 1,
+            "ms": 192.73
+          },
+          {
+            "target": "redis-latency",
+            "query": "读缓存偶尔要等很久，想看是否有耗时特别长的命令",
+            "group": "独立改述",
+            "returned": [
+              "redis-latency",
+              "http-upstream",
+              "alert-repeat"
+            ],
+            "rank": 1,
+            "ms": 135.19
+          },
+          {
+            "target": "http-upstream",
+            "query": "反向代理无法连到应用，怎么确定后端端口开没开",
+            "group": "独立改述",
+            "returned": [
+              "http-upstream",
+              "http-throttle",
+              "redis-latency"
+            ],
+            "rank": 1,
+            "ms": 167.14
+          },
+          {
+            "target": "http-throttle",
+            "query": "某个租户超过频率限制，怎么告知调用方稍后再试",
+            "group": "独立改述",
+            "returned": [
+              "http-throttle",
+              "http-upstream",
+              "redis-latency"
+            ],
+            "rank": 1,
+            "ms": 147.49
+          },
+          {
+            "target": "jvm-gc",
+            "query": "Java 服务周期性停顿，想看回收后堆内存还剩多少",
+            "group": "独立改述",
+            "returned": [
+              "jvm-gc",
+              "redis-eviction",
+              "redis-latency"
+            ],
+            "rank": 1,
+            "ms": 137.26
+          },
+          {
+            "target": "alert-repeat",
+            "query": "报警消失后如何把恢复消息挂回最初那条记录",
+            "group": "独立改述",
+            "returned": [
+              "alert-repeat",
+              "db-lock",
+              "http-upstream"
+            ],
+            "rank": 1,
+            "ms": 157.87
+          },
+          {
+            "target": null,
+            "query": "怎样给阳台上的兰花浇水",
+            "group": "无匹配",
+            "returned": [],
+            "rank": null,
+            "ms": 134.34
+          },
+          {
+            "target": null,
+            "query": "法国古典音乐作曲家有哪些",
+            "group": "无匹配",
+            "returned": [],
+            "rank": null,
+            "ms": 133.09
+          },
+          {
+            "target": null,
+            "query": "办公室打印机卡纸后怎么取出纸张",
+            "group": "无匹配",
+            "returned": [],
+            "rank": null,
+            "ms": 177.04
+          },
+          {
+            "target": null,
+            "query": "怎么轮换 TLS 证书并确认信任链",
+            "group": "无匹配",
+            "returned": [
+              "http-throttle",
+              "http-upstream",
+              "redis-eviction"
+            ],
+            "rank": null,
+            "ms": 132.0
+          }
+        ],
+        "medianMs": 157.65,
+        "p95Ms": 192.73
+      }
+    },
+    "minimumCosine": 0.35,
+    "checkedCitationAndEnvironmentIsolation": true
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "environment": "local-isolated",
+  "time": "2026-12-18T12:07:48.827297500Z",
+  "detail": "all assertions passed",
+  "id": "KB-04",
+  "evidence": "requests.jsonl",
+  "result": "PASS"
+}

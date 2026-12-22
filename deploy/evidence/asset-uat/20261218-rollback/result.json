@@ -1,0 +1,13 @@
+{
+  "fresh": "PASS",
+  "upgrade": "PASS",
+  "repeat": "PASS",
+  "asset_revision_preserved": true,
+  "event_preserved": true,
+  "old": "3b93ed195e5a0e4d87479f4dc998f7b289481a6667ef300884f4ff9b1766a6fc",
+  "new": "03231b63aeeac4e9714ddd5c7487b63a5c715621ae25a928d5ceb70b3429e2a8",
+  "binary_rollback_before_dependency": "PASS",
+  "old_asset_http_after_dependency": 500,
+  "old_alert_read_after_dependency": "PASS",
+  "reupgrade_preserves_dependency_and_existing_records": "PASS"
+}

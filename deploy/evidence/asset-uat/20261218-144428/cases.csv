@@ -1,0 +1,49 @@
+﻿id,result,environment,time,scenario,expected,detail,evidence
+DB-01,PASS,local-isolated,2026-12-18T07:02:19.966397800Z,在空测试库启动应用，再重复启动,事件表和 asset_revision 正常建立，索引存在，无重复 DDL 错误,all assertions passed,requests.jsonl
+DB-02,PASS,local-isolated,2026-12-18T07:02:20.869961Z,用变更前版本事件脚本初始化另一测试库，保存事件及行数，启动新版本,旧事件字段、内容与行数不变，资产功能可用,all assertions passed,requests.jsonl
+DB-03,PASS,local-isolated,2026-12-18T07:02:24.139903300Z,同一对象创建、修改、停用、恢复，各保存 revision,每次追加版本，旧版本保留，actor 正确，previous 等于前一 body,all assertions passed,requests.jsonl
+DB-04,FAIL,local-isolated,2026-12-18T07:02:24.204789700Z,两客户端读取同一 revision 后并发 PUT,恰好一个成功，另一个 HTTP 409，无丢失更新,"AssertionError concurrent HTTP statuses [200, 500], expected [200, 409]",requests.jsonl
+DB-05,FAIL,local-isolated,2026-12-18T07:02:24.229457100Z,缺少 HOST 或 SERVICE、错误类型引用、跨环境引用,HTTP 400，无新增版本，无部分写入,AssertionError bad references returned HTTP 500,requests.jsonl
+DB-06,PASS,HOST_AGENT isolated,2026-12-18T07:12:44Z,备份测试库后回退应用版本，保留资产表，再重新升级,旧事件功能可用，重新升级资产历史保留,隔离库备份后运行旧包，事件读取 200。重新运行新包后资产读取 200，资产历史行摘要始终一致。,rollback-result.json
+DB-07,PASS,local-isolated,2026-12-18T07:02:25.500771700Z,在隔离实例让资产数据库暂不可用，再查询部署,明确失败，不回退调查，不返回伪造部署，恢复连接后可查询,all assertions passed,requests.jsonl
+SEC-01,PASS,local-isolated,2026-12-18T07:02:23.854886Z,缺少或错误 X-API-Key 访问资产接口,HTTP 401，无资产数据,all assertions passed,requests.jsonl
+SEC-02,FAIL,local-isolated,2026-12-18T07:02:23.865819900Z,正确 API Key，缺账号、缺 token、错 token、伪造账号分别查询,每项 HTTP 403，无资产数据,"AssertionError missing identity or invalid token returned HTTP 500, expected 403",requests.jsonl
+SEC-03,FAIL,local-isolated,2026-12-18T07:02:23.908581900Z,reader-a PUT，writer-a 访问 uat-b,HTTP 403，数据库无变化,AssertionError HTTP status contract violated,requests.jsonl
+SEC-04,PASS,local-isolated,2026-12-18T07:02:23.924314400Z,reader-a 不指定 env 解析重名服务,仅 uat-a 的候选和部署，不因隐藏环境返回歧义,all assertions passed,requests.jsonl
+SEC-05,PASS,local-isolated,2026-12-18T07:02:23.950738800Z,reader-a 查询仅在 uat-b 存在的别名，再用历史时间查询,UNKNOWN，不泄露 uat-b 的对象、标签、数量或存在性,all assertions passed,requests.jsonl
+SEC-06,PASS,local-isolated,2026-12-18T07:02:23.974428200Z,reader-ab 不指定 env 查重名服务，再显式指定 uat-a,先 AMBIGUOUS 且无部署，再仅返回 uat-a,all assertions passed,requests.jsonl
+SEC-07,FAIL,local-isolated,2026-12-18T07:02:23.999139500Z,空白名称、非法 ID、未知 kind、错误标签、非法时间、缺请求体,HTTP 400，无堆栈、SQL、凭据泄露，无写入,"AssertionError invalid input returned HTTP 500, expected 400",requests.jsonl
+SEC-08,FAIL,local-isolated,2026-12-18T07:02:24.059156200Z,用其他账号名称但原账号 token 查询或写入,HTTP 403，无越权,AssertionError forged identity returned HTTP 500,requests.jsonl
+SEC-09,PASS,local-isolated,2026-12-18T07:02:24.075728200Z,客户端附带 actor 字段后写入,审计账号仍是认证账号，不能伪造,all assertions passed,requests.jsonl
+SEC-10,FAIL,local-isolated,2026-12-18T07:02:59.080214100Z,未配置资产账号的实例访问资产功能,默认拒绝，不继承 API Key 的全库资产权限,"AssertionError expected HTTP 403 actual 500 {""code"":500,""message"":""internal error"",""data"":null}",requests.jsonl
+AST-01,PASS,local-isolated,2026-12-18T07:02:24.094385Z,名称 seckill 与别名 秒杀系统分别解析,部署集合和标签相同，比较集合时不依赖顺序,all assertions passed,requests.jsonl
+AST-02,PASS,local-isolated,2026-12-18T07:02:24.106081300Z,查询 svc-seckill 与 svc-other,同一主机多服务正确隔离，无串服务,all assertions passed,requests.jsonl
+AST-03,PASS,local-isolated,2026-12-18T07:02:24.113107900Z,查询 seckill 两个测试副本,各副本出现一次，稳定 ID 不混淆,all assertions passed,requests.jsonl
+AST-04,PASS,local-isolated,2026-12-18T07:02:24.123375400Z,查询无绑定副本,missing 包含 Prometheus、Loki，不生成全局选择器,all assertions passed,requests.jsonl
+AST-05,PASS,local-isolated,2026-12-18T07:02:24.131401400Z,查询未知服务,UNKNOWN，空部署,all assertions passed,requests.jsonl
+AST-06,PASS,local-isolated,2026-12-18T07:02:24.289612800Z,停用 replica-a 后当前查询，再恢复,停用排除该副本，恢复恰好出现一次,all assertions passed,requests.jsonl
+AST-07,PASS,local-isolated,2026-12-18T07:02:24.346491700Z,停用 host-test、恢复，再停用服务、恢复,当前解析排除受影响部署，列表保留停用版本，恢复无重复,all assertions passed,requests.jsonl
+AST-08,PASS,local-isolated,2026-12-18T07:02:24.464235500Z,保存停用前后的数据库时间，分别按 at 查询,每个时刻匹配当时版本，停用前部署仍可定位,all assertions passed,requests.jsonl
+AST-09,PASS,local-isolated,2026-12-18T07:02:24.557150400Z,同一环境另一服务复用同一别名,AMBIGUOUS，不擅自选择第一个服务,all assertions passed,requests.jsonl
+AST-10,PASS,local-isolated,2026-12-18T07:02:24.594057500Z,更改主机名称和观测标签,当前查询新值，历史查询旧值，ID 不变,all assertions passed,requests.jsonl
+AST-11,PASS,local-isolated,2026-12-18T07:02:24.656041700Z,连续修改后立即当前查询,始终看到已提交的最新版本，应用时钟差异不造成旧版本可见,all assertions passed,requests.jsonl
+AST-12,PASS,local-isolated,2026-12-18T07:02:25.082933500Z,有服务但全部部署停用,NO_DEPLOYMENT，不称为未知服务,all assertions passed,requests.jsonl
+CHAT-01,PASS,local-isolated,2026-12-18T07:02:25.144951200Z,正确三类请求头，经 /api/chat 提问 秒杀系统部署在哪？,返回授权环境、服务、部署、主机和观测绑定，与 resolve API 一致,all assertions passed,requests.jsonl
+CHAT-02,PASS,local-isolated,2026-12-18T07:02:25.271445800Z,经 /api/chat_stream 同样提问,SSE 完整结束，结果一致，只有一次 done,all assertions passed,requests.jsonl
+CHAT-03,PASS,local-isolated,2026-12-18T07:02:25.327988Z,缺少个人 token、未知服务、歧义、数据库错误分别提问,拒绝或明确说明问题，无模型补猜和诊断回退,all assertions passed,requests.jsonl
+CHAT-04,PASS,local-isolated,2026-12-18T07:02:25.351337800Z,输入 部署在哪里、部署在哪儿 与可选中英文问号,当前约定后缀正确命中，名称中的前后空白规范处理,all assertions passed,requests.jsonl
+CHAT-05,PASS,local-isolated,2026-12-18T07:02:25.421584600Z,检查这次请求涉及的模型、Planner、Executor、Prometheus、Loki 调用,资产解析请求全部为零次现场调用，只访问资产数据,all assertions passed,requests.jsonl
+CHAT-06,PASS,local-isolated,2026-12-18T07:02:25.423308300Z,查询资产后检查会话历史，再发送普通追问,资产回答未持久化进历史，不向后续模型泄露这次资产数据,all assertions passed,requests.jsonl
+CHAT-07,PASS,local-isolated,2026-12-18T07:02:59.322150400Z,未启用资产功能的隔离实例接收约定问法,明确提示未启用，无调查回退,all assertions passed,requests.jsonl
+E2E-01,PASS,HOST_AGENT verified-51,2026-12-18T07:13:15.535427+00:00,只读核实两机角色和应用版本,证据能区分 HOST_AGENT 与 HOST_SERVICE，版本和本轮构建对应,"New build is running on HOST_AGENT, HOST_SERVICE identified independently",verification.json; discovery.json; release.jsonl
+E2E-02,PASS,HOST_AGENT verified-51,2026-12-18T07:13:15.664782+00:00,核实真实秒杀服务和最终采集标签，建立独立真实映射登记,每个字段有来源，无虚构副本、无主机倒置,"One real service deployment registered after runtime, health, target and 72h Loki stream verification",verification.json; discovery.json; release.jsonl
+E2E-03,PASS,HOST_AGENT verified-51,2026-12-18T07:13:16.171132+00:00,请求 Agent 主机上的新版本聊天接口，询问秒杀部署,回答指向实际 HOST_SERVICE，返回标签与现场事实一致,HTTP 200 deployment answer points to independently verified HOST_SERVICE,verification.json; discovery.json; release.jsonl
+E2E-04,PASS,HOST_AGENT verified-51,2026-12-18T07:13:16.171140+00:00,授权测试方独立访问 Prometheus 核对精确标签样本，访问 Loki 核对精确日志流,真实观测对象与登记同一实例，记录时间窗口及脱敏证据,"Independent Prometheus target sample and Loki exact-label stream sampled in separate operations, 72h range",verification.json; discovery.json; release.jsonl
+E2E-05,BLOCKED,HOST_AGENT,2026-12-18T07:12:44Z,将 E2E-03 资产查询的请求轨迹与 E2E-04 验证操作分开,资产请求自身零现场调用，现场核验操作有独立操作记录,现场核验有独立记录。远端请求关联日志未显示诊断，但缺少全部调用入口的请求级计数，不能据此证明全部零调用。,verification.json; replay-result.json; trace.json
+E2E-06,FAIL,HOST_AGENT verified-51,2026-12-18T07:13:16.182393+00:00,通过只读账号重复 E2E-03，并尝试不可见环境,可见部署正确，不可见环境不泄露,"Visible query uses read-only account, hidden environment expected 403 actual 500; no hidden assets returned",verification.json; discovery.json; release.jsonl
+E2E-07,PASS,HOST_AGENT verified-51,2026-12-18T07:13:16.182403+00:00,对照真实部署数量与资产返回副本数,仅包括核实过且有效的实例，无夹具混入,"Exactly one observed running seckill-app instance, one real asset, no fixture instances",verification.json; discovery.json; release.jsonl
+REG-01,PASS,local-isolated,2026-12-18T07:12:44Z,重跑 AssetsTest、alert 包、agent.aiops 包,本轮测试通过，逐项记录跳过条件,本轮指定范围回归 59 项通过，0 失败，0 跳过。真实 HTTP 验收另计，有失败。,package.log
+REG-02,PASS,HOST_AGENT isolated,2026-12-18T07:12:44Z,使用既有隔离告警回放方法发送带测试标识的模拟告警,事件落库，正常调用原 Supervisor、Planner、Executor，保留 trace,隔离模拟告警 202，trace 含 supervisor、planner、executor，最终分析 succeeded。,replay-result.json
+REG-03,BLOCKED,HOST_AGENT isolated,2026-12-18T07:12:44Z,在回放期间查询测试资产，再正常恢复模拟事件,资产查询无诊断，原告警仍按原规则完成或恢复，无资产范围扩大,回放期间资产聊天 200，原事件 succeeded，恢复请求 202 且原事件 resolved。远端资产请求零诊断调用仍缺完整计数证据。,replay-result.json; trace.json
+REG-04,PASS,local-isolated,2026-12-18T07:12:44Z,检查未授权 instance 与不安全标签输入,现有调查工具白名单和参数约束仍生效，资产录入不授予调查权限,工具测试 restrictScope、enforceScope、scopedPlanCannotOverrideAlertInstance 等通过，约束未放宽。,package.log; regression-tests.json
+REG-05,PASS,HOST_AGENT,2026-12-18T07:12:44Z,比较正式事件、正式记忆与正式通知目标,测试未污染正式数据，未擅自发外部通知,模拟请求只发隔离实例且 FEISHU_ENABLED=false。正式事件、轨迹、通知及记忆等七张原有表与升级前完整备份逐表内容摘要一致。,formal-data-comparison.json; cleanup-result.json; replay-result.json

@@ -17,7 +17,7 @@ import java.util.Optional;
 public class AiOpsPlanParser {
 
     /** 允许作为计划参数的关键字段 */
-    static final List<String> KEY_PARAMETERS = List.of("region", "logTopic", "instance", "timeRange");
+    static final List<String> KEY_PARAMETERS = List.of("region", "logTopic", "instance", "timeRange", "metric", "start", "end", "timestamp", "businessTraceId", "operation", "query");
 
     private final ObjectMapper objectMapper;
 

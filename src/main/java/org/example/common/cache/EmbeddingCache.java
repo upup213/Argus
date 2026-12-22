@@ -43,6 +43,8 @@ public class EmbeddingCache {
     private final TextEmbedding textEmbedding;
     private final String model;
     private final Duration ttl;
+    @Value("${cache.embedding.enabled:true}")
+    private boolean enabled = true;
 
     public EmbeddingCache(StringRedisTemplate redisTemplate,
                           ObjectMapper objectMapper,
@@ -78,7 +80,7 @@ public class EmbeddingCache {
         Map<Integer, String> cachedValues = new LinkedHashMap<>();
         for (Map.Entry<Integer, String> entry : hashes.entrySet()) {
             String key = CACHE_PREFIX + entry.getValue();
-            cachedValues.put(entry.getKey(), redisTemplate.opsForValue().get(key));
+            if (enabled) cachedValues.put(entry.getKey(), redisTemplate.opsForValue().get(key));
         }
 
         int hitsCounter = 0, missesCounter = 0;
@@ -118,7 +120,7 @@ public class EmbeddingCache {
                 cacheHits.put(i, vec);
                 String key = CACHE_PREFIX + hashes.get(i);
                 String jsonVal = objectMapper.writeValueAsString(vec);
-                redisTemplate.opsForValue().set(key, jsonVal, ttl);
+                if (enabled) redisTemplate.opsForValue().set(key, jsonVal, ttl);
             }
         }
 

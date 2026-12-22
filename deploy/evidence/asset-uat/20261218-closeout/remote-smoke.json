@@ -1,0 +1,54 @@
+{
+  "running_jar_sha256": "3b93ed195e5a0e4d87479f4dc998f7b289481a6667ef300884f4ff9b1766a6fc",
+  "compose_redis": [
+    {
+      "health": "healthy",
+      "published_ports": false
+    }
+  ],
+  "checks": {
+    "health": {
+      "request_id": "closeout-32629dc1c4b948f0a6e1016b66822e17",
+      "http": 200,
+      "time": "2026-12-18T07:56:59.792704+00:00",
+      "status": "UP"
+    },
+    "allowed": {
+      "request_id": "closeout-e78965c741484090b14cd247218a19e5",
+      "http": 200,
+      "time": "2026-12-18T07:56:59.807078+00:00",
+      "deployments": [
+        "deployment-seckill-01"
+      ]
+    },
+    "denied": {
+      "request_id": "closeout-0a92229bc06e40babf50d894443b9d03",
+      "http": 403,
+      "time": "2026-12-18T07:56:59.810843+00:00",
+      "no_asset_data": true
+    },
+    "invalid_time": {
+      "request_id": "closeout-9eedba8ab7844c43a85e41e25520ecf4",
+      "http": 400,
+      "time": "2026-12-18T07:56:59.814346+00:00",
+      "no_asset_data": true
+    },
+    "chat": {
+      "request_id": "closeout-a9a4817074954e0d98ed4e1bda1f40e4",
+      "http": 200,
+      "time": "2026-12-18T07:56:59.823360+00:00",
+      "expected_values": true
+    },
+    "sse": {
+      "request_id": "closeout-36bc7cc09e064180a7487bc881d78f4c",
+      "http": 200,
+      "time": "2026-12-18T07:56:59.834814+00:00",
+      "events": [
+        "session",
+        "content",
+        "done"
+      ],
+      "expected_values": true
+    }
+  }
+}

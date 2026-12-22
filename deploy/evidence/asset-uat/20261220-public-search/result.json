@@ -1,0 +1,57 @@
+{
+  "sha256": "2f15eabaa4e9c3dfcd8c5bda66d267bcab9132e43a6b977b49aa274cd7aa4355",
+  "cases": [
+    {
+      "path": "/api/chat",
+      "topic": "Java 17 异步任务",
+      "verified": [
+        "百炼联网搜索",
+        "官方正文访问时间",
+        "https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/concurrent/CompletableFuture.html"
+      ]
+    },
+    {
+      "path": "/api/chat",
+      "topic": "Java 17 线程池 traceId=fixture",
+      "verified": [
+        "未匹配公开主题"
+      ]
+    },
+    {
+      "path": "/api/chat",
+      "topic": "Java 8 线程池",
+      "verified": [
+        "未匹配公开主题"
+      ]
+    },
+    {
+      "path": "/api/chat_stream",
+      "topic": "Java 17 异步任务",
+      "verified": [
+        "百炼联网搜索",
+        "官方正文访问时间",
+        "https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/concurrent/CompletableFuture.html"
+      ]
+    },
+    {
+      "path": "/api/chat_stream",
+      "topic": "Java 17 线程池 traceId=fixture",
+      "verified": [
+        "未匹配公开主题"
+      ]
+    },
+    {
+      "path": "/api/chat_stream",
+      "topic": "Java 8 线程池",
+      "verified": [
+        "未匹配公开主题"
+      ]
+    },
+    {
+      "path": "/api/chat",
+      "topic": "PostgreSQL 16 锁等待",
+      "source": "固定官方链接回查"
+    }
+  ],
+  "cleaned": true
+}

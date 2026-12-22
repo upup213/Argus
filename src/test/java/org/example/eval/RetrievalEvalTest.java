@@ -40,7 +40,8 @@ import java.util.Map;
  * 缺少 DASHSCOPE_API_KEY 时自动跳过，不影响 mvn test。
  * 输出：eval/retrieval-sweep/report-baseline.md + 控制台摘要。
  */
-@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.NONE)
+@SpringBootTest(properties={"milvus.collection-name=argus_eval","rag.retrieval.bm25.dir=aiops-docs"}, webEnvironment = SpringBootTest.WebEnvironment.NONE)
+@EnabledIfEnvironmentVariable(named = "ARGUS_RUN_EVAL", matches = "true")
 @EnabledIfEnvironmentVariable(named = "DASHSCOPE_API_KEY", matches = ".+")
 class RetrievalEvalTest {
 

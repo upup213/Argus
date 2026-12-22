@@ -1,0 +1,4 @@
+*.env
+token
+app.jar
+tls/

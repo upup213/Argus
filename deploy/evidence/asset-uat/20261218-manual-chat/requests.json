@@ -1,0 +1,67 @@
+[
+  {
+    "case": "KB-03",
+    "time": "2026-12-18T11:58:58.087534400Z",
+    "request_id": "uat-3f601a6f-3c4b-44d9-9e7e-f38ee481ca2c",
+    "method": "POST",
+    "path": "/api/chat",
+    "actor": "reader-a",
+    "body": "{\"question\":\"查手册 环境=uat-a manualchatkeyword\"}",
+    "status": 200,
+    "expected": 200,
+    "response": "{\"code\":0,\"message\":\"success\",\"data\":{\"success\":true,\"answer\":\"ManualFixture（chat-manual，版本 6，分片 0）\\nmanualchatkeyword\",\"sessionId\":\"2ef33c8e-0042-4867-ae05-3494834ed822\",\"errorMessage\":null}}",
+    "elapsed_ms": 141
+  },
+  {
+    "case": "KB-03",
+    "time": "2026-12-18T11:58:58.097789300Z",
+    "request_id": "uat-228bdde8-6976-424b-97cf-90f79ea4fae1",
+    "method": "POST",
+    "path": "/api/chat",
+    "actor": "reader-a",
+    "body": "{\"question\":\"查手册 环境=uat-b manualchatkeyword\"}",
+    "status": 200,
+    "expected": 200,
+    "response": "{\"code\":0,\"message\":\"success\",\"data\":{\"success\":true,\"answer\":\"请检查手册环境权限。\",\"sessionId\":\"3489c70b-9866-467d-9b0c-62579cfe5e9a\",\"errorMessage\":null}}",
+    "elapsed_ms": 6
+  },
+  {
+    "case": "KB-03",
+    "time": "2026-12-18T11:58:58.152350900Z",
+    "request_id": "uat-342aa6b7-ca59-472b-be3b-dba6634e7b27",
+    "method": "POST",
+    "path": "/api/chat_stream",
+    "actor": "reader-a",
+    "body": "{\"question\":\"查手册 环境=uat-a manualchatkeyword\"}",
+    "status": 200,
+    "expected": 200,
+    "response": "event:message\ndata:{\"type\":\"session\",\"data\":\"736e8c44-7d0b-4d0e-adaa-1225b698a731\"}\n\nevent:message\ndata:{\"type\":\"content\",\"data\":\"ManualFixture（chat-manual，版本 6，分片 0）\\nmanualchatkeyword\"}\n\nevent:message\ndata:{\"type\":\"done\",\"data\":null}\n\n",
+    "elapsed_ms": 54
+  },
+  {
+    "case": "KB-03",
+    "time": "2026-12-18T11:58:58.165312700Z",
+    "request_id": "uat-6f8a0c7a-07dd-4d15-8324-512bc19d2eb3",
+    "method": "POST",
+    "path": "/api/chat_stream",
+    "actor": "reader-a",
+    "body": "{\"question\":\"查手册 环境=uat-b manualchatkeyword\"}",
+    "status": 200,
+    "expected": 200,
+    "response": "event:message\ndata:{\"type\":\"session\",\"data\":\"9da2a397-79f9-4512-915c-e4b03bfb1855\"}\n\nevent:message\ndata:{\"type\":\"content\",\"data\":\"请检查手册环境权限。\"}\n\nevent:message\ndata:{\"type\":\"done\",\"data\":null}\n\n",
+    "elapsed_ms": 11
+  },
+  {
+    "case": "KB-03",
+    "time": "2026-12-18T11:58:58.190159800Z",
+    "request_id": "uat-f5066d0d-7901-4c37-9641-223c4e9c9c2d",
+    "method": "POST",
+    "path": "/api/chat",
+    "actor": "reader-a",
+    "body": "{\"question\":\"查手册 环境=uat-a manualchatkeyword\"}",
+    "status": 200,
+    "expected": 200,
+    "response": "{\"code\":0,\"message\":\"success\",\"data\":{\"success\":true,\"answer\":\"当前环境的生效手册没有匹配内容。\",\"sessionId\":\"781c3a68-f5e2-47c0-ba69-8f213cfed4cd\",\"errorMessage\":null}}",
+    "elapsed_ms": 11
+  }
+]

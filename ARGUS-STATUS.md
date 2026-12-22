@@ -1,0 +1,56 @@
+# Argus 当前现状
+
+2026-12-18 工作区快照 · [目标蓝图](ARGUS-BLUEPRINT.md) · [阶段计划](ARGUS-PLAN.md)
+
+本文依据工作区代码和既有演练记录整理。本次整理未重部署或重新压测。已跑通的主线是自动告警、受限调查、事件记录和飞书交互。尚不能仅凭一句服务名，在所有入口可靠定位并调查正确部署。
+
+## 5.1 验收状态
+
+**E2E-05 和 REG-03 均为 PASS**。2026-12-18 在 AGENT_IP 独立实例以单行日志配置完成定向复验，见[本轮定向复验报告](deploy/evidence/asset-uat/20261218-175019/summary.md)和[候选包复验手册](ARGUS-5.1-5.2-RETEST.md)。5.1 原 8 项复验通过记录及 5.2 隔离通过记录仍见[原联合验收报告](deploy/evidence/asset-uat/20261218-163443/summary.md)。正式远端继续运行原 5.1，本轮未发布。
+
+### 前期记录
+
+普通和流式聊天支持“秒杀系统部署在哪”这类固定问法。资产 API 支持按账号、环境和时间查询，部署版本保留修改前后值。详见 [资产接口、迁移与回滚](ARGUS-ASSETS.md)。后文涉及资产缺口的描述保留为本次变更前的基线。
+
+2026-12-18 测试 Agent 已在双机核实真实映射并登记 verified-51。真实普通聊天和 SSE 正向通过，原始报告位于 deploy/evidence/asset-uat/20261218-144428。整体结论为不通过，48 项中 38 通过、8 失败、2 受阻。失败集中于 HTTP 异常映射，远端零现场调用证据仍缺。另发现内存会话注册冲突，测试中已恢复远端并新增内网 Redis。未接入飞书资产查询或网页个人凭据，调查实例白名单未扩大。
+
+本地随后修复 HTTP 异常映射和会话实现互斥注册。57 项测试全部通过，其中 HTTP 验收类内部 35 项全部通过，见 deploy/evidence/asset-uat/20261218-local-fix。修复尚未部署远端，不能以本地复测替代远端验收。原始报告及证据保持不变。
+
+## 入口和执行路径
+
+| 入口 | 当前路径 | 边界 |
+|---|---|---|
+| /api/chat、/api/chat_stream | [ChatController](src/main/java/org/example/controller/ChatController.java) 调用 ChatService 的 ReactAgent | 注册知识、指标、可选日志和 MCP 等工具，咨询与现场查询缺统一隔离 |
+| /api/ai_ops | 手动 Supervisor | 与普通会话分开，尚无统一资产解析 |
+| /api/alerts | Webhook 入库， [AlertAnalysisWorker](src/main/java/org/example/alert/AlertAnalysisWorker.java) 领取任务 | 存在 eventOnly 和 Supervisor 两条路径，不能从 succeeded 推断模型查过日志 |
+| 飞书长连接 | [FeishuQueue](src/main/java/org/example/alert/FeishuQueue.java) 处理通知和证据、排查、复盘、确认、纠正、撤销等命令 | 已有主动通知和权限审计，命令“排查”目前只查 UP，未完整进入 Supervisor |
+
+### 自动调查中谁决定下一步
+
+1. 程序绑定 instance、告警前 15 分钟窗口和可选 businessTraceId。[告警规则](deploy/alerting/rules.yml) 中的 snapshot: database 可触发瞬时数据库取证。快照和模型工具选择分开看。
+2. [SupervisorAiOpsRunner](src/main/java/org/example/agent/aiops/SupervisorAiOpsRunner.java) 复用 Planner 和 Executor。自动调查首轮由策略调用 queryInternalDocs。compactGuide 从召回结果选择格式合规、告警同名或主指标匹配的手册，最多保留 600 字符。
+3. 模型在可用指标、日志、工作区、数据库取证与结束动作中选择。[执行上下文](src/main/java/org/example/agent/aiops/AiOpsExecutionContext.java) 和 [执行拦截器](src/main/java/org/example/agent/aiops/PlanEnforcementInterceptor.java) 约束参数、范围、重复调用和预算。基础预算 6，自动调查增加 1，有 CLI 样本再增加 1。单工具 5 秒，调查上限 60 秒。非法输出可能触发程序回退。
+4. 程序校验证据并生成报告。[IncidentService](src/main/java/org/example/alert/IncidentService.java) 可按同服务、环境、告警名附上最多 3 条已确认案例，排除演练。召回发生在报告阶段，Planner 尚未用案例决定下一步。
+
+排查行为时按事件 ID 查看 [数据库结构](src/main/resources/db/alert-events-schema.sql) 中的 alert_events 和 alert_trace_steps，再对照 [回放轨迹](deploy/runbook-replay.txt)。先确认路径、工具是否开放和实际调用，再看过滤条件、结果状态与回退。EMPTY 只说明该次查询没有匹配记录。
+
+## 当前数据与部署
+
+- 既有部署中 AGENT_IP 是 Agent 兼压测机，AVILIBLE_IP 是秒杀服务机。后者运行 seckill-app、MySQL、Redis、RabbitMQ 和 Alloy。源码模块数不能用来推断部署数。配置和监控标签尚未形成资产库。
+- PostgreSQL 保存事件、轨迹、事件成员、历史版本和飞书记录。会话可使用内存或 Redis。既有 Agent 机未部署 Redis，关闭 embedding 缓存后直接向量化。
+- [日志工作区](deploy/evidence-cli/README.md) 对接 Loki。自动查询每页 1000 条，受 20 页、12000 行、估算 3 MB 和 3.5 秒分页预算限制。隔离容器无网络、非 root，文件 30 分钟过期。只开放 exceptions、timeouts、failures、context 等固定操作。
+- [内部手册](deploy/runbooks) 共 8 份。[RetrievalService](src/main/java/org/example/service/RetrievalService.java) 已有向量与关键词检索相关实现，已有 /api/upload 和 /api/index/tasks。版本审核、撤回、全索引清理和权限管理仍待补齐。
+- 既有清理记录显示工作区移除 2148 份旧语料，biz 中清除 22227 条对应向量，复查该来源为零。正式部署使用 argus_runbooks_17，仓库默认集合仍需核对。eval 仍有离线材料。清理相关配置变更尚未重新部署，既有本地回归 58 项中 55 通过、3 跳过。
+
+## 演练能证明什么
+
+| 记录 | 观测结果 | 仍需验证 |
+|---|---|---|
+| [数据库演练](deploy/alerting/database-diagnostics.md) · fa023bbf-d057-476e-8bb2-34b6221da74d | 活跃连接 30/30，等待峰值 34，30 个线程等待元数据锁，应用出现获取连接超时 | 尚未把具体业务请求、应用连接与持锁线程逐一关联。禁止写入正式记忆 |
+| [访问日志](deploy/evidence-cli/k6-access-trace.txt) 与 [大批量日志](deploy/evidence-cli/k6-bulk-trace.txt) | 2990 条代理日志经 Alloy 采集。另一次 10291 条代理日志分 11 页读取，找到 3 条注入超时 | 大批量样本直写 Loki，绕过 Alloy，且使用旧调度。需用当前版本验证真实应用异常栈 |
+| [手册回放](deploy/runbook-replay.txt) | NewCacheLatency 通过 REDIS_SECONDS 匹配 Redis 手册。连接池场景选择等待、活跃、容量、5xx 与日志 | 两次均为模拟告警调用真实工具，未制造新的业务故障 |
+| [复盘机制](deploy/alerting/incident-memory.md) 与 [飞书接入](deploy/alerting/feishu.md) | 已有反馈、复盘、通知与查询路径 | 仍需验证通知中断补发、真实授权确认后的跨事件引用，以及案例与现场冲突 |
+
+## 下一处缺口
+
+缺少统一的部署事实来源。先完成阶段 5.1 的服务别名到实例和观测标签查询。依赖管理、Git 版本映射、错误码字典、官方搜索、统一意图和调查前经验召回均属于后续工作。第一至四阶段仍需补并发、乱序、租约、降级及真实链路验收，详见计划。

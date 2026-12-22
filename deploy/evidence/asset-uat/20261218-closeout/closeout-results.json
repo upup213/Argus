@@ -1,0 +1,182 @@
+[
+  {
+    "id": "DB-04",
+    "result": "PASS",
+    "requests": [
+      {
+        "request_id": "uat-307230e2-c8a2-4ba5-9ddd-fb2b5ad54753",
+        "http": 200
+      },
+      {
+        "request_id": "uat-0880d527-2c0e-436d-beb8-ee39e2fcda67",
+        "http": 200
+      },
+      {
+        "request_id": "uat-504f269a-8761-411c-a87f-41cab347724d",
+        "http": 409
+      }
+    ],
+    "evidence": "requests.jsonl; http-cases.json"
+  },
+  {
+    "id": "DB-05",
+    "result": "PASS",
+    "requests": [
+      {
+        "request_id": "uat-09ad1691-ea67-4df3-983a-fce0c932a836",
+        "http": 400
+      },
+      {
+        "request_id": "uat-9a85f57c-e3e5-42b9-926a-6b95dd4240be",
+        "http": 400
+      },
+      {
+        "request_id": "uat-90b7478c-5ef8-4de0-b26f-ed56b0941061",
+        "http": 400
+      },
+      {
+        "request_id": "uat-f6efd8cb-b67d-456b-b49e-16df6ce3fb6f",
+        "http": 400
+      },
+      {
+        "request_id": "uat-eed5487b-a314-49f0-9462-146d62c3ff1e",
+        "http": 400
+      }
+    ],
+    "evidence": "requests.jsonl; http-cases.json"
+  },
+  {
+    "id": "SEC-02",
+    "result": "PASS",
+    "requests": [
+      {
+        "request_id": "uat-e8eb4007-82c9-439d-b072-ac372a05c3cf",
+        "http": 403
+      },
+      {
+        "request_id": "uat-3b86cff1-034a-4a11-88bf-5b562a45a538",
+        "http": 403
+      },
+      {
+        "request_id": "uat-87077ba7-fdb8-42f9-b22d-d119098e2e64",
+        "http": 403
+      },
+      {
+        "request_id": "uat-021daa82-93ab-4956-8043-3b17c43ae9de",
+        "http": 403
+      }
+    ],
+    "evidence": "requests.jsonl; http-cases.json"
+  },
+  {
+    "id": "SEC-03",
+    "result": "PASS",
+    "requests": [
+      {
+        "request_id": "uat-ecae6316-8f25-44ce-a2a4-5872bdebdd08",
+        "http": 403
+      },
+      {
+        "request_id": "uat-dc61211b-7518-4db1-8d10-e2321df04d5a",
+        "http": 403
+      }
+    ],
+    "evidence": "requests.jsonl; http-cases.json"
+  },
+  {
+    "id": "SEC-07",
+    "result": "PASS",
+    "requests": [
+      {
+        "request_id": "uat-5ab90b6a-0f14-4569-8af0-2b044437fff5",
+        "http": 400
+      },
+      {
+        "request_id": "uat-345e6500-d025-42f3-8a36-7443aed6b9f8",
+        "http": 400
+      },
+      {
+        "request_id": "uat-8a081cff-0533-4582-a280-e9a0fdae5ccd",
+        "http": 400
+      },
+      {
+        "request_id": "uat-573aea03-daaa-4517-b2fc-3f6338bfcc4d",
+        "http": 400
+      },
+      {
+        "request_id": "uat-04d22c0a-d18b-47fe-a772-0bd8ac6c8e02",
+        "http": 400
+      },
+      {
+        "request_id": "uat-9b407035-6fc5-4617-8171-dda492bb7be4",
+        "http": 400
+      }
+    ],
+    "evidence": "requests.jsonl; http-cases.json"
+  },
+  {
+    "id": "SEC-08",
+    "result": "PASS",
+    "requests": [
+      {
+        "request_id": "uat-a5582326-ce6d-4d93-8469-5a1fa2f9075c",
+        "http": 403
+      },
+      {
+        "request_id": "uat-41c363a7-b5e3-4115-aaf9-263001b110e8",
+        "http": 403
+      }
+    ],
+    "evidence": "requests.jsonl; http-cases.json"
+  },
+  {
+    "id": "SEC-10",
+    "result": "PASS",
+    "requests": [
+      {
+        "request_id": "uat-f729ba52-fbb7-485e-a391-6955099493d7",
+        "http": 403
+      }
+    ],
+    "evidence": "requests.jsonl; http-cases.json"
+  },
+  {
+    "id": "E2E-06",
+    "result": "PASS",
+    "requests": [
+      {
+        "request_id": "closeout-e78965c741484090b14cd247218a19e5",
+        "http": 200,
+        "time": "2026-12-18T07:56:59.807078+00:00",
+        "deployments": [
+          "deployment-seckill-01"
+        ]
+      },
+      {
+        "request_id": "closeout-a9a4817074954e0d98ed4e1bda1f40e4",
+        "http": 200,
+        "time": "2026-12-18T07:56:59.823360+00:00",
+        "expected_values": true
+      },
+      {
+        "request_id": "closeout-0a92229bc06e40babf50d894443b9d03",
+        "http": 403,
+        "time": "2026-12-18T07:56:59.810843+00:00",
+        "no_asset_data": true
+      }
+    ],
+    "evidence": "remote-smoke.json"
+  },
+  {
+    "id": "E2E-05",
+    "result": "BLOCKED",
+    "reason": "Deployed smoke emits request IDs, but has no verified complete request-correlated counters or spans across all diagnostic entry points.",
+    "evidence": "remote-smoke.json; trace.json"
+  },
+  {
+    "id": "REG-03",
+    "result": "BLOCKED",
+    "reason": "No new alert replay performed, and complete request-level zero-call proof for the historical isolated replay is still missing.",
+    "evidence": "trace.json; ../20261218-144428/replay-result.json"
+  }
+]

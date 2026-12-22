@@ -46,7 +46,25 @@ class AiOpsOrchestrationTest {
                 .planner(VALID_REPORT)
                 .supervisor("FINISH");
 
-        OverAllState state = run(model, 5_000, tool);
+        var logger = (ch.qos.logback.classic.Logger) org.slf4j.LoggerFactory.getLogger(
+                org.example.common.RequestEvidence.class);
+        var appender = new ch.qos.logback.core.read.ListAppender<ch.qos.logback.classic.spi.ILoggingEvent>();
+        appender.start();
+        logger.addAppender(appender);
+        var run = new java.util.concurrent.FutureTask<>(() -> run(model, 5_000, tool));
+        var event = java.util.UUID.randomUUID();
+        try {
+            org.example.common.RequestEvidence.alertAttempt(event, 1, run);
+        } finally {
+            logger.detachAppender(appender);
+            appender.stop();
+        }
+        OverAllState state = run.get();
+        assertThat(appender.list).anySatisfy(entry -> {
+            String line = entry.getFormattedMessage();
+            assertThat(line).contains("trace_id=alert-" + event + "-1")
+                    .matches(".*model=[1-9][0-9]* planner=[1-9][0-9]* executor=[1-9][0-9]* .*");
+        });
 
         AiOpsReportResult report = AiOpsReportValidator.validate(
                 state.value(AiOpsStateKeys.REPORT, String.class).orElse(null));

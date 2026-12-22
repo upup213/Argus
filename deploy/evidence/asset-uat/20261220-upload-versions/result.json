@@ -1,0 +1,12 @@
+{
+  "sha256": "5ea983584ff570e39db50f019ae6dcff89ae55cdbf43bea24c94e91dbead698b",
+  "milvusImage": "argus-uat-milvus:2.5.10",
+  "cases": [
+    "initial publication",
+    "old results after each new batch",
+    "new results after publication",
+    "same new results after reopening state"
+  ],
+  "embedding": "deterministic fixture",
+  "cleaned": true
+}

@@ -1,5 +1,7 @@
 # Argus
 
+[目标蓝图](ARGUS-BLUEPRINT.md) · [当前现状](ARGUS-STATUS.md) · [八阶段计划与验收清单](ARGUS-PLAN.md)
+
 > 基于 Spring Boot + Spring AI 的智能问答与 AIOps 智能运维系统
 
 [![Java](https://img.shields.io/badge/Java-17-orange)](https://openjdk.org/)
@@ -9,9 +11,9 @@
 Argus 是一个面向服务器运维场景的 AI 智能体系统，围绕两条能力线构建：
 
 - **RAG 智能问答**：Milvus 向量检索 + BM25 关键词召回 + RRF 融合 + gte-rerank 重排，配合 DashScope 通义千问，提供检索增强生成、多轮对话与 SSE 流式输出。
-- **AIOps 智能运维**：基于 Spring AI Agent（Planner-Executor-Replanner）编排，按“规划-执行-再规划”拉取 Prometheus 告警、CLS 日志与运维知识库，生成结构化诊断报告。当前由用户手动触发；告警自动接入与冷却属于规划项。
+- **AIOps 智能运维**支持手动分析和 Alertmanager 自动告警。Supervisor 调度调查，结合内部手册、Prometheus 指标、Loki 日志和可选数据库快照生成报告。
 
-> 已实现能力和规划中能力严格区分，见下方“项目状态”；告警自动接入的目标链路写在「核心链路」和「路线图」中，代码尚未实现。
+> 已实现能力和规划中能力严格区分，见下方“项目状态”。
 
 ## 项目状态
 
@@ -20,7 +22,9 @@ Argus 是一个面向服务器运维场景的 AI 智能体系统，围绕两条�
 | 对话、RAG、SSE、会话、鉴权、可观测性 | 已实现 |
 | 混合检索（BM25 + RRF）与 gte-rerank 重排 | 已实现，可用 `RAG_RETRIEVAL_MODE` 切换 |
 | AIOps 手动分析（`POST /api/ai_ops`） | 已实现，用户触发 |
-| 告警自动接入、指纹冷却、异步 Worker | 规划中，目标链路见「核心链路 · 自动告警时序」 |
+| Alertmanager Webhook、事件指纹幂等和 PostgreSQL 事件记录 | 初版代码已加入，需启用 `ALERTING_ENABLED` 和 PostgreSQL |
+| 告警自动分析 Worker、报告持久化与重试 | 初版代码已加入，需额外启用 `ALERT_ANALYSIS_ENABLED` |
+| 实例取证、飞书通知与人工复盘 | 已有演练记录，跨入口的服务定位与权限控制待完善 |
 
 ---
 
@@ -46,7 +50,7 @@ Argus 是一个面向服务器运维场景的 AI 智能体系统，围绕两条�
 ## 核心特性
 
 - **RAG 问答**：标题/段落分片 + 向量检索 + BM25 关键词召回 + RRF 融合 + gte-rerank 重排 + 多轮上下文 + SSE 流式输出。
-- **AIOps 运维**：用户触发后，多 Agent 协作拉取 Prometheus 告警、检索云日志（CLS / MCP）、结合知识库生成诊断报告；自动接入与冷却为规划项。
+- **告警处理**通过 PostgreSQL 保存事件与调查轨迹，支持异步分析、飞书通知和复盘反馈。
 - **Agent 工具集**：文档检索、告警查询、日志查询、时间工具，可自动触发调用。
 - **会话治理**：Redis / 内存双后端、LRU 淘汰、TTL 过期清理、上下文窗口维护。
 - **工程化加固**：统一响应体、全局异常处理、TraceId 链路、X-API-Key 鉴权、CORS 白名单、启动配置校验。
@@ -168,9 +172,9 @@ flowchart TD
     ANS --> U
 ```
 
-### 3. 自动告警处理时序（规划中）
+### 3. 自动告警处理时序
 
-> 当前 `/api/ai_ops` 仍需用户点击触发，Agent 通过 `queryPrometheusAlerts` 主动拉取告警；下面是从告警产生到报告落库的目标链路，代码尚未实现。
+> 启用后台 Worker 后可自动生成报告。飞书通知需[单独配置](deploy/alerting/feishu.md)。
 
 ```mermaid
 sequenceDiagram
@@ -178,23 +182,23 @@ sequenceDiagram
     participant P as Prometheus
     participant AM as Alertmanager
     participant API as 接收接口 /api/alerts
-    participant R as Redis 冷却
+    participant DB as PostgreSQL 事件库
     participant Q as 队列 / Worker
     participant AI as AIOps
-    participant D as 存储 / IM / 工单
+    participant D as 飞书通知队列
 
-    Note over P,AM: 规划中，尚未实现
     P->>AM: 规则 firing
     AM->>API: POST webhook (alerts[])
-    API->>R: SET NX EX 指纹
-    R-->>API: 首单 / 已存在
+    API->>DB: 指纹 + startsAt 幂等写入
+    DB-->>API: 新事件 / 重复事件
     API-->>AM: 202 Accepted
-    API->>Q: 仅首单入队
+    Note over API,Q: 自动分析由 ALERT_ANALYSIS_ENABLED 控制
     Q->>AI: 取任务 + 告警上下文
     AI-->>Q: 报告 / PARTIAL
-    Q->>D: 落库 + 通知 / 工单
+    Q->>DB: 报告 + 事件处理结果
+    Q->>D: 入队通知（启用时）
     AM->>API: resolved
-    API->>R: 清除冷却 key
+    API->>DB: 更新事件状态为 resolved
 ```
 
 ---
@@ -250,7 +254,7 @@ Argus/
 │   ├── application.yml             # 运行配置（敏感值走环境变量）
 │   └── application.yml.example     # 配置模板（含环境变量清单）
 ├── src/test/java/                  # Mockito 离线单元测试
-├── aiops-docs/                     # 运维知识库文档
+├── deploy/runbooks/                # 内部排查手册
 ├── eval/                           # 检索评测脚本、评测集与报告
 ├── scripts/ci.sh                   # CI 门禁脚本
 ├── Dockerfile                      # 多阶段构建，非 root 运行
@@ -281,13 +285,18 @@ Argus/
 | `MILVUS_URI` | 是 | 空 | Milvus 连接地址（如 `http://localhost:19530`）|
 | `MILVUS_TOKEN` | 否 | 空 | Milvus 访问令牌 |
 | `MILVUS_DATABASE` | 否 | `default` | Milvus 数据库 |
-| `MCP_TENCENT_CLS_SSE_ENDPOINT` | 真实日志时必填 | - | 腾讯云 CLS MCP SSE 端点（路径含凭证）|
+| `MCP_TENCENT_CLS_SSE_ENDPOINT` | 使用 CLS MCP 时填写 | - | 腾讯云 CLS MCP SSE 端点（路径含凭证）|
 | `SPRING_AI_MCP_CLIENT_ENABLED` | 否 | `true` | 设为 `false` 关闭 MCP，离线 / Mock 时使用 |
 | `REDIS_HOST` / `REDIS_PORT` | 否 | `localhost` / `6379` | Redis 地址 |
 | `REDIS_PASSWORD` | 否 | 空 | Redis 密码 |
 | `APP_ALLOWED_ORIGINS` | 否 | 空 | CORS 白名单，逗号分隔；空 = 拒绝跨域 |
 | `RAG_RETRIEVAL_MODE` | 否 | `vector` | `vector` / `bm25` / `hybrid` / `hybrid+rerank` |
 | `RAG_RERANK_ENABLED` | 否 | `true` | 重排开关，失败时降级为 RRF 顺序 |
+| `ALERTING_ENABLED` | 否 | `false` | 启用 Alertmanager Webhook 与事件持久化 |
+| `ALERT_ANALYSIS_ENABLED` | 否 | `false` | 启用数据库轮询 Worker 自动调用 AIOps，会产生模型调用 |
+| `ALERT_WEBHOOK_TOKEN` | 告警启用时必填 | - | Webhook 专用 Bearer token |
+| `ALERT_DATABASE_URL` | 否 | 本机 PostgreSQL | 告警事件数据库 JDBC 地址 |
+| `ALERT_DATABASE_USERNAME` / `ALERT_DATABASE_PASSWORD` | 告警启用时必填 | `argus` / 空 | PostgreSQL 凭证 |
 
 > 集合名、上传路径、会话后端目前在 `application.yml` 中直接配置（`milvus.collection-name`、`file.upload.path`、`session.store`）。纯离线演示可设 `SPRING_AI_MCP_CLIENT_ENABLED=false`、`CLS_MOCK_ENABLED=true`、`PROMETHEUS_MOCK_ENABLED=true`。完整清单与密钥轮换指引见 [`application.yml.example`](src/main/resources/application.yml.example)。
 
@@ -326,21 +335,21 @@ mvn spring-boot:run
 
 ### 初始化知识库
 
-将 `aiops-docs/` 下的运维文档向量化写入 Milvus（上传后异步索引，可轮询 `taskId` 查看进度）：
+将 `deploy/runbooks/` 下的运维文档向量化写入 Milvus（上传后异步索引，可轮询 `taskId` 查看进度）：
 
 ```bash
 # 上传单个文档并触发向量化
 curl -X POST http://localhost:9900/api/upload \
   -H "X-API-Key: $APP_API_KEY" \
-  -F "file=@aiops-docs/cpu_high_usage.md"
+  -F "file=@deploy/runbooks/SeckillCpuHigh.md"
 
-# 也可用 Makefile 批量上传 aiops-docs/*.md（见下方注意）
+# 也可用 Makefile 批量上传 deploy/runbooks/*.md
 make upload
 # 或一键初始化（启动向量库 → 启动服务 → 上传文档）
 make init
 ```
 
-> ⚠️ 注意：`make upload` / `make init` 内部调用 `/api/upload` 与 `/milvus/health` 时未携带 `X-API-Key`，在开启鉴权的环境下会返回 401。若要使用 Make 流程，请为其 curl 命令补上 `-H "X-API-Key: $APP_API_KEY"`；或直接使用上方带鉴权头的 curl 命令。
+> 运行时手册来自 `deploy/runbooks/`。旧评测目录 `aiops-docs/` 仅供离线实验。评测向量使用独立集合 `argus_eval`。上传前将 `APP_API_KEY` 导出到环境变量，上传后请核对异步任务与实际召回。参见 [阶段计划](ARGUS-PLAN.md)。
 
 ### 验证
 
@@ -409,7 +418,37 @@ POST /api/ai_ops
 X-API-Key: <APP_API_KEY>
 ```
 
-用户触发后执行「读取告警 → 拆解任务 → 执行诊断 → 生成报告」的多 Agent 流程；SSE 先推送进度，再分段推送最终报告。自动接入与冷却尚未实现。
+用户触发后执行「读取告警 → 拆解任务 → 执行诊断 → 生成报告」的多 Agent 流程；SSE 先推送进度，再分段推送最终报告。
+
+### Alertmanager 事件接收
+
+设置 `ALERTING_ENABLED=true`、PostgreSQL 连接配置和独立的 `ALERT_WEBHOOK_TOKEN` 后，`POST /api/alerts` 可接收 Alertmanager webhook，验证 Bearer token，将 firing / resolved 告警按 fingerprint 与 startsAt 组成事件键写入 PostgreSQL。重复投递会更新事件并增加 `repeat_count`。设置 `ALERT_ANALYSIS_ENABLED=true` 后，数据库轮询 Worker 会领取 firing 事件、调用现有 AIOps 流程并将结构化报告、重试次数和失败状态持久化。自动分析默认关闭以避免未配置阶段产生模型费用。Supervisor 调查路径按实例与时间窗取证，详见[演练记录](deploy/alerting/README.md)。
+
+使用 Docker Compose 时，可先启动可选的事件数据库，再启用应用中的告警配置：
+
+```bash
+docker compose --profile alerting up -d alert-db
+docker compose up -d --build app
+```
+
+需在 `.env` 中设置 `ALERTING_ENABLED=true`、`ALERT_ANALYSIS_ENABLED=true`、`ALERT_WEBHOOK_TOKEN`、`ALERT_DATABASE_PASSWORD`，并重建应用容器。若只想接收并记录事件，可将 `ALERT_ANALYSIS_ENABLED` 保持为 `false`。Alertmanager receiver 示例：
+
+```yaml
+route:
+  receiver: argus
+  group_by: [alertname, service]
+receivers:
+  - name: argus
+    webhook_configs:
+      - url: http://argus-app:9900/api/alerts
+        send_resolved: true
+        http_config:
+          authorization:
+            type: Bearer
+            credentials: <与 ALERT_WEBHOOK_TOKEN 相同的值>
+```
+
+Webhook 返回 `202`、本次新增/重复/恢复事件计数和事件 ID。`GET /api/alerts/{eventId}` 使用应用的 `X-API-Key` 查询事件、分析状态与报告。
 
 ### 会话管理
 
@@ -470,7 +509,7 @@ Mock 开关（用于离线测试）：`prometheus.mock-enabled`、`cls.mock-enab
 
 ## 评测结果
 
-RAG 检索在 v3 开发集（117 题，原文 span 口径）上的消融如下；holdout 未参与调参。
+以下为已移除的旧语料在 v3 开发集（117 题）上的历史结果。当前运行手册需单独评测。
 
 | 方案 | HitRate@5 | Recall@5 | 证据完整率@5 | MRR@10 |
 |---|---:|---:|---:|---:|
@@ -515,24 +554,15 @@ GitHub Actions 复用同一 `scripts/ci.sh`，见 [`.github/workflows/ci.yml`](.
 
 ## 路线图
 
-告警自动接入按以下阶段推进（当前均未实现）：
-
-1. 抽出 `PrometheusAlertClient`，保持现有工具输出不变；
-2. `AlertFingerprint` + `AlertCooldownStore`（Redis `SET NX EX`，内存兜底）；
-3. 轮询器 dry-run，只记录 `NEW / SUPPRESSED`，不入队；
-4. `AiOpsService` 接收告警上下文，后台执行并落存储；
-5. `POST /api/alerts` 接收 Alertmanager webhook，返回 `202`；
-6. 有界队列、重试/死信、IM/工单通知。
-
-冷却规则：同指纹窗口内只分析一次；级别升高、`resolved`、窗口到期需要放行；抑制也必须留下审计计数。
+下一步是按服务名和环境定位部署实例及观测标签。各阶段任务和验收状态统一维护在[阶段计划](ARGUS-PLAN.md)。
 
 ## 已知限制
 
-- AIOps 目前由用户手动触发，没有告警自动接入与冷却；`/api/ai_ops` 无告警入参。
+- 飞书“排查”命令目前只查询 UP 指标，完整调查仍需接入。
 - AIOps 报告是编排完成后分段推送，不是逐 token 流式。
-- 真实日志查询依赖 MCP / 腾讯云 CLS；离线模式使用 Mock 数据。
+- 自动调查的日志覆盖范围取决于 Alloy 采集和 Loki 标签绑定。离线 Mock 结果不能用作现场证据。
 - 会话 LRU 与活跃连接计数是单实例状态，多实例需要会话网关 / 粘性路由。
-- 鉴权为 API Key，不提供用户身份、RBAC 与审计。
+- Web API 使用 API Key，飞书命令已有独立权限校验和审计。各入口尚未统一授权。
 
 ---
 

@@ -37,6 +37,23 @@ public class QueryMetricsTools {
     @Value("${prometheus.mock-enabled:false}")
     private boolean mockEnabled;
     
+    @org.springframework.beans.factory.annotation.Autowired
+    private PrometheusMetrics metrics;
+
+    @Tool(description="Query one live Prometheus metric for an allowed seckill instance.")
+    public PrometheusMetrics.Result queryMetric(PrometheusMetrics.Metric metric, String instance) {
+        return metrics.query(metric, instance, null, Instant.now());
+    }
+
+    @Tool(description="Query historical Prometheus samples at 15 second steps. UTC ISO-8601 start and end, max 1h.")
+    public PrometheusMetrics.Result queryMetricRange(PrometheusMetrics.Metric metric, String instance, String start, String end) {
+        try {
+            return metrics.query(metric, instance, Instant.parse(start), Instant.parse(end));
+        } catch (java.time.DateTimeException | NullPointerException e) {
+            return new PrometheusMetrics.Result("INVALID_TIME", "", List.of());
+        }
+    }
+
     private OkHttpClient httpClient;
     
     @jakarta.annotation.PostConstruct
@@ -73,23 +90,14 @@ public class QueryMetricsTools {
                     return buildErrorResponse("Prometheus API 返回非成功状态: " + result.getStatus(), result.getError());
                 }
                 
-                // 转换为简化格式，对于相同的 alertname，只保留第一个
-                Set<String> seenAlertNames = new HashSet<>();
                 simplifiedAlerts = new ArrayList<>();
                 
                 for (PrometheusAlert alert : result.getData().getAlerts()) {
                     String alertName = alert.getLabels().get("alertname");
                     
-                    // 如果这个 alertname 已经存在，跳过
-                    if (seenAlertNames.contains(alertName)) {
-                        continue;
-                    }
-                    
-                    // 标记为已见过
-                    seenAlertNames.add(alertName);
-                    
                     SimplifiedAlert simplified = new SimplifiedAlert();
                     simplified.setAlertName(alertName);
+                    simplified.setInstance(alert.getLabels().get("instance"));
                     simplified.setDescription(alert.getAnnotations().getOrDefault("description", ""));
                     simplified.setState(alert.getState());
                     simplified.setActiveAt(alert.getActiveAt());
@@ -118,7 +126,7 @@ public class QueryMetricsTools {
     
     /**
      * 构建 Mock 告警数据
-     * 与 aiops-docs 文档中的告警类型对应：
+     * 仅用于模拟模式的示例类型：
      * - HighCPUUsage: CPU使用率过高
      * - HighMemoryUsage: 内存使用率过高
      * - HighDiskUsage: 磁盘使用率过高
@@ -179,6 +187,7 @@ public class QueryMetricsTools {
                 .get()
                 .build();
         
+        org.example.common.RequestEvidence.hit(org.example.common.RequestEvidence.Entry.PROMETHEUS);
         try (Response response = httpClient.newCall(request).execute()) {
             if (!response.isSuccessful()) {
                 throw new RuntimeException("HTTP 请求失败: " + response.code());
@@ -271,6 +280,7 @@ public class QueryMetricsTools {
     public static class SimplifiedAlert {
         @JsonProperty("alert_name")
         private String alertName;
+        private String instance;
         
         @JsonProperty("description")
         private String description;

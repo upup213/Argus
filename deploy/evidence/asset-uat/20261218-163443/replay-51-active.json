@@ -1,0 +1,518 @@
+{
+  "container": "argus51-joint-c14767f9d37c",
+  "database": "argus51_joint_c14767f9d37c",
+  "notification_enabled": false,
+  "requests": [
+    {
+      "path": "/api/chat",
+      "http": 200,
+      "request_id": "joint-6f150b40bcd2481d8f3f96311ac6b56b",
+      "trace_echo": true,
+      "correct_asset": true,
+      "events": []
+    },
+    {
+      "path": "/api/chat_stream",
+      "http": 200,
+      "request_id": "joint-934c680505e940e5997ee666d87dc92e",
+      "trace_echo": true,
+      "correct_asset": true,
+      "events": [
+        "session",
+        "content",
+        "done"
+      ]
+    }
+  ],
+  "event_id": "2005f896-b8d4-45f0-b535-2cccde019fbb",
+  "firing_http": 202,
+  "firing_request": "joint-5b79db174158435dbaf0b2696cf40bea",
+  "before_asset_queries": "running",
+  "after_asset_queries": "running",
+  "analysis_status": "succeeded",
+  "steps": [
+    {
+      "sequence": 1,
+      "at": "2026-12-18T08:41:09.411752Z",
+      "attempt": 0,
+      "round": 0,
+      "stage": "webhook",
+      "outcome": "firing",
+      "elapsedMs": 0
+    },
+    {
+      "sequence": 2,
+      "at": "2026-12-18T08:41:09.813899Z",
+      "attempt": 1,
+      "round": 0,
+      "stage": "dispatch",
+      "outcome": "claimed",
+      "elapsedMs": 0
+    },
+    {
+      "sequence": 3,
+      "at": "2026-12-18T08:41:09.818758Z",
+      "attempt": 1,
+      "round": 0,
+      "stage": "analysis",
+      "outcome": "start",
+      "elapsedMs": 0
+    },
+    {
+      "sequence": 4,
+      "at": "2026-12-18T08:41:09.827899Z",
+      "attempt": 1,
+      "round": 0,
+      "stage": "supervisor",
+      "outcome": "start",
+      "elapsedMs": 0
+    },
+    {
+      "sequence": 5,
+      "at": "2026-12-18T08:41:09.836755Z",
+      "attempt": 1,
+      "round": 0,
+      "stage": "tools",
+      "outcome": "scoped",
+      "elapsedMs": 0
+    },
+    {
+      "sequence": 6,
+      "at": "2026-12-18T08:41:10.126351Z",
+      "attempt": 1,
+      "round": 0,
+      "stage": "routing",
+      "outcome": "invoke",
+      "elapsedMs": 0
+    },
+    {
+      "sequence": 7,
+      "at": "2026-12-18T08:41:10.248708Z",
+      "attempt": 1,
+      "round": 0,
+      "stage": "routing",
+      "outcome": "planner_agent",
+      "elapsedMs": 0
+    },
+    {
+      "sequence": 8,
+      "at": "2026-12-18T08:41:10.274463Z",
+      "attempt": 1,
+      "round": 0,
+      "stage": "planner",
+      "outcome": "start",
+      "elapsedMs": 0
+    },
+    {
+      "sequence": 9,
+      "at": "2026-12-18T08:41:10.279794Z",
+      "attempt": 1,
+      "round": 0,
+      "stage": "decision",
+      "outcome": "retrieval",
+      "elapsedMs": 5
+    },
+    {
+      "sequence": 10,
+      "at": "2026-12-18T08:41:10.288811Z",
+      "attempt": 1,
+      "round": 0,
+      "stage": "planner",
+      "outcome": "EXECUTE",
+      "elapsedMs": 14
+    },
+    {
+      "sequence": 11,
+      "at": "2026-12-18T08:41:10.301794Z",
+      "attempt": 1,
+      "round": 1,
+      "stage": "routing",
+      "outcome": "executor_agent",
+      "elapsedMs": 0
+    },
+    {
+      "sequence": 12,
+      "at": "2026-12-18T08:41:10.399352Z",
+      "attempt": 1,
+      "round": 1,
+      "stage": "executor",
+      "outcome": "start",
+      "elapsedMs": 0
+    },
+    {
+      "sequence": 13,
+      "at": "2026-12-18T08:41:12.145837Z",
+      "attempt": 1,
+      "round": 1,
+      "stage": "executor",
+      "outcome": "OK",
+      "elapsedMs": 1746
+    },
+    {
+      "sequence": 14,
+      "at": "2026-12-18T08:41:12.171726Z",
+      "attempt": 1,
+      "round": 1,
+      "stage": "routing",
+      "outcome": "planner_agent",
+      "elapsedMs": 0
+    },
+    {
+      "sequence": 15,
+      "at": "2026-12-18T08:41:12.191062Z",
+      "attempt": 1,
+      "round": 1,
+      "stage": "planner",
+      "outcome": "start",
+      "elapsedMs": 0
+    },
+    {
+      "sequence": 16,
+      "at": "2026-12-18T08:41:12.198984Z",
+      "attempt": 1,
+      "round": 1,
+      "stage": "decision",
+      "outcome": "request",
+      "elapsedMs": 0
+    },
+    {
+      "sequence": 17,
+      "at": "2026-12-18T08:41:12.893075Z",
+      "attempt": 1,
+      "round": 1,
+      "stage": "usage",
+      "outcome": "reported",
+      "elapsedMs": 691
+    },
+    {
+      "sequence": 18,
+      "at": "2026-12-18T08:41:12.895890Z",
+      "attempt": 1,
+      "round": 1,
+      "stage": "decision",
+      "outcome": "model",
+      "elapsedMs": 706
+    },
+    {
+      "sequence": 19,
+      "at": "2026-12-18T08:41:12.898797Z",
+      "attempt": 1,
+      "round": 1,
+      "stage": "planner",
+      "outcome": "EXECUTE",
+      "elapsedMs": 708
+    },
+    {
+      "sequence": 20,
+      "at": "2026-12-18T08:41:12.911408Z",
+      "attempt": 1,
+      "round": 2,
+      "stage": "routing",
+      "outcome": "executor_agent",
+      "elapsedMs": 0
+    },
+    {
+      "sequence": 21,
+      "at": "2026-12-18T08:41:12.927244Z",
+      "attempt": 1,
+      "round": 2,
+      "stage": "executor",
+      "outcome": "start",
+      "elapsedMs": 0
+    },
+    {
+      "sequence": 22,
+      "at": "2026-12-18T08:41:12.951057Z",
+      "attempt": 1,
+      "round": 2,
+      "stage": "executor",
+      "outcome": "OK",
+      "elapsedMs": 23
+    },
+    {
+      "sequence": 23,
+      "at": "2026-12-18T08:41:12.965582Z",
+      "attempt": 1,
+      "round": 2,
+      "stage": "routing",
+      "outcome": "planner_agent",
+      "elapsedMs": 0
+    },
+    {
+      "sequence": 24,
+      "at": "2026-12-18T08:41:12.976520Z",
+      "attempt": 1,
+      "round": 2,
+      "stage": "planner",
+      "outcome": "start",
+      "elapsedMs": 0
+    },
+    {
+      "sequence": 25,
+      "at": "2026-12-18T08:41:12.978099Z",
+      "attempt": 1,
+      "round": 2,
+      "stage": "decision",
+      "outcome": "request",
+      "elapsedMs": 0
+    },
+    {
+      "sequence": 26,
+      "at": "2026-12-18T08:41:13.371333Z",
+      "attempt": 1,
+      "round": 2,
+      "stage": "usage",
+      "outcome": "reported",
+      "elapsedMs": 391
+    },
+    {
+      "sequence": 27,
+      "at": "2026-12-18T08:41:13.373033Z",
+      "attempt": 1,
+      "round": 2,
+      "stage": "decision",
+      "outcome": "model",
+      "elapsedMs": 396
+    },
+    {
+      "sequence": 28,
+      "at": "2026-12-18T08:41:13.375921Z",
+      "attempt": 1,
+      "round": 2,
+      "stage": "planner",
+      "outcome": "EXECUTE",
+      "elapsedMs": 399
+    },
+    {
+      "sequence": 29,
+      "at": "2026-12-18T08:41:13.385802Z",
+      "attempt": 1,
+      "round": 3,
+      "stage": "routing",
+      "outcome": "executor_agent",
+      "elapsedMs": 0
+    },
+    {
+      "sequence": 30,
+      "at": "2026-12-18T08:41:13.398972Z",
+      "attempt": 1,
+      "round": 3,
+      "stage": "executor",
+      "outcome": "start",
+      "elapsedMs": 0
+    },
+    {
+      "sequence": 31,
+      "at": "2026-12-18T08:41:13.405641Z",
+      "attempt": 1,
+      "round": 3,
+      "stage": "executor",
+      "outcome": "OK",
+      "elapsedMs": 6
+    },
+    {
+      "sequence": 32,
+      "at": "2026-12-18T08:41:13.422384Z",
+      "attempt": 1,
+      "round": 3,
+      "stage": "routing",
+      "outcome": "planner_agent",
+      "elapsedMs": 0
+    },
+    {
+      "sequence": 33,
+      "at": "2026-12-18T08:41:13.433541Z",
+      "attempt": 1,
+      "round": 3,
+      "stage": "planner",
+      "outcome": "start",
+      "elapsedMs": 0
+    },
+    {
+      "sequence": 34,
+      "at": "2026-12-18T08:41:13.435131Z",
+      "attempt": 1,
+      "round": 3,
+      "stage": "decision",
+      "outcome": "request",
+      "elapsedMs": 0
+    },
+    {
+      "sequence": 35,
+      "at": "2026-12-18T08:41:13.826738Z",
+      "attempt": 1,
+      "round": 3,
+      "stage": "usage",
+      "outcome": "reported",
+      "elapsedMs": 389
+    },
+    {
+      "sequence": 36,
+      "at": "2026-12-18T08:41:13.828064Z",
+      "attempt": 1,
+      "round": 3,
+      "stage": "decision",
+      "outcome": "model",
+      "elapsedMs": 394
+    },
+    {
+      "sequence": 37,
+      "at": "2026-12-18T08:41:13.830978Z",
+      "attempt": 1,
+      "round": 3,
+      "stage": "planner",
+      "outcome": "EXECUTE",
+      "elapsedMs": 397
+    },
+    {
+      "sequence": 38,
+      "at": "2026-12-18T08:41:13.842349Z",
+      "attempt": 1,
+      "round": 4,
+      "stage": "routing",
+      "outcome": "executor_agent",
+      "elapsedMs": 0
+    },
+    {
+      "sequence": 39,
+      "at": "2026-12-18T08:41:13.858126Z",
+      "attempt": 1,
+      "round": 4,
+      "stage": "executor",
+      "outcome": "start",
+      "elapsedMs": 0
+    },
+    {
+      "sequence": 40,
+      "at": "2026-12-18T08:41:13.881059Z",
+      "attempt": 1,
+      "round": 4,
+      "stage": "log-window",
+      "outcome": "COMPLETE",
+      "elapsedMs": 0
+    },
+    {
+      "sequence": 41,
+      "at": "2026-12-18T08:41:13.884362Z",
+      "attempt": 1,
+      "round": 4,
+      "stage": "log-file",
+      "outcome": "SKIPPED",
+      "elapsedMs": 0
+    },
+    {
+      "sequence": 42,
+      "at": "2026-12-18T08:41:13.885856Z",
+      "attempt": 1,
+      "round": 4,
+      "stage": "executor",
+      "outcome": "EMPTY",
+      "elapsedMs": 27
+    },
+    {
+      "sequence": 43,
+      "at": "2026-12-18T08:41:13.903359Z",
+      "attempt": 1,
+      "round": 4,
+      "stage": "routing",
+      "outcome": "planner_agent",
+      "elapsedMs": 0
+    },
+    {
+      "sequence": 44,
+      "at": "2026-12-18T08:41:13.915147Z",
+      "attempt": 1,
+      "round": 4,
+      "stage": "planner",
+      "outcome": "start",
+      "elapsedMs": 0
+    },
+    {
+      "sequence": 45,
+      "at": "2026-12-18T08:41:13.916727Z",
+      "attempt": 1,
+      "round": 4,
+      "stage": "decision",
+      "outcome": "request",
+      "elapsedMs": 0
+    },
+    {
+      "sequence": 46,
+      "at": "2026-12-18T08:41:14.271765Z",
+      "attempt": 1,
+      "round": 4,
+      "stage": "usage",
+      "outcome": "reported",
+      "elapsedMs": 353
+    },
+    {
+      "sequence": 47,
+      "at": "2026-12-18T08:41:14.273097Z",
+      "attempt": 1,
+      "round": 4,
+      "stage": "decision",
+      "outcome": "model",
+      "elapsedMs": 358
+    },
+    {
+      "sequence": 48,
+      "at": "2026-12-18T08:41:14.285744Z",
+      "attempt": 1,
+      "round": 4,
+      "stage": "routing",
+      "outcome": "FINISH",
+      "elapsedMs": 0
+    },
+    {
+      "sequence": 49,
+      "at": "2026-12-18T08:41:14.294949Z",
+      "attempt": 1,
+      "round": 4,
+      "stage": "routing",
+      "outcome": "report",
+      "elapsedMs": 0
+    },
+    {
+      "sequence": 50,
+      "at": "2026-12-18T08:41:14.303212Z",
+      "attempt": 1,
+      "round": 0,
+      "stage": "memory",
+      "outcome": "ok",
+      "elapsedMs": 5
+    },
+    {
+      "sequence": 51,
+      "at": "2026-12-18T08:41:14.304505Z",
+      "attempt": 1,
+      "round": 0,
+      "stage": "supervisor",
+      "outcome": "valid",
+      "elapsedMs": 4477
+    },
+    {
+      "sequence": 52,
+      "at": "2026-12-18T08:41:14.307737Z",
+      "attempt": 1,
+      "round": 0,
+      "stage": "persist",
+      "outcome": "saved",
+      "elapsedMs": 1
+    },
+    {
+      "sequence": 53,
+      "at": "2026-12-18T08:41:14.309107Z",
+      "attempt": 1,
+      "round": 0,
+      "stage": "analysis",
+      "outcome": "success",
+      "elapsedMs": 4491
+    }
+  ],
+  "resolved_http": 202,
+  "resolved_request": "joint-874b62c6430b42ba83d5e4bea7f6f04d",
+  "same_event": true,
+  "final_status": "resolved",
+  "container_removed": true,
+  "database_removed": true
+}

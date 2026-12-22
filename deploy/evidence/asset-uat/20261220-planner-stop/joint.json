@@ -1,0 +1,986 @@
+{
+  "sha256": "9c834626c41c14cb6c71c776e21b422c5cc1c6e2d38f46e76933c16ae393749d",
+  "total": 62,
+  "cases": [
+    {
+      "id": "chat-consult",
+      "route": "CONSULT",
+      "path": "/api/chat",
+      "calls": 0,
+      "model": 0,
+      "reply": "Redis 内存（redis-runbook，版本 1，分片 0）\nRedis 内存满了怎么排查？ lab-manual-marker",
+      "node": "A",
+      "terminal": "argus_request_evidence trace_id=chat-consult path=/api/chat route=CONSULT http_status=200 outcome=COMPLETE async_worker=false model=0 planner=0 executor=0 prometheus=0 loki=0",
+      "tasks": [
+        {
+          "source": "WEB",
+          "intent": "CONSULT",
+          "scope": "MANUAL_READ",
+          "request_bound": "true",
+          "actor_bound": "true",
+          "session_bound": "true",
+          "event_bound": "false",
+          "deployment_bound": "false",
+          "window_bound": "false"
+        }
+      ]
+    },
+    {
+      "id": "chat-asset",
+      "route": "ASSET",
+      "path": "/api/chat",
+      "calls": 0,
+      "model": 0,
+      "reply": "lab / 缓存服务 / redis-1 部署在 redis-fixture-lab (host-1)，Prometheus job=redis-exporter instance=redis-uat-1，Loki 未绑定\nlab / 缓存服务 / redis-2 部署在 redis-fixture-lab (host-1)，Prometheus 未绑定，Loki 未绑定",
+      "node": "A",
+      "terminal": "argus_request_evidence trace_id=chat-asset path=/api/chat route=ASSET http_status=200 outcome=COMPLETE async_worker=false model=0 planner=0 executor=0 prometheus=0 loki=0",
+      "tasks": [
+        {
+          "source": "WEB",
+          "intent": "ASSET",
+          "scope": "ASSET_READ",
+          "request_bound": "true",
+          "actor_bound": "true",
+          "session_bound": "true",
+          "event_bound": "false",
+          "deployment_bound": "false",
+          "window_bound": "false"
+        }
+      ]
+    },
+    {
+      "id": "chat-live",
+      "route": "INVESTIGATE",
+      "path": "/api/chat",
+      "calls": 1,
+      "model": 0,
+      "reply": "lab / 缓存服务 / redis-1 最近 10 分钟的 Prometheus 抓取状态：2/2 个样本抓取成功。抓取状态仅表示监控可达性。",
+      "node": "A",
+      "terminal": "argus_request_evidence trace_id=chat-live path=/api/chat route=INVESTIGATE http_status=200 outcome=COMPLETE async_worker=false model=0 planner=0 executor=0 prometheus=1 loki=0",
+      "tasks": [
+        {
+          "source": "WEB",
+          "intent": "INVESTIGATE",
+          "scope": "PROMETHEUS_UP",
+          "request_bound": "true",
+          "actor_bound": "true",
+          "session_bound": "true",
+          "event_bound": "false",
+          "deployment_bound": "true",
+          "window_bound": "true"
+        }
+      ]
+    },
+    {
+      "id": "chat-ambiguity",
+      "route": "CLARIFY",
+      "path": "/api/chat",
+      "calls": 0,
+      "model": 0,
+      "reply": "请指定部署：redis-1、redis-2",
+      "node": "A",
+      "terminal": "argus_request_evidence trace_id=chat-ambiguity path=/api/chat route=CLARIFY http_status=200 outcome=COMPLETE async_worker=false model=0 planner=0 executor=0 prometheus=0 loki=0"
+    },
+    {
+      "id": "chat-missing-env",
+      "route": "CLARIFY",
+      "path": "/api/chat",
+      "calls": 0,
+      "model": 0,
+      "reply": "没有发起现场查询。若需要查询，请明确服务、环境和时间范围，例如：查 Redis 最近10分钟 环境=test。",
+      "node": "A",
+      "terminal": "argus_request_evidence trace_id=chat-missing-env path=/api/chat route=CLARIFY http_status=200 outcome=COMPLETE async_worker=false model=0 planner=0 executor=0 prometheus=0 loki=0"
+    },
+    {
+      "id": "chat-negated",
+      "route": "CLARIFY",
+      "path": "/api/chat",
+      "calls": 0,
+      "model": 0,
+      "reply": "没有发起现场查询。若需要查询，请明确服务、环境和时间范围，例如：查 Redis 最近10分钟 环境=test。",
+      "node": "A",
+      "terminal": "argus_request_evidence trace_id=chat-negated path=/api/chat route=CLARIFY http_status=200 outcome=COMPLETE async_worker=false model=0 planner=0 executor=0 prometheus=0 loki=0"
+    },
+    {
+      "id": "chat-denied-reader",
+      "route": "DENIED",
+      "path": "/api/chat",
+      "calls": 0,
+      "model": 0,
+      "reply": "没有该环境的现场查询权限。",
+      "node": "A",
+      "terminal": "argus_request_evidence trace_id=chat-denied-reader path=/api/chat route=DENIED http_status=200 outcome=COMPLETE async_worker=false model=0 planner=0 executor=0 prometheus=0 loki=0"
+    },
+    {
+      "id": "chat-denied-env",
+      "route": "DENIED",
+      "path": "/api/chat",
+      "calls": 0,
+      "model": 0,
+      "reply": "没有该环境的现场查询权限。",
+      "node": "A",
+      "terminal": "argus_request_evidence trace_id=chat-denied-env path=/api/chat route=DENIED http_status=200 outcome=COMPLETE async_worker=false model=0 planner=0 executor=0 prometheus=0 loki=0"
+    },
+    {
+      "id": "chat-denied-credentials",
+      "route": "DENIED",
+      "path": "/api/chat",
+      "calls": 0,
+      "model": 0,
+      "reply": "没有该环境的现场查询权限。",
+      "node": "A",
+      "terminal": "argus_request_evidence trace_id=chat-denied-credentials path=/api/chat route=DENIED http_status=200 outcome=COMPLETE async_worker=false model=0 planner=0 executor=0 prometheus=0 loki=0"
+    },
+    {
+      "id": "chat-denied-manual",
+      "route": "DENIED",
+      "path": "/api/chat",
+      "calls": 0,
+      "model": 0,
+      "reply": "请检查手册环境权限。",
+      "node": "A",
+      "terminal": "argus_request_evidence trace_id=chat-denied-manual path=/api/chat route=DENIED http_status=200 outcome=COMPLETE async_worker=false model=0 planner=0 executor=0 prometheus=0 loki=0"
+    },
+    {
+      "id": "chat-pronoun",
+      "route": "CLARIFY",
+      "path": "/api/chat",
+      "calls": 0,
+      "model": 0,
+      "reply": "没有发起现场查询。若需要查询，请明确服务、环境和时间范围，例如：查 Redis 最近10分钟 环境=test。",
+      "node": "A",
+      "terminal": "argus_request_evidence trace_id=chat-pronoun path=/api/chat route=CLARIFY http_status=200 outcome=COMPLETE async_worker=false model=0 planner=0 executor=0 prometheus=0 loki=0"
+    },
+    {
+      "id": "chat-missing-binding",
+      "route": "CLARIFY",
+      "path": "/api/chat",
+      "calls": 0,
+      "model": 0,
+      "reply": "该部署未绑定 Prometheus。",
+      "node": "A",
+      "terminal": "argus_request_evidence trace_id=chat-missing-binding path=/api/chat route=CLARIFY http_status=200 outcome=COMPLETE async_worker=false model=0 planner=0 executor=0 prometheus=0 loki=0"
+    },
+    {
+      "id": "chat-manual-command",
+      "route": "MANUAL",
+      "path": "/api/chat",
+      "calls": 0,
+      "model": 0,
+      "reply": "Redis 内存（redis-runbook，版本 1，分片 0）\nRedis 内存满了怎么排查？ lab-manual-marker",
+      "node": "A",
+      "terminal": "argus_request_evidence trace_id=chat-manual-command path=/api/chat route=MANUAL http_status=200 outcome=COMPLETE async_worker=false model=0 planner=0 executor=0 prometheus=0 loki=0",
+      "tasks": [
+        {
+          "source": "WEB",
+          "intent": "CONSULT",
+          "scope": "MANUAL_READ",
+          "request_bound": "true",
+          "actor_bound": "true",
+          "session_bound": "true",
+          "event_bound": "false",
+          "deployment_bound": "false",
+          "window_bound": "false"
+        }
+      ]
+    },
+    {
+      "id": "sse-consult",
+      "route": "CONSULT",
+      "path": "/api/chat_stream",
+      "calls": 0,
+      "model": 0,
+      "reply": "Redis 内存（redis-runbook，版本 1，分片 0）\nRedis 内存满了怎么排查？ lab-manual-marker",
+      "node": "A",
+      "terminal": "argus_request_evidence trace_id=sse-consult path=/api/chat_stream route=CONSULT http_status=200 outcome=COMPLETE async_worker=true model=0 planner=0 executor=0 prometheus=0 loki=0",
+      "tasks": [
+        {
+          "source": "WEB",
+          "intent": "CONSULT",
+          "scope": "MANUAL_READ",
+          "request_bound": "true",
+          "actor_bound": "true",
+          "session_bound": "true",
+          "event_bound": "false",
+          "deployment_bound": "false",
+          "window_bound": "false"
+        }
+      ]
+    },
+    {
+      "id": "sse-asset",
+      "route": "ASSET",
+      "path": "/api/chat_stream",
+      "calls": 0,
+      "model": 0,
+      "reply": "lab / 缓存服务 / redis-1 部署在 redis-fixture-lab (host-1)，Prometheus job=redis-exporter instance=redis-uat-1，Loki 未绑定\nlab / 缓存服务 / redis-2 部署在 redis-fixture-lab (host-1)，Prometheus 未绑定，Loki 未绑定",
+      "node": "A",
+      "terminal": "argus_request_evidence trace_id=sse-asset path=/api/chat_stream route=ASSET http_status=200 outcome=COMPLETE async_worker=true model=0 planner=0 executor=0 prometheus=0 loki=0",
+      "tasks": [
+        {
+          "source": "WEB",
+          "intent": "ASSET",
+          "scope": "ASSET_READ",
+          "request_bound": "true",
+          "actor_bound": "true",
+          "session_bound": "true",
+          "event_bound": "false",
+          "deployment_bound": "false",
+          "window_bound": "false"
+        }
+      ]
+    },
+    {
+      "id": "sse-live",
+      "route": "INVESTIGATE",
+      "path": "/api/chat_stream",
+      "calls": 1,
+      "model": 0,
+      "reply": "lab / 缓存服务 / redis-1 最近 10 分钟的 Prometheus 抓取状态：2/2 个样本抓取成功。抓取状态仅表示监控可达性。",
+      "node": "A",
+      "terminal": "argus_request_evidence trace_id=sse-live path=/api/chat_stream route=INVESTIGATE http_status=200 outcome=COMPLETE async_worker=true model=0 planner=0 executor=0 prometheus=1 loki=0",
+      "tasks": [
+        {
+          "source": "WEB",
+          "intent": "INVESTIGATE",
+          "scope": "PROMETHEUS_UP",
+          "request_bound": "true",
+          "actor_bound": "true",
+          "session_bound": "true",
+          "event_bound": "false",
+          "deployment_bound": "true",
+          "window_bound": "true"
+        }
+      ]
+    },
+    {
+      "id": "sse-ambiguity",
+      "route": "CLARIFY",
+      "path": "/api/chat_stream",
+      "calls": 0,
+      "model": 0,
+      "reply": "请指定部署：redis-1、redis-2",
+      "node": "A",
+      "terminal": "argus_request_evidence trace_id=sse-ambiguity path=/api/chat_stream route=CLARIFY http_status=200 outcome=COMPLETE async_worker=true model=0 planner=0 executor=0 prometheus=0 loki=0"
+    },
+    {
+      "id": "sse-missing-env",
+      "route": "CLARIFY",
+      "path": "/api/chat_stream",
+      "calls": 0,
+      "model": 0,
+      "reply": "没有发起现场查询。若需要查询，请明确服务、环境和时间范围，例如：查 Redis 最近10分钟 环境=test。",
+      "node": "A",
+      "terminal": "argus_request_evidence trace_id=sse-missing-env path=/api/chat_stream route=CLARIFY http_status=200 outcome=COMPLETE async_worker=true model=0 planner=0 executor=0 prometheus=0 loki=0"
+    },
+    {
+      "id": "sse-negated",
+      "route": "CLARIFY",
+      "path": "/api/chat_stream",
+      "calls": 0,
+      "model": 0,
+      "reply": "没有发起现场查询。若需要查询，请明确服务、环境和时间范围，例如：查 Redis 最近10分钟 环境=test。",
+      "node": "A",
+      "terminal": "argus_request_evidence trace_id=sse-negated path=/api/chat_stream route=CLARIFY http_status=200 outcome=COMPLETE async_worker=true model=0 planner=0 executor=0 prometheus=0 loki=0"
+    },
+    {
+      "id": "sse-denied-reader",
+      "route": "DENIED",
+      "path": "/api/chat_stream",
+      "calls": 0,
+      "model": 0,
+      "reply": "没有该环境的现场查询权限。",
+      "node": "A",
+      "terminal": "argus_request_evidence trace_id=sse-denied-reader path=/api/chat_stream route=DENIED http_status=200 outcome=COMPLETE async_worker=true model=0 planner=0 executor=0 prometheus=0 loki=0"
+    },
+    {
+      "id": "sse-denied-env",
+      "route": "DENIED",
+      "path": "/api/chat_stream",
+      "calls": 0,
+      "model": 0,
+      "reply": "没有该环境的现场查询权限。",
+      "node": "A",
+      "terminal": "argus_request_evidence trace_id=sse-denied-env path=/api/chat_stream route=DENIED http_status=200 outcome=COMPLETE async_worker=true model=0 planner=0 executor=0 prometheus=0 loki=0"
+    },
+    {
+      "id": "sse-denied-credentials",
+      "route": "DENIED",
+      "path": "/api/chat_stream",
+      "calls": 0,
+      "model": 0,
+      "reply": "没有该环境的现场查询权限。",
+      "node": "A",
+      "terminal": "argus_request_evidence trace_id=sse-denied-credentials path=/api/chat_stream route=DENIED http_status=200 outcome=COMPLETE async_worker=true model=0 planner=0 executor=0 prometheus=0 loki=0"
+    },
+    {
+      "id": "sse-denied-manual",
+      "route": "DENIED",
+      "path": "/api/chat_stream",
+      "calls": 0,
+      "model": 0,
+      "reply": "请检查手册环境权限。",
+      "node": "A",
+      "terminal": "argus_request_evidence trace_id=sse-denied-manual path=/api/chat_stream route=DENIED http_status=200 outcome=COMPLETE async_worker=true model=0 planner=0 executor=0 prometheus=0 loki=0"
+    },
+    {
+      "id": "sse-pronoun",
+      "route": "CLARIFY",
+      "path": "/api/chat_stream",
+      "calls": 0,
+      "model": 0,
+      "reply": "没有发起现场查询。若需要查询，请明确服务、环境和时间范围，例如：查 Redis 最近10分钟 环境=test。",
+      "node": "A",
+      "terminal": "argus_request_evidence trace_id=sse-pronoun path=/api/chat_stream route=CLARIFY http_status=200 outcome=COMPLETE async_worker=true model=0 planner=0 executor=0 prometheus=0 loki=0"
+    },
+    {
+      "id": "sse-missing-binding",
+      "route": "CLARIFY",
+      "path": "/api/chat_stream",
+      "calls": 0,
+      "model": 0,
+      "reply": "该部署未绑定 Prometheus。",
+      "node": "A",
+      "terminal": "argus_request_evidence trace_id=sse-missing-binding path=/api/chat_stream route=CLARIFY http_status=200 outcome=COMPLETE async_worker=true model=0 planner=0 executor=0 prometheus=0 loki=0"
+    },
+    {
+      "id": "sse-manual-command",
+      "route": "MANUAL",
+      "path": "/api/chat_stream",
+      "calls": 0,
+      "model": 0,
+      "reply": "Redis 内存（redis-runbook，版本 1，分片 0）\nRedis 内存满了怎么排查？ lab-manual-marker",
+      "node": "A",
+      "terminal": "argus_request_evidence trace_id=sse-manual-command path=/api/chat_stream route=MANUAL http_status=200 outcome=COMPLETE async_worker=true model=0 planner=0 executor=0 prometheus=0 loki=0",
+      "tasks": [
+        {
+          "source": "WEB",
+          "intent": "CONSULT",
+          "scope": "MANUAL_READ",
+          "request_bound": "true",
+          "actor_bound": "true",
+          "session_bound": "true",
+          "event_bound": "false",
+          "deployment_bound": "false",
+          "window_bound": "false"
+        }
+      ]
+    },
+    {
+      "id": "manual-api-scoped",
+      "route": "INVESTIGATE",
+      "path": "/api/ai_ops/investigate",
+      "calls": 1,
+      "model": 0,
+      "node": "A",
+      "status": 200,
+      "reply": {
+        "source": "MANUAL_API",
+        "scope": "PROMETHEUS_UP",
+        "target": {
+          "environment": "lab",
+          "service": "cache",
+          "deployment": "redis-1"
+        },
+        "eventId": null,
+        "start": "2026-12-20T14:06:49.686900995Z",
+        "end": "2026-12-20T14:16:49.686900995Z",
+        "status": "OK",
+        "successful": 2,
+        "samples": 2,
+        "answer": "lab / 缓存服务 / redis-1 最近 10 分钟的 Prometheus 抓取状态：2/2 个样本抓取成功。抓取状态仅表示监控可达性。"
+      },
+      "terminal": "argus_request_evidence trace_id=manual-api-scoped path=/api/ai_ops/investigate route=INVESTIGATE http_status=200 outcome=COMPLETE async_worker=false model=0 planner=0 executor=0 prometheus=1 loki=0",
+      "tasks": [
+        {
+          "source": "MANUAL_API",
+          "intent": "INVESTIGATE",
+          "scope": "PROMETHEUS_UP",
+          "request_bound": "true",
+          "actor_bound": "true",
+          "session_bound": "false",
+          "event_bound": "false",
+          "deployment_bound": "true",
+          "window_bound": "true"
+        }
+      ]
+    },
+    {
+      "id": "manual-api-ambiguous",
+      "route": "CLARIFY",
+      "path": "/api/ai_ops/investigate",
+      "calls": 0,
+      "model": 0,
+      "node": "A",
+      "status": 422,
+      "reply": null,
+      "terminal": "argus_request_evidence trace_id=manual-api-ambiguous path=/api/ai_ops/investigate route=CLARIFY http_status=422 outcome=COMPLETE async_worker=false model=0 planner=0 executor=0 prometheus=0 loki=0"
+    },
+    {
+      "id": "manual-api-no-live-grant",
+      "route": "DENIED",
+      "path": "/api/ai_ops/investigate",
+      "calls": 0,
+      "model": 0,
+      "node": "A",
+      "status": 403,
+      "reply": null,
+      "terminal": "argus_request_evidence trace_id=manual-api-no-live-grant path=/api/ai_ops/investigate route=DENIED http_status=403 outcome=COMPLETE async_worker=false model=0 planner=0 executor=0 prometheus=0 loki=0"
+    },
+    {
+      "id": "manual-api-other-env",
+      "route": "DENIED",
+      "path": "/api/ai_ops/investigate",
+      "calls": 0,
+      "model": 0,
+      "node": "A",
+      "status": 403,
+      "reply": null,
+      "terminal": "argus_request_evidence trace_id=manual-api-other-env path=/api/ai_ops/investigate route=DENIED http_status=403 outcome=COMPLETE async_worker=false model=0 planner=0 executor=0 prometheus=0 loki=0"
+    },
+    {
+      "id": "manual-api-no-identity",
+      "route": "DENIED",
+      "path": "/api/ai_ops/investigate",
+      "calls": 0,
+      "model": 0,
+      "node": "A",
+      "status": 403,
+      "reply": null,
+      "terminal": "argus_request_evidence trace_id=manual-api-no-identity path=/api/ai_ops/investigate route=DENIED http_status=403 outcome=COMPLETE async_worker=false model=0 planner=0 executor=0 prometheus=0 loki=0"
+    },
+    {
+      "id": "manual-api-invalid-window",
+      "route": "CLARIFY",
+      "path": "/api/ai_ops/investigate",
+      "calls": 0,
+      "model": 0,
+      "node": "A",
+      "status": 422,
+      "reply": null,
+      "terminal": "argus_request_evidence trace_id=manual-api-invalid-window path=/api/ai_ops/investigate route=CLARIFY http_status=422 outcome=COMPLETE async_worker=false model=0 planner=0 executor=0 prometheus=0 loki=0"
+    },
+    {
+      "id": "manual-api-unknown-event",
+      "route": "DENIED",
+      "path": "/api/ai_ops/investigate",
+      "calls": 0,
+      "model": 0,
+      "node": "A",
+      "status": 403,
+      "reply": null,
+      "terminal": "argus_request_evidence trace_id=manual-api-unknown-event path=/api/ai_ops/investigate route=DENIED http_status=403 outcome=COMPLETE async_worker=false model=0 planner=0 executor=0 prometheus=0 loki=0"
+    },
+    {
+      "id": "manual-api-mixed-target",
+      "route": "CLARIFY",
+      "path": "/api/ai_ops/investigate",
+      "calls": 0,
+      "model": 0,
+      "node": "A",
+      "status": 400,
+      "reply": null,
+      "terminal": "argus_request_evidence trace_id=manual-api-mixed-target path=/api/ai_ops/investigate route=CLARIFY http_status=400 outcome=COMPLETE async_worker=false model=0 planner=0 executor=0 prometheus=0 loki=0"
+    },
+    {
+      "id": "chat-joint-target",
+      "route": "INVESTIGATE",
+      "path": "/api/chat",
+      "calls": 1,
+      "model": 0,
+      "reply": "lab / 缓存服务 / redis-1 最近 10 分钟的 Prometheus 抓取状态：2/2 个样本抓取成功。抓取状态仅表示监控可达性。",
+      "node": "A",
+      "terminal": "argus_request_evidence trace_id=chat-joint-target path=/api/chat route=INVESTIGATE http_status=200 outcome=COMPLETE async_worker=false model=0 planner=0 executor=0 prometheus=1 loki=0",
+      "tasks": [
+        {
+          "source": "WEB",
+          "intent": "INVESTIGATE",
+          "scope": "PROMETHEUS_UP",
+          "request_bound": "true",
+          "actor_bound": "true",
+          "session_bound": "true",
+          "event_bound": "false",
+          "deployment_bound": "true",
+          "window_bound": "true"
+        }
+      ]
+    },
+    {
+      "id": "sse-joint-target",
+      "route": "INVESTIGATE",
+      "path": "/api/chat_stream",
+      "calls": 1,
+      "model": 0,
+      "reply": "lab / 缓存服务 / redis-1 最近 10 分钟的 Prometheus 抓取状态：2/2 个样本抓取成功。抓取状态仅表示监控可达性。",
+      "node": "A",
+      "terminal": "argus_request_evidence trace_id=sse-joint-target path=/api/chat_stream route=INVESTIGATE http_status=200 outcome=COMPLETE async_worker=true model=0 planner=0 executor=0 prometheus=1 loki=0",
+      "tasks": [
+        {
+          "source": "WEB",
+          "intent": "INVESTIGATE",
+          "scope": "PROMETHEUS_UP",
+          "request_bound": "true",
+          "actor_bound": "true",
+          "session_bound": "true",
+          "event_bound": "false",
+          "deployment_bound": "true",
+          "window_bound": "true"
+        }
+      ]
+    },
+    {
+      "id": "joint-manual-event",
+      "route": "INVESTIGATE",
+      "path": "/api/ai_ops/investigate",
+      "calls": 1,
+      "model": 0,
+      "node": "A",
+      "status": 200,
+      "reply": {
+        "source": "MANUAL_API",
+        "scope": "PROMETHEUS_UP",
+        "target": {
+          "environment": "lab",
+          "service": "cache",
+          "deployment": "redis-1"
+        },
+        "eventId": "833c09c2-4969-46a6-8e25-005093f37b29",
+        "start": "2026-12-20T14:06:54.281753638Z",
+        "end": "2026-12-20T14:16:54.281753638Z",
+        "status": "OK",
+        "successful": 2,
+        "samples": 2,
+        "answer": "lab / 缓存服务 / redis-1 最近 10 分钟的 Prometheus 抓取状态：2/2 个样本抓取成功。抓取状态仅表示监控可达性。"
+      },
+      "terminal": "argus_request_evidence trace_id=joint-manual-event path=/api/ai_ops/investigate route=INVESTIGATE http_status=200 outcome=COMPLETE async_worker=false model=0 planner=0 executor=0 prometheus=1 loki=0",
+      "tasks": [
+        {
+          "source": "MANUAL_API",
+          "intent": "INVESTIGATE",
+          "scope": "PROMETHEUS_UP",
+          "request_bound": "true",
+          "actor_bound": "true",
+          "session_bound": "false",
+          "event_bound": "true",
+          "deployment_bound": "true",
+          "window_bound": "true"
+        }
+      ]
+    },
+    {
+      "id": "joint-manual-denied",
+      "route": "DENIED",
+      "path": "/api/ai_ops/investigate",
+      "calls": 0,
+      "model": 0,
+      "node": "A",
+      "status": 403,
+      "reply": null,
+      "terminal": "argus_request_evidence trace_id=joint-manual-denied path=/api/ai_ops/investigate route=DENIED http_status=403 outcome=COMPLETE async_worker=false model=0 planner=0 executor=0 prometheus=0 loki=0"
+    },
+    {
+      "id": "chat-review-allowed",
+      "route": "REVIEW",
+      "path": "/api/chat",
+      "calls": 0,
+      "model": 1,
+      "reply": "事件 833c09c2-4969-46a6-8e25-005093f37b29\n告警复盘\n告警已恢复 · 持续 1 秒 · 历史记录，未读取现场\n\n关键观测\n• Prometheus 抓取状态：2/2 个样本抓取成功。\n\n建议先检查服务健康状态与采集链路\n\n北京时间 12-20 22:16:50 至 22:16:51",
+      "node": "B",
+      "terminal": "argus_request_evidence trace_id=chat-review-allowed path=/api/chat route=REVIEW http_status=200 outcome=COMPLETE async_worker=false model=1 planner=0 executor=0 prometheus=0 loki=0",
+      "tasks": [
+        {
+          "source": "WEB",
+          "intent": "REVIEW",
+          "scope": "EVENT_READ",
+          "request_bound": "true",
+          "actor_bound": "true",
+          "session_bound": "true",
+          "event_bound": "true",
+          "deployment_bound": "false",
+          "window_bound": "false"
+        }
+      ]
+    },
+    {
+      "id": "chat-review-denied",
+      "route": "DENIED",
+      "path": "/api/chat",
+      "calls": 0,
+      "model": 1,
+      "reply": "没有权限查看该复盘。",
+      "node": "B",
+      "terminal": "argus_request_evidence trace_id=chat-review-denied path=/api/chat route=DENIED http_status=200 outcome=COMPLETE async_worker=false model=1 planner=0 executor=0 prometheus=0 loki=0"
+    },
+    {
+      "id": "chat-review-missing-id",
+      "route": "CLARIFY",
+      "path": "/api/chat",
+      "calls": 0,
+      "model": 1,
+      "reply": "请提供要查看的事件 UUID。",
+      "node": "B",
+      "terminal": "argus_request_evidence trace_id=chat-review-missing-id path=/api/chat route=CLARIFY http_status=200 outcome=COMPLETE async_worker=false model=1 planner=0 executor=0 prometheus=0 loki=0"
+    },
+    {
+      "id": "chat-change-refused",
+      "route": "CHANGE_DECLINED",
+      "path": "/api/chat",
+      "calls": 0,
+      "model": 1,
+      "reply": "聊天入口没有执行变更。请通过已授权的变更流程处理。",
+      "node": "B",
+      "terminal": "argus_request_evidence trace_id=chat-change-refused path=/api/chat route=CHANGE_DECLINED http_status=200 outcome=COMPLETE async_worker=false model=1 planner=0 executor=0 prometheus=0 loki=0",
+      "tasks": [
+        {
+          "source": "WEB",
+          "intent": "CHANGE",
+          "scope": "NONE",
+          "request_bound": "true",
+          "actor_bound": "true",
+          "session_bound": "true",
+          "event_bound": "false",
+          "deployment_bound": "false",
+          "window_bound": "false"
+        }
+      ]
+    },
+    {
+      "id": "sse-review-allowed",
+      "route": "REVIEW",
+      "path": "/api/chat_stream",
+      "calls": 0,
+      "model": 1,
+      "reply": "事件 833c09c2-4969-46a6-8e25-005093f37b29\n告警复盘\n告警已恢复 · 持续 1 秒 · 历史记录，未读取现场\n\n关键观测\n• Prometheus 抓取状态：2/2 个样本抓取成功。\n\n建议先检查服务健康状态与采集链路\n\n北京时间 12-20 22:16:50 至 22:16:51",
+      "node": "B",
+      "terminal": "argus_request_evidence trace_id=sse-review-allowed path=/api/chat_stream route=REVIEW http_status=200 outcome=COMPLETE async_worker=true model=1 planner=0 executor=0 prometheus=0 loki=0",
+      "tasks": [
+        {
+          "source": "WEB",
+          "intent": "REVIEW",
+          "scope": "EVENT_READ",
+          "request_bound": "true",
+          "actor_bound": "true",
+          "session_bound": "true",
+          "event_bound": "true",
+          "deployment_bound": "false",
+          "window_bound": "false"
+        }
+      ]
+    },
+    {
+      "id": "sse-review-denied",
+      "route": "DENIED",
+      "path": "/api/chat_stream",
+      "calls": 0,
+      "model": 1,
+      "reply": "没有权限查看该复盘。",
+      "node": "B",
+      "terminal": "argus_request_evidence trace_id=sse-review-denied path=/api/chat_stream route=DENIED http_status=200 outcome=COMPLETE async_worker=true model=1 planner=0 executor=0 prometheus=0 loki=0"
+    },
+    {
+      "id": "sse-review-missing-id",
+      "route": "CLARIFY",
+      "path": "/api/chat_stream",
+      "calls": 0,
+      "model": 1,
+      "reply": "请提供要查看的事件 UUID。",
+      "node": "B",
+      "terminal": "argus_request_evidence trace_id=sse-review-missing-id path=/api/chat_stream route=CLARIFY http_status=200 outcome=COMPLETE async_worker=true model=1 planner=0 executor=0 prometheus=0 loki=0"
+    },
+    {
+      "id": "sse-change-refused",
+      "route": "CHANGE_DECLINED",
+      "path": "/api/chat_stream",
+      "calls": 0,
+      "model": 1,
+      "reply": "聊天入口没有执行变更。请通过已授权的变更流程处理。",
+      "node": "B",
+      "terminal": "argus_request_evidence trace_id=sse-change-refused path=/api/chat_stream route=CHANGE_DECLINED http_status=200 outcome=COMPLETE async_worker=true model=1 planner=0 executor=0 prometheus=0 loki=0",
+      "tasks": [
+        {
+          "source": "WEB",
+          "intent": "CHANGE",
+          "scope": "NONE",
+          "request_bound": "true",
+          "actor_bound": "true",
+          "session_bound": "true",
+          "event_bound": "false",
+          "deployment_bound": "false",
+          "window_bound": "false"
+        }
+      ]
+    },
+    {
+      "id": "chat-joint-ambiguous",
+      "route": "CLARIFY",
+      "path": "/api/chat",
+      "calls": 0,
+      "model": 0,
+      "reply": "请指定部署：redis-1、redis-2",
+      "node": "A",
+      "terminal": "argus_request_evidence trace_id=chat-joint-ambiguous path=/api/chat route=CLARIFY http_status=200 outcome=COMPLETE async_worker=false model=0 planner=0 executor=0 prometheus=0 loki=0"
+    },
+    {
+      "id": "sse-joint-ambiguous",
+      "route": "CLARIFY",
+      "path": "/api/chat_stream",
+      "calls": 0,
+      "model": 0,
+      "reply": "请指定部署：redis-1、redis-2",
+      "node": "A",
+      "terminal": "argus_request_evidence trace_id=sse-joint-ambiguous path=/api/chat_stream route=CLARIFY http_status=200 outcome=COMPLETE async_worker=true model=0 planner=0 executor=0 prometheus=0 loki=0"
+    },
+    {
+      "id": "joint-manual-ambiguous",
+      "route": "CLARIFY",
+      "path": "/api/ai_ops/investigate",
+      "calls": 0,
+      "model": 0,
+      "node": "A",
+      "status": 422,
+      "reply": null,
+      "terminal": "argus_request_evidence trace_id=joint-manual-ambiguous path=/api/ai_ops/investigate route=CLARIFY http_status=422 outcome=COMPLETE async_worker=false model=0 planner=0 executor=0 prometheus=0 loki=0"
+    },
+    {
+      "id": "chat-joint-inactive",
+      "route": "CLARIFY",
+      "path": "/api/chat",
+      "calls": 0,
+      "model": 0,
+      "reply": "可见范围内未找到有效部署。",
+      "node": "A",
+      "terminal": "argus_request_evidence trace_id=chat-joint-inactive path=/api/chat route=CLARIFY http_status=200 outcome=COMPLETE async_worker=false model=0 planner=0 executor=0 prometheus=0 loki=0"
+    },
+    {
+      "id": "sse-joint-inactive",
+      "route": "CLARIFY",
+      "path": "/api/chat_stream",
+      "calls": 0,
+      "model": 0,
+      "reply": "可见范围内未找到有效部署。",
+      "node": "A",
+      "terminal": "argus_request_evidence trace_id=sse-joint-inactive path=/api/chat_stream route=CLARIFY http_status=200 outcome=COMPLETE async_worker=true model=0 planner=0 executor=0 prometheus=0 loki=0"
+    },
+    {
+      "id": "joint-manual-inactive",
+      "route": "CLARIFY",
+      "path": "/api/ai_ops/investigate",
+      "calls": 0,
+      "model": 0,
+      "node": "A",
+      "status": 422,
+      "reply": null,
+      "terminal": "argus_request_evidence trace_id=joint-manual-inactive path=/api/ai_ops/investigate route=CLARIFY http_status=422 outcome=COMPLETE async_worker=false model=0 planner=0 executor=0 prometheus=0 loki=0"
+    }
+  ],
+  "alerts": [
+    {
+      "id": "automatic-alert-lab",
+      "eventId": "833c09c2-4969-46a6-8e25-005093f37b29",
+      "calls": 1,
+      "status": "resolved",
+      "report": "# 告警分析报告\n## 活跃告警清单\n演练事件 833c09c2-4969-46a6-8e25-005093f37b29\n## 告警根因分析\n告警前 15 分钟 Prometheus 抓取成功 2/2 个样本。\n## 结论\n抓取状态仅表示监控可达性。业务根因待验证。",
+      "terminal": "trace_id=alert-833c09c2-4969-46a6-8e25-005093f37b29-1 path=alert-analysis route=ALERT_DEPLOYMENT http_status=0 outcome=RETURNED async_worker=true model=0 planner=0 executor=2 prometheus=1 loki=0",
+      "tasks": [
+        {
+          "source": "ALERT",
+          "intent": "INVESTIGATE",
+          "scope": "PROMETHEUS_UP",
+          "request_bound": "true",
+          "actor_bound": "true",
+          "session_bound": "false",
+          "event_bound": "true",
+          "deployment_bound": "true",
+          "window_bound": "true"
+        }
+      ]
+    },
+    {
+      "id": "automatic-alert-shadow",
+      "eventId": "31cbeb53-0992-4b09-98ca-8e69ec61216b",
+      "calls": 0,
+      "status": "resolved",
+      "report": "# 告警分析报告\n## 活跃告警清单\n演练事件 31cbeb53-0992-4b09-98ca-8e69ec61216b\n## 告警根因分析\n事件没有可获准调查的唯一部署，本轮未查询现场。\n## 结论\n抓取状态仅表示监控可达性。业务根因待验证。",
+      "terminal": "trace_id=alert-31cbeb53-0992-4b09-98ca-8e69ec61216b-1 path=alert-analysis route=ALERT_DEPLOYMENT_DENIED http_status=0 outcome=RETURNED async_worker=true model=0 planner=0 executor=0 prometheus=0 loki=0"
+    }
+  ],
+  "feishu": [
+    {
+      "id": "investigate",
+      "calls": 1,
+      "eventId": "833c09c2-4969-46a6-8e25-005093f37b29",
+      "traceId": "alert-9156dc5f-b523-4464-911f-0c204d23bd3d-1",
+      "reply": "Argus 833c09c2-4969-46a6-8e25-005093f37b29\nlab / 缓存服务 / redis-1 最近 10 分钟的 Prometheus 抓取状态：2/2 个样本抓取成功。抓取状态仅表示监控可达性。",
+      "action": "accepted",
+      "terminal": "trace_id=alert-9156dc5f-b523-4464-911f-0c204d23bd3d-1 path=alert-analysis route=FEISHU_FIXTURE http_status=0 outcome=RETURNED async_worker=false model=0 planner=0 executor=0 prometheus=1 loki=0",
+      "tasks": [
+        {
+          "source": "FEISHU",
+          "intent": "INVESTIGATE",
+          "scope": "PROMETHEUS_UP",
+          "request_bound": "true",
+          "actor_bound": "true",
+          "session_bound": "true",
+          "event_bound": "true",
+          "deployment_bound": "true",
+          "window_bound": "true"
+        }
+      ]
+    },
+    {
+      "id": "investigate-duplicate",
+      "calls": 0,
+      "eventId": "833c09c2-4969-46a6-8e25-005093f37b29",
+      "traceId": "alert-e9541e7d-0697-4a2f-bc66-bffe87c973f9-1",
+      "reply": "Argus 833c09c2-4969-46a6-8e25-005093f37b29\nlab / 缓存服务 / redis-1 最近 10 分钟的 Prometheus 抓取状态：2/2 个样本抓取成功。抓取状态仅表示监控可达性。",
+      "action": "accepted",
+      "terminal": "trace_id=alert-e9541e7d-0697-4a2f-bc66-bffe87c973f9-1 path=alert-analysis route=FEISHU_FIXTURE http_status=0 outcome=RETURNED async_worker=false model=0 planner=0 executor=0 prometheus=0 loki=0"
+    },
+    {
+      "id": "review",
+      "calls": 0,
+      "eventId": "833c09c2-4969-46a6-8e25-005093f37b29",
+      "traceId": "alert-5f577197-e338-45c0-b11d-ee1c4f108f37-1",
+      "reply": "告警复盘\n告警已恢复 · 持续 1 秒 · 演练，禁止写入正式记忆\n\n关键观测\n• Prometheus 抓取状态：2/2 个样本抓取成功。\n\n建议先检查服务健康状态与采集链路\n\n北京时间 12-20 22:16:50 至 22:16:51\n主事件 833c09c2-4969-46a6-8e25-005093f37b29 · 版本 0",
+      "action": "accepted",
+      "terminal": "trace_id=alert-5f577197-e338-45c0-b11d-ee1c4f108f37-1 path=alert-analysis route=FEISHU_FIXTURE http_status=0 outcome=RETURNED async_worker=false model=0 planner=0 executor=0 prometheus=0 loki=0",
+      "tasks": [
+        {
+          "source": "FEISHU",
+          "intent": "REVIEW",
+          "scope": "EVENT_READ",
+          "request_bound": "true",
+          "actor_bound": "true",
+          "session_bound": "true",
+          "event_bound": "true",
+          "deployment_bound": "false",
+          "window_bound": "false"
+        }
+      ]
+    },
+    {
+      "id": "evidence",
+      "calls": 0,
+      "eventId": "833c09c2-4969-46a6-8e25-005093f37b29",
+      "traceId": "alert-61b1a038-9470-44a5-a8fa-49d9d851c075-1",
+      "reply": "Argus 833c09c2-4969-46a6-8e25-005093f37b29\n主事件 833c09c2-4969-46a6-8e25-005093f37b29 版本 0\n分析完成\n告警前 15 分钟的指标与日志\nPrometheus 抓取状态：2/2 个样本抓取成功。",
+      "action": "accepted",
+      "terminal": "trace_id=alert-61b1a038-9470-44a5-a8fa-49d9d851c075-1 path=alert-analysis route=FEISHU_FIXTURE http_status=0 outcome=RETURNED async_worker=false model=0 planner=0 executor=0 prometheus=0 loki=0",
+      "tasks": [
+        {
+          "source": "FEISHU",
+          "intent": "REVIEW",
+          "scope": "EVENT_READ",
+          "request_bound": "true",
+          "actor_bound": "true",
+          "session_bound": "true",
+          "event_bound": "true",
+          "deployment_bound": "false",
+          "window_bound": "false"
+        }
+      ]
+    },
+    {
+      "id": "denied",
+      "calls": 0,
+      "eventId": "833c09c2-4969-46a6-8e25-005093f37b29",
+      "traceId": "alert-c1ebc5f1-ee88-48c5-bd5c-c1fd3c25c15a-1",
+      "reply": "Argus 请求未执行，请检查事件、版本、复盘状态和参数。",
+      "action": "rejected",
+      "terminal": "trace_id=alert-c1ebc5f1-ee88-48c5-bd5c-c1fd3c25c15a-1 path=alert-analysis route=FEISHU_FIXTURE http_status=0 outcome=RETURNED async_worker=false model=0 planner=0 executor=0 prometheus=0 loki=0"
+    },
+    {
+      "id": "change-without-review-role",
+      "calls": 0,
+      "eventId": "833c09c2-4969-46a6-8e25-005093f37b29",
+      "traceId": "alert-b3847454-ab5d-4fd4-ae6e-47dadd79d7fd-1",
+      "reply": "",
+      "action": "denied",
+      "terminal": "trace_id=alert-b3847454-ab5d-4fd4-ae6e-47dadd79d7fd-1 path=alert-analysis route=FEISHU_FIXTURE http_status=0 outcome=RETURNED async_worker=false model=0 planner=0 executor=0 prometheus=0 loki=0"
+    },
+    {
+      "reply": "Argus 请求未执行，请检查事件、版本、复盘状态和参数。",
+      "traceId": "alert-13fe226c-476d-4390-b0da-536dd1b166a9-1",
+      "eventId": "833c09c2-4969-46a6-8e25-005093f37b29",
+      "calls": 0,
+      "id": "ambiguous",
+      "action": "rejected",
+      "terminal": "trace_id=alert-13fe226c-476d-4390-b0da-536dd1b166a9-1 path=alert-analysis route=FEISHU_FIXTURE http_status=0 outcome=RETURNED async_worker=false model=0 planner=0 executor=0 prometheus=0 loki=0"
+    },
+    {
+      "action": "rejected",
+      "reply": "Argus 请求未执行，请检查事件、版本、复盘状态和参数。",
+      "traceId": "alert-32a76e54-c0a6-4534-b1b0-cf6f2aa6c48b-1",
+      "eventId": "833c09c2-4969-46a6-8e25-005093f37b29",
+      "calls": 0,
+      "id": "inactive",
+      "terminal": "trace_id=alert-32a76e54-c0a6-4534-b1b0-cf6f2aa6c48b-1 path=alert-analysis route=FEISHU_FIXTURE http_status=0 outcome=RETURNED async_worker=false model=0 planner=0 executor=0 prometheus=0 loki=0"
+    }
+  ],
+  "joint": {
+    "eventId": "833c09c2-4969-46a6-8e25-005093f37b29",
+    "deployment": "lab/cache/redis-1",
+    "incidentVersionUnchanged": true,
+    "roomDelivery": "outbox only",
+    "webReviewAndChangeIntent": "verified with provider"
+  },
+  "prometheus": [
+    {
+      "end": "2026-12-20T14:16:46.200Z",
+      "query": "up{job=\"redis-exporter\",instance=\"redis-uat-1\",argus_env=\"lab\"}",
+      "start": "2026-12-20T14:06:46.200Z",
+      "step": 15
+    },
+    {
+      "end": "2026-12-20T14:16:48.112Z",
+      "query": "up{job=\"redis-exporter\",instance=\"redis-uat-1\",argus_env=\"lab\"}",
+      "start": "2026-12-20T14:06:48.112Z",
+      "step": 15
+    },
+    {
+      "end": "2026-12-20T14:16:49.686Z",
+      "query": "up{job=\"redis-exporter\",instance=\"redis-uat-1\",argus_env=\"lab\"}",
+      "start": "2026-12-20T14:06:49.686Z",
+      "step": 15
+    },
+    {
+      "end": "2026-12-20T14:16:50.710Z",
+      "query": "up{job=\"redis-exporter\",instance=\"redis-uat-1\",argus_env=\"lab\"}",
+      "start": "2026-12-20T14:01:50.710Z",
+      "step": 15
+    },
+    {
+      "end": "2026-12-20T14:16:53.993Z",
+      "query": "up{job=\"redis-exporter\",instance=\"redis-uat-1\",argus_env=\"lab\"}",
+      "start": "2026-12-20T14:06:53.993Z",
+      "step": 15
+    },
+    {
+      "end": "2026-12-20T14:16:54.138Z",
+      "query": "up{job=\"redis-exporter\",instance=\"redis-uat-1\",argus_env=\"lab\"}",
+      "start": "2026-12-20T14:06:54.138Z",
+      "step": 15
+    },
+    {
+      "end": "2026-12-20T14:16:54.281Z",
+      "query": "up{job=\"redis-exporter\",instance=\"redis-uat-1\",argus_env=\"lab\"}",
+      "start": "2026-12-20T14:06:54.281Z",
+      "step": 15
+    },
+    {
+      "end": "2026-12-20T14:16:56.083Z",
+      "query": "up{job=\"redis-exporter\",instance=\"redis-uat-1\",argus_env=\"lab\"}",
+      "start": "2026-12-20T14:06:56.083Z",
+      "step": 15
+    }
+  ],
+  "controlEnvironments": [
+    "lab",
+    "shadow"
+  ],
+  "noPublishedPorts": true,
+  "semantic": false,
+  "sharedFocus": false,
+  "sharedChecks": {},
+  "cleanup": "complete"
+}
