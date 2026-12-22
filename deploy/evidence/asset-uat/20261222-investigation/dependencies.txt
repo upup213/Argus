@@ -1,0 +1,2 @@
+Starting candidate.jar argus_boot_worker api
+PASS HTTP assets, webhook, bidirectional suggestions, unrelated excluded, access denied, zero merges

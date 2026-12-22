@@ -1,0 +1,72 @@
+"""Run beside the candidate JAR on the isolated Docker host. No model or notifications."""
+import datetime
+import json
+from pathlib import Path
+import time
+import urllib.error
+import urllib.request
+import uuid
+from pg16_boot_fixture import PostgresFixture
+
+fixture = PostgresFixture()
+fixture.setup('dep_fresh', 'dep_upgrade')
+db = fixture.worker_db
+key, token, reader = [uuid.uuid4().hex for _ in range(3)]
+settings = dict(DASHSCOPE_API_KEY='synthetic-only', APP_API_KEY=key, ALERT_WEBHOOK_TOKEN=token,
+                ALERTING_ENABLED='true', FEISHU_ENABLED='false', SESSION_STORE='memory',
+                ALERT_DATABASE_URL='jdbc:postgresql://127.0.0.1:5432/'+db,
+                MANAGEMENT_HEALTH_REDIS_ENABLED='false', SPRING_AI_MCP_CLIENT_ENABLED='false',
+                SPRING_MAIN_LAZY_INITIALIZATION='true', SPRING_APPLICATION_JSON=json.dumps({
+                    'argus': {'assets': {'users': {'fixture': dict(token=reader, environments=['lab'], writer=True)}}}}))
+http = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+
+
+def call(path, payload=None, verb='GET'):
+    req = urllib.request.Request(base+path, None if payload is None else json.dumps(payload).encode(),
+                                 {'X-API-Key': key, 'Authorization': 'Bearer '+token,
+                                  'X-Asset-User': 'fixture', 'X-Asset-Token': reader,
+                                  'Content-Type': 'application/json'}, method=verb)
+    with http.open(req, timeout=10) as response:
+        return json.load(response)
+
+
+def save(kind, name, **kwargs):
+    return call('/api/assets?env=lab&expected=0', dict(kind=kind, id=name, name=name, active=True, **kwargs), 'PUT')
+
+
+def alarm(service):
+    start = datetime.datetime.now(datetime.timezone.utc).isoformat().replace('+00:00', 'Z')
+    event = dict(status='firing', startsAt=start, fingerprint=service,
+                 labels=dict(environment='lab', service=service, job=service, instance='box',
+                             alertname=service+'Down', drill='true'))
+    return call('/api/alerts', dict(status='firing', alerts=[event]), 'POST')['data']['eventIds'][0]
+
+
+with fixture.application(Path('candidate.jar'), db, settings, False) as base:
+    for _ in range(75):
+        try:
+            if call('/actuator/health')['status'] == 'UP':
+                break
+        except OSError:
+            pass
+        time.sleep(1)
+    else:
+        raise AssertionError('startup')
+    save('HOST', 'host')
+    for svc in ['cart', 'cache', 'other']:
+        save('SERVICE', svc)
+        save('DEPLOYMENT', svc+'01', service=svc, host='host', prometheus=dict(job=svc, instance='box'))
+    save('DEPENDENCY', 'calls', service='cart', targetService='cache')
+    cart, cache, other = [alarm(s) for s in ['cart', 'cache', 'other']]
+    for anchor, expected in [(cart, cache), (cache, cart), (other, None)]:
+        path = '/api/incidents/'+anchor+'/dependencies?environment='
+        data = call(path+'lab')['data']
+        assert [row['eventId'] for row in data] == ([expected] if expected else [])
+        if data:
+            assert data[0]['sourceDeployment'] == 'cart01' and data[0]['targetDeployment'] == 'cache01'
+        try:
+            assert call(path+'other')['code'] == 403
+        except urllib.error.HTTPError as error:
+            assert error.code == 403
+    assert fixture.sql(db,'select count(*) from incident_members') == '0'
+    print('PASS HTTP assets, webhook, bidirectional suggestions, unrelated excluded, access denied, zero merges')

@@ -1,0 +1,9 @@
+Standard Commons Logging discovery in action with spring-jcl: please remove commons-logging.jar from classpath in order to avoid potential conflicts
+18:12:57.593 [main] INFO org.example.alert.AgentTrace -- agentloop traceId=79380502-ee87-45d2-bec9-7e4d738b2bbd attempt=1 round=1 stage=provider outcome=success elapsedMs=3190 detail=primary
+18:12:58.066 [main] INFO org.example.alert.AgentTrace -- agentloop traceId=79380502-ee87-45d2-bec9-7e4d738b2bbd attempt=1 round=1 stage=provider outcome=success elapsedMs=417 detail=primary
+primary PASS
+18:12:58.170 [main] INFO org.example.alert.AgentTrace -- agentloop traceId=dbc6d681-b26b-4562-855e-188ee9a17434 attempt=1 round=1 stage=provider outcome=credentials elapsedMs=88 detail=primary
+18:13:00.292 [main] INFO org.example.alert.AgentTrace -- agentloop traceId=dbc6d681-b26b-4562-855e-188ee9a17434 attempt=1 round=1 stage=provider outcome=success elapsedMs=2100 detail=backup
+18:13:00.292 [main] INFO org.example.alert.AgentTrace -- agentloop traceId=dbc6d681-b26b-4562-855e-188ee9a17434 attempt=1 round=0 stage=provider outcome=cooldown elapsedMs=0 detail=primary
+18:13:00.730 [main] INFO org.example.alert.AgentTrace -- agentloop traceId=dbc6d681-b26b-4562-855e-188ee9a17434 attempt=1 round=1 stage=provider outcome=success elapsedMs=438 detail=backup
+backup PASS

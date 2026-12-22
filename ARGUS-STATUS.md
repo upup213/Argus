@@ -1,6 +1,8 @@
 # Argus 当前现状
 
-2026-12-22 压测机已升级 d854946，健康 UP。告警分组、并行、重试及模型降级的范围和验证见[可靠性报告](deploy/evidence/asset-uat/20261222-alert-reliability/summary.md)。自动分组和跨云切换默认关闭。以下为历史快照。
+2026-12-22 压测机常驻测试版已升级至 `c8849178fb6f1f568f09f809a8653eb7a2f11811`，JAR SHA-256 为 `554ad382206d8b8dd91bdf6fed35f76f46eab6ae5dc704db6c151416db72c227`。健康 UP，飞书关闭，调查容灾默认关闭。[自主调查与跨服务关联验收](deploy/evidence/asset-uat/20261222-investigation/summary.md)
+
+上一轮记录 · 2026-12-22 压测机已升级 d854946，健康 UP。告警分组、并行、重试及模型降级的范围和验证见[可靠性报告](deploy/evidence/asset-uat/20261222-alert-reliability/summary.md)。自动分组和跨云切换默认关闭。以下为历史快照。
 
 2026-12-18 工作区快照 · [目标蓝图](ARGUS-BLUEPRINT.md) · [阶段计划](ARGUS-PLAN.md)
 

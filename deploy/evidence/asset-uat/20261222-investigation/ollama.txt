@@ -1,0 +1,42 @@
+Starting candidate.jar argus_boot_worker worker
+agent {'/primary': 2, 'metrics': 1, '/backup': 2, '/local': 1} succeeded
+webhook|firing
+dispatch|claimed
+analysis|start
+supervisor|start
+managed-manual|unbound
+tools|scoped
+routing|invoke
+routing|planner_agent
+planner|start
+decision|retrieval
+planner|EXECUTE
+routing|executor_agent
+executor|start
+executor|UNAVAILABLE
+routing|planner_agent
+planner|start
+decision|request
+provider|success
+usage|unknown
+decision|model
+planner|EXECUTE
+routing|executor_agent
+executor|start
+executor|EMPTY
+routing|planner_agent
+planner|start
+decision|request
+provider|credentials
+provider|transient
+provider|transient
+decision|cloud-exhausted
+routing|FINISH
+routing|report
+investigation|degraded
+provider|success
+memory|ok
+supervisor|valid
+persist|saved
+analysis|success
+PASS mid-investigation local fallback, single sample and same event recovery

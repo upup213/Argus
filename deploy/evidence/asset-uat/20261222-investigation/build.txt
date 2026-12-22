@@ -1,0 +1,15 @@
+[INFO] Tests run: 10, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 88.54 s -- in org.example.alert.AlertEventLeasePostgresTest
+18:10:40.203 [aiops-request] INFO org.example.alert.AgentTrace -- agentloop traceId=7840a802-eb53-460b-9e5c-1e6d0dead720 attempt=1 round=1 stage=provider outcome=success elapsedMs=18 detail=primary
+18:10:43.468 [aiops-request] INFO org.example.alert.AgentTrace -- agentloop traceId=7840a802-eb53-460b-9e5c-1e6d0dead720 attempt=1 round=1 stage=provider outcome=credentials elapsedMs=4 detail=primary
+18:10:43.800 [aiops-request] INFO org.example.alert.AgentTrace -- agentloop traceId=7840a802-eb53-460b-9e5c-1e6d0dead720 attempt=1 round=1 stage=provider outcome=success elapsedMs=5 detail=backup
+18:10:47.072 [aiops-request] INFO org.example.alert.AgentTrace -- agentloop traceId=7840a802-eb53-460b-9e5c-1e6d0dead720 attempt=1 round=0 stage=provider outcome=cooldown elapsedMs=0 detail=primary
+18:10:47.412 [aiops-request] INFO org.example.alert.AgentTrace -- agentloop traceId=7840a802-eb53-460b-9e5c-1e6d0dead720 attempt=1 round=1 stage=provider outcome=success elapsedMs=5 detail=backup
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 56.47 s -- in org.example.alert.AlertManualReplayTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.211 s -- in org.example.alert.AlertReliabilityTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 50.03 s -- in org.example.alert.AutomaticDeploymentReplayTest
+[WARNING] Tests run: 227, Failures: 0, Errors: 0, Skipped: 10
+[INFO] BUILD SUCCESS
+[INFO] Total time:  04:31 min
+[INFO] All coverage checks have been met.
+[INFO] BUILD SUCCESS
+[INFO] Total time:  2.346 s

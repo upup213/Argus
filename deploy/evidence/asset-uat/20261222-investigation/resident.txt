@@ -1,0 +1,7 @@
+backup releases/20261222-181326 64484
+UP 554ad382206d8b8dd91bdf6fed35f76f46eab6ae5dc704db6c151416db72c227 unchanged events 19
+queue gauges OK
+ trace_id=f34edef4-f7ea-4941-8bb4-845d896de9fa path=/api/chat route=ASSET http_status=200 outcome=COMPLETE async_worker=false model=0 planner=0 executor=0 prometheus=0 loki=0
+ trace_id=c3f901bd-b3ea-4f09-9c4f-702a6c9d9bb0 path=/api/chat_stream route=ASSET http_status=200 outcome=COMPLETE async_worker=true model=0 planner=0 executor=0 prometheus=0 loki=0
+dependencies empty, unauthorized denied
+PASS
