@@ -1,5 +1,7 @@
 # Argus 当前现状
 
+2026-12-22 压测机常驻应用已升级至 `bcd0e66c5215710d48b6c6640045444cd2dfcf94`。[联合验收](deploy/evidence/asset-uat/20261222-asset-probe/summary.md) 覆盖授权跨服务指标、Loki 日志摘要、无关告警对照和三项依赖调查。复验后 29 条事件，5 个抓取目标在线，13 条规则健康，活动告警为零。
+
 2026-12-22 常驻测试应用更新至 `8f44b8c53de99307f1f89b4e4533a8a53f9c3cc6`。Redis、MySQL、RabbitMQ 共用通用指标目录和查询工具。历史演练窗口复验通过，保留原失败记录。[验收与构建摘要](deploy/evidence/asset-uat/20261222-catalog/summary.md)
 
 2026-12-22 [双机 Redis 受控演练](deploy/evidence/asset-uat/20261222-redis-drill/summary.md) 关联和恢复通过，Redis 自动分析未通过。原 13 条规则已还原，活动告警为零，常驻库保留两条已恢复的演练事件。

@@ -1,0 +1,112 @@
+seckill 402894cc-c858-460b-bde4-b80a18314fbd
+analysis|start|investigate=true
+supervisor|start|supervisor
+tools|scoped|metrics=true logs=true database=true
+tools|asset-scope|source=svc-real-seckill choices=[logs, dep1_COLLECTED, dep1_HEALTHY, dep1_BLOCKED_CLIENTS, dep2_COLLECTED, dep2_THREADS_RUNNING, dep2_SLOW_QUERIES, dep3_COLLECTED, dep3_QUEUE_MESSA
+decision|retrieval|next=1 tool=queryInternalDocs check=runbook
+executor|start|queryInternalDocs
+executor|EMPTY|queryInternalDocs ref=none
+decision|request|choices=[HTTP_RPS, HTTP_5XX_RPS, HEALTH_REQUESTS_40S, HTTP_P99_SECONDS, HEAP_BYTES, CPU_RATIO, ACTIVE, MAX_POOL, PENDING, DISK_FREE_RATIO, HEAP_RATIO, REDIS_SECONDS, HTTP_5XX_RATIO
+decision|model|next=2 tool=queryMetricRange check=REDIS_INFO_WINDOW_SECONDS
+executor|start|queryMetricRange
+executor|OK|queryMetricRange metric=REDIS_INFO_WINDOW_SECONDS samples=61 min=5.378500000019493E-4 max=10.107208200000002 last=10.107208200000002
+decision|request|choices=[logs]
+decision|model|next=3 tool=queryAssetEvidence check=logs
+executor|start|queryAssetEvidence
+executor|OK|queryAssetEvidence logs svc-real-seckill/seckill-01 2026-12-22T10:38:57.785Z 至 2026-12-22T10:53:57.785Z 错误日志 OK 匹配样本=16（最多20条） 超时样本=3。无记录不代表正常。
+decision|request|choices=[HTTP_RPS, HTTP_5XX_RPS, HEALTH_REQUESTS_40S, HTTP_P99_SECONDS, HEAP_BYTES, CPU_RATIO, ACTIVE, MAX_POOL, PENDING, DISK_FREE_RATIO, HEAP_RATIO, REDIS_SECONDS, HTTP_5XX_RATIO
+decision|model|next=4 tool=queryAssetEvidence check=dep1_COLLECTED
+executor|start|queryAssetEvidence
+executor|OK|queryAssetEvidence dep1_COLLECTED svc-real-redis/redis-01 2026-12-22T10:38:57.785Z 至 2026-12-22T10:53:57.785Z metric=COLLECTED samples=61 min=0.0 max=1.0 last=0.0 lastEpoch=1.79793
+decision|request|choices=[HTTP_RPS, HTTP_5XX_RPS, HEALTH_REQUESTS_40S, HTTP_P99_SECONDS, HEAP_BYTES, CPU_RATIO, ACTIVE, MAX_POOL, PENDING, DISK_FREE_RATIO, HEAP_RATIO, REDIS_SECONDS, HTTP_5XX_RATIO
+decision|rejected|reason=repeated-check
+decision|invalid-fallback|finish
+supervisor|valid|
+analysis|success|
+resolved 402894cc-c858-460b-bde4-b80a18314fbd
+seckill 46babf61-7bff-4b43-b87b-c829dd36e6f3
+analysis|start|investigate=true
+supervisor|start|supervisor
+tools|scoped|metrics=true logs=true database=true
+tools|asset-scope|source=svc-real-seckill choices=[logs, dep1_COLLECTED, dep1_HEALTHY, dep1_BLOCKED_CLIENTS, dep2_COLLECTED, dep2_THREADS_RUNNING, dep2_SLOW_QUERIES, dep3_COLLECTED, dep3_QUEUE_MESSA
+decision|retrieval|next=1 tool=queryInternalDocs check=runbook
+executor|start|queryInternalDocs
+executor|EMPTY|queryInternalDocs ref=none
+decision|request|choices=[HTTP_RPS, HTTP_5XX_RPS, HEALTH_REQUESTS_40S, HTTP_P99_SECONDS, HEAP_BYTES, CPU_RATIO, ACTIVE, MAX_POOL, PENDING, DISK_FREE_RATIO, HEAP_RATIO, REDIS_SECONDS, HTTP_5XX_RATIO
+decision|model|next=2 tool=queryMetricRange check=HEAP_BYTES
+executor|start|queryMetricRange
+executor|OK|queryMetricRange metric=HEAP_BYTES samples=61 min=3.689604E7 max=3.50810072E8 last=1.58530856E8
+decision|request|choices=[logs]
+decision|model|next=3 tool=queryAssetEvidence check=logs
+executor|start|queryAssetEvidence
+executor|EMPTY|queryAssetEvidence logs svc-real-seckill/seckill-01 2026-12-22T12:48:02.467818Z 至 2026-12-22T13:03:02.467818Z 错误日志 EMPTY 匹配样本=0（最多20条） 超时样本=0。无记录不代表正常。
+decision|request|choices=[HTTP_RPS, HTTP_5XX_RPS, HEALTH_REQUESTS_40S, HTTP_P99_SECONDS, CPU_RATIO, ACTIVE, MAX_POOL, PENDING, DISK_FREE_RATIO, HEAP_RATIO, REDIS_SECONDS, HTTP_5XX_RATIO, ORDER_RPS,
+decision|model|next=4 tool=queryMetricRange check=HEAP_RATIO
+executor|start|queryMetricRange
+executor|OK|queryMetricRange metric=HEAP_RATIO samples=61 min=0.022908076643943787 max=0.2178115596373876 last=0.09842890997727712
+decision|request|choices=[HTTP_RPS, HTTP_5XX_RPS, HEALTH_REQUESTS_40S, HTTP_P99_SECONDS, CPU_RATIO, ACTIVE, MAX_POOL, PENDING, DISK_FREE_RATIO, REDIS_SECONDS, HTTP_5XX_RATIO, ORDER_RPS, REDIS_INFO_
+decision|rejected|reason=repeated-check
+decision|invalid-fallback|finish
+supervisor|valid|
+analysis|success|
+resolved 46babf61-7bff-4b43-b87b-c829dd36e6f3
+redis d5a3eb3f-a08b-4451-bbc0-de09e5cccf45
+analysis|start|investigate=true
+supervisor|start|supervisor
+tools|catalog|metrics=[COLLECTED, HEALTHY, CONNECTED_CLIENTS, USED_MEMORY, EVICTED_KEYS, REJECTED_CONNECTIONS, BLOCKED_CLIENTS]
+decision|retrieval|next=1 tool=queryInternalDocs check=runbook
+executor|start|queryInternalDocs
+executor|EMPTY|queryInternalDocs ref=none
+decision|request|choices=[COLLECTED, HEALTHY, CONNECTED_CLIENTS, USED_MEMORY, EVICTED_KEYS, REJECTED_CONNECTIONS, BLOCKED_CLIENTS]
+decision|model|next=2 tool=queryMetricRange check=COLLECTED
+executor|start|queryMetricRange
+executor|OK|queryMetricRange metric=COLLECTED samples=61 min=0.0 max=1.0 last=0.0
+decision|request|choices=[HEALTHY, CONNECTED_CLIENTS, USED_MEMORY, EVICTED_KEYS, REJECTED_CONNECTIONS, BLOCKED_CLIENTS]
+decision|model|next=3 tool=queryMetricRange check=HEALTHY
+executor|start|queryMetricRange
+executor|OK|queryMetricRange metric=HEALTHY samples=60 min=1.0 max=1.0 last=1.0
+decision|request|choices=[CONNECTED_CLIENTS, USED_MEMORY, EVICTED_KEYS, REJECTED_CONNECTIONS, BLOCKED_CLIENTS, finish]
+decision|model|finish
+supervisor|valid|
+analysis|success|
+resolved d5a3eb3f-a08b-4451-bbc0-de09e5cccf45
+mysql 49563fe2-a744-4240-9c99-8c0c6c8c168a
+analysis|start|investigate=true
+supervisor|start|supervisor
+tools|catalog|metrics=[COLLECTED, HEALTHY, THREADS_CONNECTED, THREADS_RUNNING, QUESTIONS, SLOW_QUERIES, ABORTED_CONNECTS]
+decision|retrieval|next=1 tool=queryInternalDocs check=runbook
+executor|start|queryInternalDocs
+executor|EMPTY|queryInternalDocs ref=none
+decision|request|choices=[COLLECTED, HEALTHY, THREADS_CONNECTED, THREADS_RUNNING, QUESTIONS, SLOW_QUERIES, ABORTED_CONNECTS]
+decision|model|next=2 tool=queryMetricRange check=THREADS_RUNNING
+executor|start|queryMetricRange
+executor|OK|queryMetricRange metric=THREADS_RUNNING samples=61 min=2.0 max=2.0 last=2.0
+decision|request|choices=[COLLECTED, HEALTHY, THREADS_CONNECTED, QUESTIONS, SLOW_QUERIES, ABORTED_CONNECTS]
+decision|model|next=3 tool=queryMetricRange check=THREADS_CONNECTED
+executor|start|queryMetricRange
+executor|OK|queryMetricRange metric=THREADS_CONNECTED samples=61 min=6.0 max=6.0 last=6.0
+decision|request|choices=[COLLECTED, HEALTHY, QUESTIONS, SLOW_QUERIES, ABORTED_CONNECTS, finish]
+decision|model|finish
+supervisor|valid|
+analysis|success|
+resolved 49563fe2-a744-4240-9c99-8c0c6c8c168a
+rabbitmq ea9bbf5c-a66a-42e2-8161-c0e4cce81c9f
+analysis|start|investigate=true
+supervisor|start|supervisor
+tools|catalog|metrics=[COLLECTED, HEALTHY, CONNECTIONS, QUEUES, CONSUMERS, QUEUE_MESSAGES_READY, QUEUE_MESSAGES_UNACKED]
+decision|retrieval|next=1 tool=queryInternalDocs check=runbook
+executor|start|queryInternalDocs
+executor|EMPTY|queryInternalDocs ref=none
+decision|request|choices=[COLLECTED, HEALTHY, CONNECTIONS, QUEUES, CONSUMERS, QUEUE_MESSAGES_READY, QUEUE_MESSAGES_UNACKED]
+decision|model|next=2 tool=queryMetricRange check=QUEUE_MESSAGES_READY
+executor|start|queryMetricRange
+executor|OK|queryMetricRange metric=QUEUE_MESSAGES_READY samples=61 min=0.0 max=0.0 last=0.0
+decision|request|choices=[COLLECTED, HEALTHY, CONNECTIONS, QUEUES, CONSUMERS, QUEUE_MESSAGES_UNACKED]
+decision|model|next=3 tool=queryMetricRange check=QUEUE_MESSAGES_UNACKED
+executor|start|queryMetricRange
+executor|OK|queryMetricRange metric=QUEUE_MESSAGES_UNACKED samples=61 min=0.0 max=0.0 last=0.0
+decision|request|choices=[COLLECTED, HEALTHY, CONNECTIONS, QUEUES, CONSUMERS, finish]
+decision|model|finish
+supervisor|valid|
+analysis|success|
+resolved ea9bbf5c-a66a-42e2-8161-c0e4cce81c9f

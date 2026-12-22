@@ -1,0 +1,6 @@
+backup releases/20261222-210239 71626
+UP 452c7bbbbbf62ae90b6897e7e54a79119831b6c57d8175068d7ff48f727b31cb unchanged events 24
+queue gauges OK
+ trace_id=94a4e2f9-d586-4689-8c2e-17b567eb2383 path=/api/chat route=ASSET http_status=200 outcome=COMPLETE async_worker=false model=0 planner=0 executor=0 prometheus=0 loki=0
+ trace_id=d313e686-0be8-4ad4-b2fc-9f7e87c75c81 path=/api/chat_stream route=ASSET http_status=200 outcome=COMPLETE async_worker=true model=0 planner=0 executor=0 prometheus=0 loki=0
+PASS

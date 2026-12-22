@@ -40,7 +40,22 @@ def replay(job, hint, start):
                     order by sequence_id""")
         print(trace,flush=True)
         assert state == 'succeeded' and 'INVALID_SCOPE' not in trace
-        assert 'tools|catalog|' in trace and 'executor|OK|queryMetricRange' in trace
+        assert 'executor|OK|queryMetricRange' in trace
+        if job == 'seckill':
+            assert 'tools|asset-scope|' in trace
+            assert 'queryAssetEvidence logs ' in trace
+            if hint == 'REDIS_INFO_WINDOW_SECONDS':
+                assert 'decision|model|' in trace and 'check=dep1_COLLECTED' in trace
+                assert 'executor|OK|queryAssetEvidence dep1_COLLECTED' in trace
+                assert 'dep2_' not in ''.join(l for l in trace.splitlines() if l.startswith('executor'))
+                assert 'dep3_' not in ''.join(l for l in trace.splitlines() if l.startswith('executor'))
+                assert sql(f"""select analysis_report like '%svc-real-redis/%metric=COLLECTED%last=0.0%'
+                    and analysis_report like '%不能证明共同根因%' from alert_events where id='{eid}'""") == 't'
+            else:
+                assert 'queryAssetEvidence dep' not in trace
+        else:
+            assert 'tools|catalog|' in trace
+            assert sql(f"select analysis_report like '%未配置可用日志绑定%' from alert_events where id='{eid}'") == 't'
         assert sql(f"select analysis_report like '%metric=%' from alert_events where id='{eid}'") == 't'
     finally:
         assert send('resolved') == eid
@@ -49,12 +64,15 @@ def replay(job, hint, start):
 
 
 if __name__ == '__main__':
-    if not __debug__ or sys.argv[1:] != ['--test-host']:
+    if not __debug__ or sys.argv[1:] not in (['--test-host'], ['--test-host','--joint']):
         raise SystemExit('Explicit --test-host required')
     env = dict(v.split('=',1) for v in json.loads(run('docker','inspect','-f','{{json .Config.Env}}','argus-app-1')))
     assert env['FEISHU_ENABLED']=='false'
     headers = {'X-API-Key':env['APP_API_KEY'],'Authorization':'Bearer '+env['ALERT_WEBHOOK_TOKEN'],
                'Content-Type':'application/json'}
+    if '--joint' in sys.argv:
+        replay('seckill','REDIS_INFO_WINDOW_SECONDS','2026-12-22T10:53:57.785Z')
+        replay('seckill','HEAP_BYTES',(dt.datetime.now(dt.timezone.utc)-dt.timedelta(seconds=20)).isoformat())
     replay('redis','COLLECTED','2026-12-22T10:53:57.785Z')
     for job, hint in [('mysql','THREADS_RUNNING'),('rabbitmq','QUEUE_MESSAGES_READY')]:
         replay(job,hint,(dt.datetime.now(dt.timezone.utc)-dt.timedelta(seconds=20)).isoformat())
