@@ -42,6 +42,11 @@ public class AssetApi {
     }
 
     Scope authorize(String env, boolean write) {
+        String selected = request.getHeader("X-Asset-Environment");
+        if (selected != null) {
+            if (env != null && !selected.equals(env)) throw new ResponseStatusException(FORBIDDEN);
+            env = selected;
+        }
         String actor = request.getHeader("X-Asset-User");
         String token = request.getHeader("X-Asset-Token");
         Grant g = actor == null || access.users == null ? null : access.users.get(actor);
@@ -55,6 +60,14 @@ public class AssetApi {
     /** Capture permissions on the incoming request thread before invoking the tool asynchronously. */
     public ErrorCodeTool errorCodeTool() {
         return new ErrorCodeTool(assets, authorize(null, false).environments());
+    }
+
+    @GetMapping("/profile")
+    public Map<String,Object> profile(@org.springframework.beans.factory.annotation.Value("${rag.model:}") String model) {
+        var scope = authorize(null, false);
+        var grant = access.users().get(scope.actor());
+        return Map.of("environments", new TreeSet<>(scope.environments()), "writer", grant.writer(),
+                "investigate", grant.investigate(), "model", model);
     }
 
     @GetMapping
@@ -172,21 +185,26 @@ public class AssetApi {
     }
 
     public ChatAccess chatAccess() {
-        return new ChatAccess(authorize(null, false).actor());
+        return new ChatAccess(authorize(null, false).actor(), request.getHeader("X-Asset-Environment"));
     }
 
     // Used only with an administrator-configured channel identity mapping.
     ChatAccess mappedInvestigationAccess(String actor) {
-        return new ChatAccess(actor);
+        return new ChatAccess(actor, null);
     }
 
     /** Captures only a verified principal on the servlet thread. Scope is checked on every read. */
     public final class ChatAccess {
         private final String actor;
-        private ChatAccess(String actor) { this.actor = actor; }
+        private final String selected;
+        private ChatAccess(String actor, String selected) { this.actor = actor; this.selected = selected; }
         public String actor() { return actor; }
 
         private Set<String> scope(String env, boolean investigate) {
+            if (selected != null) {
+                if (env != null && !selected.equals(env)) throw new ResponseStatusException(FORBIDDEN);
+                env = selected;
+            }
             var grant = access.users() == null ? null : access.users().get(actor);
             if (grant == null || grant.environments() == null || grant.environments().isEmpty()
                     || (env != null && !grant.environments().contains(env))
