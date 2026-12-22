@@ -1,0 +1,18 @@
+# Opt-in. Route component=argus-worker to an independent receiver, never to /api/alerts.
+groups:
+  - name: argus-worker
+    rules:
+      - alert: ArgusWorkerQueueStale
+        expr: up{job="argus-worker"} == 0 or absent(up{job="argus-worker"}) or (time() - argus_alert_queue_sample_timestamp_seconds{job="argus-worker"} > 60) or (up{job="argus-worker"} == 1 unless on(job,instance) (argus_alert_queue_sample_timestamp_seconds{job="argus-worker"} > 0))
+        for: 2m
+        labels: {component: argus-worker, severity: critical}
+        annotations: {summary: "Argus 队列采样缺失或过期"}
+      - alert: ArgusWorkerBacklog
+        expr: (argus_alert_queue_pending{job="argus-worker"} + argus_alert_queue_retry{job="argus-worker"} > 50) or (argus_alert_queue_oldest_seconds{job="argus-worker"} > 300)
+        for: 1m
+        labels: {component: argus-worker, severity: warning}
+        annotations: {summary: "Argus 等待分析的告警过多或等待超过五分钟"}
+      - alert: ArgusWorkerFailures
+        expr: increase(argus_alert_analysis_total{job="argus-worker",result="failed"}[10m]) >= 3 or delta(argus_alert_queue_dead{job="argus-worker"}[10m]) > 0
+        labels: {component: argus-worker, severity: critical}
+        annotations: {summary: "Argus 分析多次失败或出现新的重试耗尽事件"}

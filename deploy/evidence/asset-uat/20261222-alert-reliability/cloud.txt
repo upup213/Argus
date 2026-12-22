@@ -1,0 +1,5 @@
+17:41:43.432 [main] INFO org.example.alert.AgentTrace -- agentloop traceId=dc018378-f6ae-47f6-837b-1508e2aaaa40 attempt=1 round=1 stage=provider outcome=success elapsedMs=3123 detail=primary
+primary PASS
+17:41:43.514 [main] INFO org.example.alert.AgentTrace -- agentloop traceId=1f9df7e3-d2d4-451e-ba26-f9ae358e3fc9 attempt=1 round=1 stage=provider outcome=credentials elapsedMs=70 detail=primary
+17:41:45.889 [main] INFO org.example.alert.AgentTrace -- agentloop traceId=1f9df7e3-d2d4-451e-ba26-f9ae358e3fc9 attempt=1 round=1 stage=provider outcome=success elapsedMs=2362 detail=backup
+backup PASS

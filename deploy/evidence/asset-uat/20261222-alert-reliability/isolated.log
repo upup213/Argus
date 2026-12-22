@@ -1,0 +1,4 @@
+Starting candidate.jar argus_boot_worker worker
+cohort ['a7388b30-fd55-4013-9abc-28a4726a8f57', '9a5a982d-899d-4e5e-805d-4d75caefbf98', '336d50da-1dc9-4aad-8985-633d4170bf8e', 'bbb2c9bc-8bad-4035-b2f8-f5cd26169cb7', 'f3ae1370-4d45-4893-bdd4-af1e7cf7fb94', '93976446-a8cd-49af-89c2-6a26872117e4'] {'metrics': 3, 'logs': 3, '/primary': 2, '/backup': 3}
+ollama 2d384522-ed09-4fd1-9fbe-48527417b6ac {'metrics': 4, 'logs': 4, '/primary': 2, '/backup': 5, '/local': 1}
+PASS {'postgres': '16.16'} f6a140aa-6a65-45f8-a714-65b2ebbf3290 9b7c2a32-b643-4555-a0e0-1b4adeb91a0f {'metrics': 8, 'logs': 8, '/primary': 4, '/backup': 8, '/local': 3}
