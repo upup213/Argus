@@ -77,7 +77,7 @@ class AutomaticDeploymentReplayTest {
             when(executor.getMaxPoolSize()).thenReturn(1);
             doAnswer(call -> { call.getArgument(0, Runnable.class).run(); return null; })
                     .when(executor).execute(any(Runnable.class));
-            var worker = new AlertAnalysisWorker(snapshots, manuals, new IncidentService(jdbc, repository, json),
+            var worker = new AlertAnalysisWorker(mock(org.example.agent.tool.AssetMetricCatalog.class), snapshots, manuals, new IncidentService(jdbc, repository, json),
                     legacy, Optional.of(logs), repository, new AiOpsService(runner), chat, noModel, executor, json, meters, 3);
             ReflectionTestUtils.setField(worker, "deploymentScoped", true);
             ReflectionTestUtils.setField(worker, "investigationFailover", true);

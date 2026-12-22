@@ -53,6 +53,7 @@ public class AlertAnalysisWorker {
     private String deploymentActor;
     @org.springframework.beans.factory.annotation.Autowired
     private DeploymentInvestigation deploymentInvestigation;
+    private final org.example.agent.tool.AssetMetricCatalog metricCatalog;
     private final Optional<LogQueryProvider> logs;
     @Value("${alerting.analysis.investigate:false}")
     private boolean investigate;
@@ -62,7 +63,7 @@ public class AlertAnalysisWorker {
     private final DatabaseSnapshots snapshots;
     private final AlertManualLookup manualLookup;
 
-    public AlertAnalysisWorker(DatabaseSnapshots snapshots, AlertManualLookup manualLookup, IncidentService incidents, AlertInvestigation investigation, Optional<LogQueryProvider> logs, AlertEventRepository repository,
+    public AlertAnalysisWorker(org.example.agent.tool.AssetMetricCatalog metricCatalog, DatabaseSnapshots snapshots, AlertManualLookup manualLookup, IncidentService incidents, AlertInvestigation investigation, Optional<LogQueryProvider> logs, AlertEventRepository repository,
                                AiOpsService aiOpsService,
                                ChatService chatService,
                                @Qualifier("aiOpsChatModel") ChatModel chatModel,
@@ -70,6 +71,7 @@ public class AlertAnalysisWorker {
                                ObjectMapper objectMapper,
                                MeterRegistry meterRegistry,
                                @Value("${alerting.analysis.max-attempts:3}") int maxAttempts) {
+        this.metricCatalog = metricCatalog;
         this.snapshots = snapshots;
         this.manualLookup = manualLookup;
         this.incidents = incidents;
@@ -197,11 +199,20 @@ public class AlertAnalysisWorker {
                 scope.put("end", claim.startsAt().toString());
                 String businessId = objectMapper.readTree(claim.annotationsJson()).path("businessTraceId").asText();
                 if (!businessId.isBlank()) scope.put("businessTraceId", businessId);
+                var bound = metricCatalog.bind(labels,claim.startsAt());
+                bound.ifPresent(tool -> scope.put("start",tool.start().toString()));
                 var execution = new org.example.agent.aiops.AiOpsExecutionContext(trace::step, scope);
                 execution.setManagedManualReference(manual.prompt());
-                execution.bindLogs(claim.id(),System.getenv().getOrDefault("ARGUS_LOG_SOCKET",""));
+                if (bound.isPresent()) {
+                    execution.bindMetrics(bound.get());
+                } else if ("seckill".equals(labels.path("job").asText())) {
+                    execution.bindLogs(claim.id(),System.getenv().getOrDefault("ARGUS_LOG_SOCKET",""));
+                } else {
+                    trace.step("tools","unbound",0,0,"no authorized metric profile");
+                    throw new IllegalStateException("No authorized metric profile");
+                }
                 execution.investigateAlert(claim.alertName(), metric);
-                if ("seckill".equals(labels.path("job").asText())) {
+                if (bound.isEmpty() && "seckill".equals(labels.path("job").asText())) {
                     String snapshot=snapshots.evidence(claim.id());
                     execution.setLockWaitObserved(snapshot.contains("等待元数据锁") || snapshot.contains("等待 InnoDB 锁"));
                     if (!snapshot.isBlank()) {
@@ -210,7 +221,7 @@ public class AlertAnalysisWorker {
                     }
                 }
                 execution.setDrill(labels.path("drill").asBoolean(false));
-                if (incidentRecall) execution.bindIncidentRecall(incidents.investigationRecall(claim.id(), execution::exceptionTypes));
+                if (bound.isEmpty() && incidentRecall) execution.bindIncidentRecall(incidents.investigationRecall(claim.id(), execution::exceptionTypes));
                 report = investigateWithModel(started,trace,callbacks,context,execution);
                 if (execution.isTerminated()) {
                     trace.step("supervisor", "partial", 0, reportStart, "");

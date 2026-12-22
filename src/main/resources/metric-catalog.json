@@ -1,0 +1,141 @@
+{
+  "profiles": {
+    "redis": [
+      {
+        "id": "COLLECTED",
+        "series": "argus_dependency_collected",
+        "description": "采集成功为1，失败或过期为0，不能据此断定服务宕机"
+      },
+      {
+        "id": "HEALTHY",
+        "series": "argus_dependency_healthy",
+        "description": "容器健康为1，不健康为0，采集失败时无样本"
+      },
+      {
+        "id": "CONNECTED_CLIENTS",
+        "series": "argus_dependency_connected_clients",
+        "description": "当前连接客户端数"
+      },
+      {
+        "id": "USED_MEMORY",
+        "series": "argus_dependency_used_memory",
+        "description": "已用内存字节"
+      },
+      {
+        "id": "EVICTED_KEYS",
+        "series": "argus_dependency_evicted_keys",
+        "description": "累计驱逐键数"
+      },
+      {
+        "id": "REJECTED_CONNECTIONS",
+        "series": "argus_dependency_rejected_connections",
+        "description": "累计拒绝连接数"
+      },
+      {
+        "id": "BLOCKED_CLIENTS",
+        "series": "argus_dependency_blocked_clients",
+        "description": "阻塞客户端数"
+      }
+    ],
+    "mysql": [
+      {
+        "id": "COLLECTED",
+        "series": "argus_dependency_collected",
+        "description": "采集成功为1，失败或过期为0，不能据此断定服务宕机"
+      },
+      {
+        "id": "HEALTHY",
+        "series": "argus_dependency_healthy",
+        "description": "容器健康为1，不健康为0，采集失败时无样本"
+      },
+      {
+        "id": "THREADS_CONNECTED",
+        "series": "argus_dependency_threads_connected",
+        "description": "当前连接线程数"
+      },
+      {
+        "id": "THREADS_RUNNING",
+        "series": "argus_dependency_threads_running",
+        "description": "运行线程数"
+      },
+      {
+        "id": "QUESTIONS",
+        "series": "argus_dependency_questions",
+        "description": "累计客户端语句数"
+      },
+      {
+        "id": "SLOW_QUERIES",
+        "series": "argus_dependency_slow_queries",
+        "description": "累计慢查询数"
+      },
+      {
+        "id": "ABORTED_CONNECTS",
+        "series": "argus_dependency_aborted_connects",
+        "description": "累计失败连接数"
+      }
+    ],
+    "rabbitmq": [
+      {
+        "id": "COLLECTED",
+        "series": "argus_dependency_collected",
+        "description": "采集成功为1，失败或过期为0，不能据此断定服务宕机"
+      },
+      {
+        "id": "HEALTHY",
+        "series": "argus_dependency_healthy",
+        "description": "容器健康为1，不健康为0，采集失败时无样本"
+      },
+      {
+        "id": "CONNECTIONS",
+        "series": "argus_dependency_connections",
+        "description": "当前连接数"
+      },
+      {
+        "id": "QUEUES",
+        "series": "argus_dependency_queues",
+        "description": "队列数"
+      },
+      {
+        "id": "CONSUMERS",
+        "series": "argus_dependency_consumers",
+        "description": "消费者数"
+      },
+      {
+        "id": "QUEUE_MESSAGES_READY",
+        "series": "argus_dependency_queue_messages_ready",
+        "description": "待投递消息数"
+      },
+      {
+        "id": "QUEUE_MESSAGES_UNACKED",
+        "series": "argus_dependency_queue_messages_unacked",
+        "description": "已投递未确认消息数"
+      }
+    ]
+  },
+  "bindings": [
+    {
+      "profile": "redis",
+      "environment": "verified-51",
+      "service": "svc-real-redis",
+      "deployment": "deployment-redis-01",
+      "job": "redis",
+      "instance": "redis-01"
+    },
+    {
+      "profile": "mysql",
+      "environment": "verified-51",
+      "service": "svc-real-mysql",
+      "deployment": "deployment-mysql-01",
+      "job": "mysql",
+      "instance": "mysql-01"
+    },
+    {
+      "profile": "rabbitmq",
+      "environment": "verified-51",
+      "service": "svc-real-rabbitmq",
+      "deployment": "deployment-rabbitmq-01",
+      "job": "rabbitmq",
+      "instance": "rabbitmq-01"
+    }
+  ]
+}

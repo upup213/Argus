@@ -73,7 +73,7 @@ class AlertManualReplayTest {
             return draft;
         });
         var lookup = new AlertManualLookup(new AlertManualLookup.Settings(List.of(
-                new AlertManualLookup.Binding("fixture", "replay-bound", environment))), manuals, json);
+                new AlertManualLookup.Binding("seckill", "replay-bound", environment))), manuals, json);
         var calls = new AtomicInteger();
         var fieldQueries = new java.util.concurrent.ConcurrentLinkedQueue<String>();
         var telemetry = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
@@ -94,6 +94,7 @@ class AlertManualReplayTest {
         var meters = new SimpleMeterRegistry();
         try {
             var snapshots = mock(DatabaseSnapshots.class);
+            when(snapshots.evidence(any())).thenReturn("");
             var chat = mock(ChatService.class);
             when(chat.getToolCallbacks()).thenReturn(new ToolCallback[0]);
             var metrics = new QueryMetricsTools();
@@ -118,7 +119,7 @@ class AlertManualReplayTest {
             when(executor.getMaxPoolSize()).thenReturn(1);
             doAnswer(call -> { call.getArgument(0, Runnable.class).run(); return null; })
                     .when(executor).execute(any(Runnable.class));
-            var worker = new AlertAnalysisWorker(snapshots, lookup, new IncidentService(jdbc, repository, json),
+            var worker = new AlertAnalysisWorker(mock(org.example.agent.tool.AssetMetricCatalog.class), snapshots, lookup, new IncidentService(jdbc, repository, json),
                     mock(AlertInvestigation.class), Optional.empty(), repository, new AiOpsService(runner),
                     chat, model, executor, json, meters, 3);
             var primaryCalls = new AtomicInteger();
@@ -189,7 +190,7 @@ class AlertManualReplayTest {
                 assertThat(finalEvent.analysisReport()).isEqualTo(analyzed.analysisReport());
             }
             assertThat(fieldQueries).containsExactlyElementsOf(java.util.Collections.nCopies(3,
-                    "up{job=\"fixture\",instance=\"replay-bound\",argus_env=\"local-replay\"}"));
+                    "up{job=\"seckill\",instance=\"replay-bound\",argus_env=\"local-replay\"}"));
             System.out.println("SHARED_INVESTIGATION_PASS");
         } finally {
             telemetry.stop(0);
@@ -215,7 +216,7 @@ class AlertManualReplayTest {
                 tx, "oc_fixture", "ou_operator,ou_viewer,ou_unmapped", "", "");
         var host = new Assets.Asset("host", Assets.Kind.HOST, "Host", true, null, null, null, null, null);
         var svc = new Assets.Asset("pool", Assets.Kind.SERVICE, "Pool", true, Set.of(), null, null, null, null);
-        var binding = new Assets.Labels("fixture", "replay-bound", null);
+        var binding = new Assets.Labels("seckill", "replay-bound", null);
         var primary = new Assets.Asset("primary", Assets.Kind.DEPLOYMENT, "Primary", true, null, "host", "pool", binding, null);
         var secondary = new Assets.Asset("secondary", Assets.Kind.DEPLOYMENT, "Secondary", true, null, "host", "pool", binding, null);
         save(tx, assets, env, 0, host);
@@ -261,7 +262,7 @@ class AlertManualReplayTest {
         save(tx, assets, env, replica, new Assets.Asset("secondary", Assets.Kind.DEPLOYMENT, "Secondary",
                 false, null, "host", "pool", binding, null));
         var changed = new Assets.Asset("primary", Assets.Kind.DEPLOYMENT, "Primary", true, null, "host", "pool",
-                new Assets.Labels("fixture", "replay-unbound", null), null);
+                new Assets.Labels("seckill", "replay-unbound", null), null);
         save(tx, assets, env, first, changed);
         org.junit.jupiter.api.Assertions.assertThrows(DeploymentInvestigation.Clarification.class, () -> service.execute(prepared));
         assertThat(calls.get() - before).isEqualTo(3);
@@ -277,7 +278,7 @@ class AlertManualReplayTest {
     private AlertmanagerWebhook delivery(String instance, String fingerprint, String status) {
         var start = Instant.parse("2026-12-18T09:20:00Z");
         var alert = new AlertmanagerWebhook.Alert(status,
-                Map.of("alertname", "PoolFull", "job", "fixture", "instance", instance, "environment", "local-replay"),
+                Map.of("alertname", "PoolFull", "job", "seckill", "instance", instance, "environment", "local-replay"),
                 Map.of("metric", "PENDING"), start.toString(),
                 "resolved".equals(status) ? start.plusSeconds(60).toString() : null, fingerprint, null, null);
         return new AlertmanagerWebhook(status, List.of(alert), null, null, null, null);

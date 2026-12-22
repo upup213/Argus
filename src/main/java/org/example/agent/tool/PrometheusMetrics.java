@@ -69,6 +69,10 @@ public class PrometheusMetrics {
         String labels = "job=\"" + job + "\",instance=\"" + instance + "\"";
         if (environment != null) labels += ",argus_env=\"" + environment + "\"";
         String promql = environment == null ? metric.template.formatted(labels) : "up{" + labels + "}";
+        return fetch(promql,start,end);
+    }
+
+    Result fetch(String promql, Instant start, Instant end) {
         String path = start == null ? "query?time=" + end :
                 "query_range?start=" + start + "&end=" + end + "&step=15";
         try {
