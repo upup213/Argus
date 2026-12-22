@@ -80,6 +80,8 @@ class AutomaticDeploymentReplayTest {
             var worker = new AlertAnalysisWorker(snapshots, manuals, new IncidentService(jdbc, repository, json),
                     legacy, Optional.of(logs), repository, new AiOpsService(runner), chat, noModel, executor, json, meters, 3);
             ReflectionTestUtils.setField(worker, "deploymentScoped", true);
+            ReflectionTestUtils.setField(worker, "investigationFailover", true);
+            ReflectionTestUtils.setField(worker,"router",new AlertReportRouter(json,meters,"","","","","","","","",60));
             ReflectionTestUtils.setField(worker, "deploymentActor", "auto-worker");
             ReflectionTestUtils.setField(worker, "deploymentInvestigation", deployment);
             ReflectionTestUtils.setField(worker, "eventOnly", true);

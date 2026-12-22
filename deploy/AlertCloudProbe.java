@@ -29,6 +29,9 @@ public class AlertCloudProbe {
                             +"限100字，首行必须是 # 告警分析报告，依次使用 ## 活跃告警清单、## 告警根因分析、## 结论。不输出代码围栏。",
                             "",trace);
                     if (!report.isValid()) throw new AssertionError();
+                    var session=router.new Investigation(System.nanoTime(),trace);
+                    String decision=session.call("合成演练中，已完成 PENDING 查询。下一项仅允许 ACTIVE。仅输出 ACTIVE。");
+                    if (!"ACTIVE".equals(decision.strip())) throw new AssertionError("invalid decision");
                     System.out.println((primary?"primary":"backup")+" PASS");
                 }
             }

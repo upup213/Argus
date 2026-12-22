@@ -9,6 +9,10 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Component;
 
+import org.springframework.ai.chat.model.ChatModel;
+import org.springframework.ai.chat.model.ChatResponse;
+import org.springframework.ai.chat.prompt.Prompt;
+import com.fasterxml.jackson.databind.JsonNode;
 import java.io.IOException;
 import java.net.URI;
 import java.net.http.*;
@@ -17,7 +21,7 @@ import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.TimeUnit;
 
-/** Report generation only. No tool definitions or tool execution on any fallback. */
+/** Cloud agent turns and report generation share provider cooldowns. Local inference is report-only. */
 @Component
 @ConditionalOnProperty(name="alerting.analysis.failover", havingValue="true")
 final class AlertReportRouter {
@@ -63,10 +67,83 @@ final class AlertReportRouter {
     }
 
     AiOpsReportResult report(String prompt, String evidence, AgentTrace trace) throws InterruptedException {
-        long deadline=System.nanoTime()+budget;
+        return reports(providers,System.nanoTime()+budget,trace,prompt,evidence);
+    }
+
+    private AiOpsReportResult reports(List<Provider> chain,long deadline,AgentTrace trace,String prompt,String evidence)
+            throws InterruptedException {
+        return route(chain,deadline,trace,new Turn<AiOpsReportResult>() {
+            public Object body(Provider provider) {
+                RequestEvidence.hit(RequestEvidence.Entry.MODEL);
+                if (provider.local()) return localBody(provider,evidence);
+                return Map.of("model",provider.model(),"stream",false,"messages",
+                        List.of(Map.of("role","user","content",prompt)));
+            }
+            public AiOpsReportResult parse(Provider provider,JsonNode json) {
+                return parseReport(json,provider.local());
+            }
+        });
+    }
+
+    private interface Turn<T> {
+        Object body(Provider provider);
+        T parse(Provider provider,JsonNode json) throws IOException;
+    }
+
+    final class Investigation implements ChatModel {
+        private final AgentTrace trace;
+        private final long deadline;
+        private final List<Provider> cloud=providers.stream().filter(p -> !p.local()).toList();
+        private final List<Provider> local=providers.stream().filter(Provider::local).toList();
+        private volatile Unavailable failure;
+
+        Investigation(long started,AgentTrace trace) {
+            this.trace=trace;
+            deadline=started+Math.min(budget,TimeUnit.SECONDS.toNanos(60));
+        }
+
+        long remainingMillis() {
+            return Math.max(0,TimeUnit.NANOSECONDS.toMillis(deadline-System.nanoTime()));
+        }
+
+        public ChatResponse call(Prompt prompt) {
+            if (failure!=null) throw failure;
+            var protocol=new InvestigationProtocol(mapper,prompt);
+            try {
+                long reserve=local.isEmpty()?0:Math.max(0,(deadline-System.nanoTime())/4);
+                return route(cloud,deadline-reserve,trace,new Turn<ChatResponse>() {
+                    public Object body(Provider p) { return protocol.body(p.model()); }
+                    public ChatResponse parse(Provider p,JsonNode json) throws IOException { return protocol.response(json); }
+                });
+            } catch (Unavailable e) {
+                failure=e;
+                throw e;
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                throw new IllegalStateException("investigation interrupted",e);
+            }
+        }
+
+        boolean exhausted() { return failure!=null; }
+
+        String brief(String evidence) throws InterruptedException {
+            if (!exhausted()) throw new IllegalStateException("Cloud still available");
+            if (local.isEmpty()) throw failure;
+            meters.counter("argus.alert.model.switch","to","ollama").increment();
+            return route(local,deadline,trace,new Turn<String>() {
+                public Object body(Provider provider) {
+                    RequestEvidence.hit(RequestEvidence.Entry.MODEL);
+                    return localBody(provider,evidence);
+                }
+                public String parse(Provider provider,JsonNode json) { return localSummary(json); }
+            });
+        }
+    }
+
+    private <T> T route(List<Provider> chain,long deadline,AgentTrace trace,Turn<T> turn) throws InterruptedException {
         String reason="unavailable";
-        for (int i=0;i<providers.size();i++) {
-            var provider=providers.get(i);
+        for (int i=0;i<chain.size();i++) {
+            var provider=chain.get(i);
             String name=provider.name();
             long started=System.nanoTime();
             if (i>0) meters.counter("argus.alert.model.switch","to",name).increment();
@@ -74,38 +151,26 @@ final class AlertReportRouter {
                 trace.step("provider","cooldown",0,started,name);
                 continue;
             }
-            long slice=(deadline-started)/(providers.size()-i);
+            if (started>=deadline) throw new Unavailable("budget");
+            long slice=(deadline-started)/(chain.size()-i);
             long end=started+slice;
             for (int attempt=1;attempt<=2;attempt++) {
                 long remaining=end-System.nanoTime();
                 if (remaining<=0) { reason="budget"; break; }
                 try {
-                    String input=provider.local()
-                            ? "只用以下采样状态和统计写一句中文运维简报。不要推断原因、给出指令或编造数值。\n"+evidence
-                            : prompt;
-                    var body=Map.of("model",provider.model(),"stream",false,"messages",
-                            List.of(Map.of("role","user","content",input)));
+                    var body=turn.body(provider);
                     var request=HttpRequest.newBuilder(provider.endpoint())
                             .timeout(Duration.ofNanos(remaining))
                             .header("Content-Type","application/json")
                             .POST(HttpRequest.BodyPublishers.ofByteArray(mapper.writeValueAsBytes(body)));
                     if (!provider.token().isBlank()) request.header("Authorization","Bearer "+provider.token());
-                    RequestEvidence.hit(RequestEvidence.Entry.MODEL);
                     var response=client.send(request.build(),HttpResponse.BodyHandlers.ofByteArray());
                     int code=response.statusCode();
                     if (code==200) {
                         var json=mapper.readTree(response.body());
                         if (json == null) throw new IOException("empty response");
-                        String text=(provider.local() ? json.path("message") : json.path("choices").path(0).path("message"))
-                                .path("content").asText("").strip();
-                        if (provider.local() && !text.isBlank()) {
-                            text="# 告警分析报告\n## 活跃告警清单\n参见当前事件及采集记录。\n## 告警根因分析\n"
-                                    +"降级分析，根因待确认。\n本地模型简报（未经核实）\n"
-                                    +text.substring(0,Math.min(text.length(),800))
-                                    +"\n## 结论\n降级分析，根因待确认。";
-                        }
-                        var result=AiOpsReportValidator.validate(text);
-                        if (result.isValid()) {
+                        T result=turn.parse(provider,json);
+                        if (result!=null) {
                             cooldown.remove(name);
                             trace.step("provider","success",attempt,started,name);
                             return result;
@@ -126,10 +191,34 @@ final class AlertReportRouter {
                 if (end-System.nanoTime()<TimeUnit.MILLISECONDS.toNanos(300)) break;
                 Thread.sleep(200);
             }
-            if (!reason.equals("invalid_report") && !reason.equals("request"))
+            if (!Set.of("invalid_report","request","budget").contains(reason))
                 cooldown.put(name,System.nanoTime()+TimeUnit.SECONDS.toNanos(30));
         }
         throw new Unavailable(reason);
+    }
+
+    private Object localBody(Provider provider,String evidence) {
+        String input="只用以下采样状态和统计写一句中文运维简报。不要推断原因、给出指令或编造数值。\n"+evidence;
+        return Map.of("model",provider.model(),"stream",false,"messages",List.of(Map.of("role","user","content",input)));
+    }
+
+    private String localSummary(JsonNode json) {
+        String text=json.path("message").path("content").asText("").strip();
+        if (text.isEmpty()) return null;
+        return "降级分析，根因待确认。\n本地模型简报（未经核实）\n"
+                +text.substring(0,Math.min(text.length(),800)).replaceAll("\\R+"," ");
+    }
+
+    private AiOpsReportResult parseReport(JsonNode json,boolean local) {
+        String text;
+        if (local) {
+            String summary=localSummary(json);
+            if (summary==null) return null;
+            text="# 告警分析报告\n## 活跃告警清单\n参见当前事件及采集记录。\n## 告警根因分析\n"
+                    +summary+"\n## 结论\n降级分析，根因待确认。";
+        } else text=json.path("choices").path(0).path("message").path("content").asText("").strip();
+        var report=AiOpsReportValidator.validate(text);
+        return report.isValid()?report:null;
     }
 
     static final class Unavailable extends RuntimeException {

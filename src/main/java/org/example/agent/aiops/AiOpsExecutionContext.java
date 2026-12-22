@@ -308,6 +308,25 @@ public class AiOpsExecutionContext {
         return true;
     }
 
+    private long investigationDeadline;
+    public void limitInvestigationTime(long milliseconds) {
+        investigationDeadline = System.nanoTime() + TimeUnit.MILLISECONDS.toNanos(milliseconds);
+    }
+
+    long runnerTimeoutMillis() {
+        return investigationDeadline == 0 ? REQUEST_TIMEOUT_MILLIS :
+                Math.max(0, TimeUnit.NANOSECONDS.toMillis(investigationDeadline - System.nanoTime()));
+    }
+
+    public String fallbackStatistics() {
+        return "工具执行记录数=" + toolExecutions().size() + "，取得有效指标样本=" + metricSampled
+                + "，已识别异常类型数=" + exceptionTypes.size() + "，演练=" + drill;
+    }
+
+    public String fallbackEvidenceReport() {
+        return deploymentScoped() ? deploymentReport() : evidenceReport();
+    }
+
     String evidenceReport() {
         return "# 告警分析报告\n## 活跃告警清单\n"+scope.get("instance")+" "+alertName
                 +"\n## 告警根因分析\n"+String.join("\n",observations)
@@ -483,7 +502,7 @@ public class AiOpsExecutionContext {
     }
 
     public boolean isRequestTimedOut() {
-        return isRequestTimedOut(REQUEST_TIMEOUT_MILLIS);
+        return runnerTimeoutMillis() == 0 || isRequestTimedOut(REQUEST_TIMEOUT_MILLIS);
     }
 
     boolean isRequestTimedOut(long timeoutMillis) {

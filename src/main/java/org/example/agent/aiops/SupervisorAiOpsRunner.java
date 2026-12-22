@@ -161,14 +161,16 @@ public class SupervisorAiOpsRunner implements AiOpsRunner {
         Timer.Sample sample = Timer.start(meterRegistry);
         Counter c = meterRegistry.counter("argus.llm.calls", "endpoint", "ai_ops");
         try {
+            long timeoutMillis = executionContext.runnerTimeoutMillis();
+            if (timeoutMillis <= 0) throw new IllegalStateException("Investigation budget exhausted");
             Future<Optional<OverAllState>> future = requestExecutor.submit(
                     () -> RequestEvidence.within(evidence, () -> supervisorAgent.invoke(request.taskPrompt())));
             Optional<OverAllState> result;
             try {
-                result = future.get(AiOpsExecutionContext.REQUEST_TIMEOUT_MILLIS, TimeUnit.MILLISECONDS);
+                result = future.get(timeoutMillis, TimeUnit.MILLISECONDS);
             } catch (TimeoutException e) {
                 future.cancel(true);
-                String reason = "整请求超时(" + AiOpsExecutionContext.REQUEST_TIMEOUT_MILLIS + "ms)";
+                String reason = "整请求超时(" + timeoutMillis + "ms)";
                 executionContext.markTerminated(reason);
                 logger.warn("{}，终止编排", reason);
                 return Optional.of(buildTerminatedState(reason, executionContext));

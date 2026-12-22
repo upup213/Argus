@@ -121,6 +121,31 @@ class AlertManualReplayTest {
             var worker = new AlertAnalysisWorker(snapshots, lookup, new IncidentService(jdbc, repository, json),
                     mock(AlertInvestigation.class), Optional.empty(), repository, new AiOpsService(runner),
                     chat, model, executor, json, meters, 3);
+            var primaryCalls = new AtomicInteger();
+            var standby = new ArrayList<String>();
+            telemetry.createContext("/model", exchange -> {
+                try (exchange) {
+                    var request = json.readTree(exchange.getRequestBody());
+                    if ("primary".equals(request.path("model").asText())) {
+                        if (primaryCalls.incrementAndGet() > 1) {
+                            exchange.sendResponseHeaders(401,-1);
+                            return;
+                        }
+                    } else standby.add(request.toString());
+                    prompts.add(request.toString());
+                    var text = switch (decisions.getAndIncrement()) {
+                        case 0 -> "PENDING";
+                        case 1 -> "ACTIVE";
+                        default -> "finish";
+                    };
+                    var payload = json.writeValueAsBytes(Map.of("choices",List.of(Map.of("message",Map.of("content",text)))));
+                    exchange.sendResponseHeaders(200,payload.length);
+                    exchange.getResponseBody().write(payload);
+                }
+            });
+            String url = "http://127.0.0.1:" + telemetry.getAddress().getPort() + "/model";
+            ReflectionTestUtils.setField(worker,"router",new AlertReportRouter(json,meters,url,"primary","fixture",
+                    url,"standby","fixture","","",30));
             var webhook = new AlertmanagerWebhookService(snapshots, repository, meters, "fixture-token", true);
             for (var instance : List.of("replay-bound", "replay-unbound")) {
                 boolean bound = instance.equals("replay-bound");
@@ -133,7 +158,13 @@ class AlertManualReplayTest {
                 prompts.clear();
                 decisions.set(0);
                 int before = calls.get();
+                ReflectionTestUtils.setField(worker,"investigationFailover",bound);
                 worker.dispatchNext();
+                if (bound) {
+                    assertThat(primaryCalls.get()).isEqualTo(2);
+                    assertThat(standby).isNotEmpty();
+                    assertThat(standby.get(0)).contains("PENDING");
+                }
                 var analyzed = repository.findById(id);
                 assertThat(analyzed.analysisStatus()).isEqualTo("succeeded");
                 assertThat(analyzed.analysisReport()).contains("## 结论", "metric=PENDING", "metric=ACTIVE")

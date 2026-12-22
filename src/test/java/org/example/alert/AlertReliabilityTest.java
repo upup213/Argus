@@ -4,6 +4,11 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.sun.net.httpserver.HttpServer;
 import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import org.junit.jupiter.api.Test;
+import org.springframework.ai.chat.messages.*;
+import org.springframework.ai.chat.prompt.Prompt;
+import org.springframework.ai.model.tool.ToolCallingChatOptions;
+import org.springframework.ai.tool.ToolCallback;
+import org.springframework.ai.tool.definition.ToolDefinition;
 import java.net.InetSocketAddress;
 import java.util.*;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -12,6 +17,33 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
 class AlertReliabilityTest {
+    @Test void protocolPreservesToolContextWithoutInvokingCallbacks() throws Exception {
+        var mapper=new ObjectMapper();
+        var callback=mock(ToolCallback.class);
+        when(callback.getToolDefinition()).thenReturn(ToolDefinition.builder().name("read")
+                .description("read").inputSchema("{\"type\":\"object\"}").build());
+        var previous=AssistantMessage.builder().content("").toolCalls(List.of(
+                new AssistantMessage.ToolCall("a","function","read","{}"))).build();
+        var result=ToolResponseMessage.builder().responses(List.of(
+                new ToolResponseMessage.ToolResponse("a","read","observed"))).build();
+        var protocol=new InvestigationProtocol(mapper,new Prompt(List.of(new SystemMessage("policy"),
+                new UserMessage("check"),previous,result),ToolCallingChatOptions.builder().toolCallbacks(callback).build()));
+        var body=mapper.valueToTree(protocol.body("backup"));
+        assertEquals("a",body.at("/messages/2/tool_calls/0/id").asText());
+        assertEquals("a",body.at("/messages/3/tool_call_id").asText());
+        assertEquals("observed",body.at("/messages/3/content").asText());
+        assertEquals("read",body.at("/tools/0/function/name").asText());
+        String reply="""
+                {"choices":[{"message":{"tool_calls":[{"id":"b","type":"function",
+                "function":{"name":"read","arguments":"{}"}}]}}],"usage":{"prompt_tokens":9,"completion_tokens":3}}
+                """;
+        var response=protocol.response(mapper.readTree(reply));
+        assertEquals("b",response.getResult().getOutput().getToolCalls().get(0).id());
+        assertEquals(9,response.getMetadata().getUsage().getPromptTokens());
+        assertNull(protocol.response(mapper.readTree(reply.replace("read","write"))));
+        verify(callback,never()).call(anyString());
+    }
+
     @Test void correlationRequiresCompleteUnambiguousScope() {
         var webhook=new AlertmanagerWebhookService(null,null,null,"fixture",true);
         var labels=Map.of("service","cart","environment","prod","instance","one","symptom","cache");
@@ -56,8 +88,15 @@ class AlertReliabilityTest {
                     base+"/backup","backup","secret2",base+"/local","small",10);
             for (int i=0;i<2;i++)
                 assertTrue(router.report("private-event","UP OK",mock(AgentTrace.class)).isValid());
-            assertEquals(4,calls.get());
-            assertEquals(2,local.size());
+            var session=router.new Investigation(System.nanoTime(),mock(AgentTrace.class));
+            assertThrows(AlertReportRouter.Unavailable.class,()->session.call("private-investigation"));
+            assertTrue(session.brief("UP OK").contains("降级分析"));
+            assertFalse(local.get(2).contains("private-investigation"));
+            var expired=router.new Investigation(System.nanoTime()-20_000_000_000L,mock(AgentTrace.class));
+            assertThrows(AlertReportRouter.Unavailable.class,()->expired.call("expired"));
+            assertThrows(AlertReportRouter.Unavailable.class,()->expired.brief("UP OK"));
+            assertEquals(5,calls.get());
+            assertEquals(3,local.size());
             assertTrue(local.stream().allMatch(s -> s.startsWith("null|") && s.contains("UP OK")
                     && !s.contains("secret") && !s.contains("private-event")));
         } finally { registry.close(); server.stop(0); }

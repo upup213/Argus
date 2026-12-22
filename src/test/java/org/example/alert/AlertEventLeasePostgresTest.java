@@ -1,6 +1,7 @@
 package org.example.alert;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import org.example.asset.Assets;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -175,6 +176,69 @@ class AlertEventLeasePostgresTest {
         var next = repository.upsert(event(START.plusSeconds(60), false), true).id();
         assertNotEquals(id, next);
         assertEquals(next, repository.claimNext(MAX_ATTEMPTS).id());
+    }
+
+    @Test void dependenciesRequireStableAuthorizedHistoricalBindings() throws Exception {
+        var ds=db.getDataSource();
+        new ResourceDatabasePopulator(new ClassPathResource("db/assets.sql")).execute(ds);
+        var json=new ObjectMapper();
+        var assets=new Assets(ds,json);
+        var api=org.mockito.Mockito.mock(org.example.asset.AssetApi.class);
+        var access=org.mockito.Mockito.mock(org.example.asset.AssetApi.ChatAccess.class);
+        org.mockito.Mockito.when(api.chatAccess()).thenReturn(access);
+        var controller=new IncidentDependencies(db,assets,api);
+        var cart=dependencyEvent("cart","test",0,false);
+        var redis=dependencyEvent("cache","test",90,false);
+        dependencyEvent("cache","prod",2,false);
+        dependencyEvent("cache","test",3,true);
+        dependencyEvent("cache","test",91,false);
+        dependencyEvent("unrelated","test",1,false);
+        org.mockito.Mockito.doThrow(new SecurityException()).when(access).requireEnvironmentRead("prod");
+        assertThrows(SecurityException.class,()->controller.dependencies(cart,"prod"));
+        var rows=List.of(
+            new Assets.Asset("host",Assets.Kind.HOST,"Host",true,null,null,null,null,null),
+            new Assets.Asset("cart",Assets.Kind.SERVICE,"Cart",true,null,null,null,null,null),
+            new Assets.Asset("cache",Assets.Kind.SERVICE,"Cache",true,null,null,null,null,null),
+            deployment("d1","cart"),deployment("d2","cache"));
+        for (var row:rows) revision(json,row,-100);
+        assertTrue(controller.suggest(cart,"test").isEmpty());
+        var edge=new Assets.Asset("link",Assets.Kind.DEPENDENCY,"calls",true,null,null,"cart",null,null,"cache");
+        revision(json,edge,-10);
+        revision(json,new Assets.Asset("link",Assets.Kind.DEPENDENCY,"calls",false,null,null,"cart",null,null,"cache"),100);
+        var suggestions=controller.suggest(cart,"test");
+        assertEquals(1,suggestions.size());
+        var candidate=suggestions.get(0);
+        assertEquals(redis,candidate.eventId());
+        assertEquals(90000,candidate.offsetMillis());
+        assertEquals("d1",candidate.sourceDeployment());
+        assertEquals("d2",candidate.targetDeployment());
+        assertEquals("link",candidate.dependencyId());
+        assertEquals(cart,controller.suggest(redis,"test").get(0).eventId());
+        assertEquals(0,db.queryForObject("select count(*) from incident_members",Integer.class));
+        db.update("update alert_events set labels=labels || '{\"argus_env\":\"other\"}'::jsonb where id=?",redis);
+        assertTrue(controller.suggest(cart,"test").isEmpty());
+        db.update("update alert_events set labels=labels-'argus_env' where id=?",redis);
+        revision(json,deployment("duplicate","cache"),45);
+        assertTrue(controller.suggest(cart,"test").isEmpty());
+        db.update("delete from asset_revision where id='duplicate'");
+        revision(json,edge,45);
+        assertTrue(controller.suggest(cart,"test").isEmpty());
+    }
+
+    private void revision(ObjectMapper json,Assets.Asset row,int offset) throws Exception {
+        db.update("insert into asset_revision(environment,id,actor,body,changed_at) values ('test',?,'test',?::jsonb,?)",
+                row.id(),json.writeValueAsString(row),java.sql.Timestamp.from(START.plusSeconds(offset)));
+    }
+
+    private Assets.Asset deployment(String id,String svc) {
+        return new Assets.Asset(id,Assets.Kind.DEPLOYMENT,id,true,null,"host",svc,new Assets.Labels(svc,"box",null),null);
+    }
+
+    private UUID dependencyEvent(String service,String env,int seconds,boolean drill) {
+        String key=UUID.randomUUID().toString();
+        return repository.upsert(new AlertEvent(key,key,service,"firing","warning",START.plusSeconds(seconds),null,
+                Map.of("environment",env,"job",service,"instance","box","drill",String.valueOf(drill)),
+                Map.of(),null,null,null,true),true).id();
     }
 
     private AlertEvent grouped(String name, String key, int seconds, String severity) {
