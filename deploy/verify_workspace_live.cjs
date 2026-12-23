@@ -4,7 +4,12 @@ const { chromium } = require("../frontend/node_modules/playwright");
   const [key, token] = JSON.parse(require("fs").readFileSync(0, "utf8"));
   if (!/^[0-9]{1,5}$/.test(process.argv[2]) || Number(process.argv[2]) > 65535)
     throw Error("Invalid forwarded port");
-  const browser = await chromium.launch({ channel: "chrome" });
+  const pin = process.env.ARGUS_WEB_TEST_SPKI;
+  if (pin && !/^[a-zA-Z0-9+/]{43}=$/.test(pin)) throw Error("Invalid test certificate SPKI");
+  const browser = await chromium.launch({
+    channel: "chrome",
+    args: pin ? ["--ignore-certificate-errors-spki-list=" + pin] : [],
+  });
   const page = await browser.newPage();
   const click = (name) =>
     page.getByRole("button", { name, exact: true }).first().click();
@@ -19,7 +24,7 @@ const { chromium } = require("../frontend/node_modules/playwright");
   });
   page.setDefaultTimeout(25000);
   try {
-    await page.goto("http://127.0.0.1:" + process.argv[2]);
+    await page.goto((pin ? "https" : "http") + "://127.0.0.1:" + process.argv[2]);
     await click("系统设置");
     stage = "connect";
     for (const [k, v] of [

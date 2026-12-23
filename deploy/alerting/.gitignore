@@ -2,3 +2,5 @@
 token
 app.jar
 tls/
+web/site/
+web/releases/

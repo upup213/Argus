@@ -22,6 +22,10 @@ class HttpErrorContractTest {
         }
         @GetMapping("/time") void time(@RequestParam Instant at) {}
         @PostMapping("/body") void body(@RequestBody Body body) {}
+        @GetMapping("/missing") void missing() throws org.springframework.web.servlet.resource.NoResourceFoundException {
+            throw new org.springframework.web.servlet.resource.NoResourceFoundException(
+                    org.springframework.http.HttpMethod.GET, "private-sensitive-detail");
+        }
         @GetMapping("/unexpected") void unexpected() {
             throw new IllegalStateException("private-sensitive-detail");
         }
@@ -46,6 +50,11 @@ class HttpErrorContractTest {
             mvc.perform(post("/body").contentType(MediaType.APPLICATION_JSON).content(body))
                     .andExpect(status().isBadRequest()).andExpect(jsonPath("$.code").value(400));
         }
+    }
+    @Test void missingStaticResourcesAreNotServerErrors() throws Exception {
+        mvc.perform(get("/missing")).andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.code").value(404))
+                .andExpect(jsonPath("$.message").value("not found"));
     }
     @Test void unexpectedErrorsStaySanitized() throws Exception {
         mvc.perform(get("/unexpected")).andExpect(status().isInternalServerError())

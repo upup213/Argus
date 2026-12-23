@@ -53,6 +53,11 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(400).body(ApiResponse.error(400, message));
     }
 
+    @ExceptionHandler(org.springframework.web.servlet.resource.NoResourceFoundException.class)
+    public ResponseEntity<ApiResponse<Void>> handleMissingResource() {
+        return ResponseEntity.status(404).body(ApiResponse.error(404, "not found"));
+    }
+
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ApiResponse<Void>> handleException(Exception e) {
         logger.error("未处理异常", e);
