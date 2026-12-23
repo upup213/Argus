@@ -17,7 +17,7 @@ import static org.springframework.http.HttpStatus.FORBIDDEN;
 @ConditionalOnProperty(name="alerting.enabled",havingValue="true")
 class HybridTools {
     enum Tool {
-        INVENTORY("列出已登记服务和主机"), ASSET("查指定部署的位置和观测绑定"),
+        INVENTORY("列出已登记服务和主机"), ASSET("查指定部署的位置和观测绑定，可一次选最多三个部署"),
         TOPOLOGY("查服务依赖谁、被谁依赖"), MANUAL("查当前环境的生效手册"),
         STATUS("检查部署健康，可一次选最多三个部署"), ALERTS("列出指定部署的窗口内告警"),
         EXPERIENCE("查窗口内告警对应的已审核历史经验，仅作参考，不能证明本次根因"),
@@ -139,6 +139,7 @@ class HybridTools {
             var label=row.asset().name()+"（"+(targets.isEmpty()?"无有效部署":String.join("、",targets))+"）";
             edges.add(out ? selected.name+" 依赖 "+label : label+" 依赖 "+selected.name);
             s.discovered.addAll(targets);
+            if (out) s.downstream.addAll(targets);
         }
         return edges.isEmpty()?"未登记直接依赖关系。":"直接依赖关系共 "+edges.size()+" 条\n"+String.join("\n",edges);
     }

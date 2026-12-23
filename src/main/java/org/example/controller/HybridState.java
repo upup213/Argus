@@ -16,6 +16,7 @@ final class HybridState {
     public List<String> path=new ArrayList<>();
     public Set<String> seen=new LinkedHashSet<>();
     public Set<String> discovered=new LinkedHashSet<>();
+    public Set<String> downstream=new LinkedHashSet<>();
     public List<InvestigationScope.Target> bindings=new ArrayList<>();
     public String pendingTool,pendingTarget;
     public int millis=60000,rounds,tools,models,tokens,unknownUsage,pauses,stalls;

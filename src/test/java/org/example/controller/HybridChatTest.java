@@ -149,11 +149,53 @@ class HybridChatTest {
     }
 
     @Test void summaryRetryCanOnlyAnswerFromPriorToolEvidence() {
+        s.intent=new Choice(Kind.EXPLORE,WebIntentClassifier.Target.NAMED,"商城",null,null,null,null,null);
+        s.goal="商城有哪些依赖";
         var r=agent.run(script(topology,done.replace("商城","HOST_UNVERIFIED"),"商城依赖缓存和队列。"),ctx,s,null,null);
         assertEquals("商城依赖缓存和队列。",r.result().text());
         assertEquals(List.of(1),r.report().sources());
         assertEquals(1,r.report().tools());
         verifyNoInteractions(investigations);
+    }
+
+    @Test void incompleteDependencyChecksCannotPassAsSummary() {
+        s.intent=new WebIntentClassifier().parse("""
+                {"kind":"COMPOSITE","target":"NAMED","service":"商城","needs":["DEPENDENCY_STATUS"]}
+                """,s.goal);
+        assertEquals(Set.of(Need.DEPENDENCY_STATUS),s.intent.needs());
+        s.downstream.addAll(List.of("cache","queue"));
+        when(tools.health(ctx,s,List.of(cache))).thenReturn(List.of("缓存健康"));
+        when(tools.health(ctx,s,List.of(queue))).thenReturn(List.of("队列健康"));
+        var r=agent.run(script(topology,"""
+                {"action":"STATUS","targets":["cache"]}
+                """,done,"""
+                {"action":"STATUS","targets":["queue"]}
+                ""","""
+                {"action":"FINAL","sources":[1,2,3],"answer":"缓存和队列均健康。"}
+                """),ctx,s,null,null);
+        assertEquals(5,r.report().rounds());
+        assertEquals(List.of(1,2,3),r.report().sources());
+        assertEquals("缓存和队列均健康。",r.result().text());
+    }
+
+    @Test void multiAssetLocationAndStatusRequireBothToolsAndAllTargets() {
+        s.goal="缓存和队列部署在哪、状态如何";
+        s.intent=new Choice(Kind.COMPOSITE,WebIntentClassifier.Target.NAMED,"缓存",null,null,null,null,null,
+                Set.of(Need.LOCATION,Need.NAMED_STATUS));
+        when(tools.read(eq(ctx),eq(s),eq(Tool.ASSET),any(),anyList())).thenReturn("部署在 host");
+        when(tools.health(ctx,s,List.of(cache,queue))).thenReturn(List.of("缓存健康","队列健康"));
+        var r=agent.run(script("""
+                {"action":"ASSET","targets":["cache","queue"]}
+                ""","""
+                {"action":"STATUS","targets":[]}
+                ""","""
+                {"action":"STATUS","targets":["cache","queue"]}
+                ""","""
+                {"action":"FINAL","sources":[1,2,3],"answer":"都在 host，均健康。"}
+                ""","缓存和队列都在 host，均健康。"),ctx,s,null,null);
+        assertEquals(List.of(1,2,3,4),r.report().sources());
+        assertEquals(4,r.report().tools());
+        assertEquals("缓存和队列都在 host，均健康。",r.result().text());
     }
 
     @Test void delegatedRcaSharesTheExistingTaskAndReturnsToTheLoop() {
