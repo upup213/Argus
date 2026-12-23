@@ -1,0 +1,12 @@
+# Optional override after web.yaml. Keep the SSH forwarding entry on loopback.
+services:
+  web:
+    ports:
+      - "${ARGUS_WEB_DIRECT_IP:?set the server interface IPv4}:${ARGUS_WEB_PORT:-443}:8443"
+    volumes:
+      - type: bind
+        source: ./web/access.conf
+        target: /etc/nginx/argus-access/clients.conf
+        read_only: true
+        bind:
+          create_host_path: false

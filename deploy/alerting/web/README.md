@@ -4,13 +4,22 @@
 
 ## 从本机访问
 
-压测机仅在回环地址监听 443。将下面的 SSH 目标换成已配置的压测机别名或用户名和主机，保持转发窗口打开。
+当前压测机已叠加 [web-direct.yaml](../web-direct.yaml)，可从已放行的出口 IP 访问 `https://<压测机公网IPv4>/`。使用自签测试证书，默认浏览器会提示证书颁发机构不受信任。先通过 SSH 核对服务器证书。客户端切换网络或 VPN 后，如果直连返回 403，核对实际出口 IP 和服务器的 `web/access.conf`。
+
+默认配置仍只在回环地址监听 443。也可以使用 SSH 转发，将下面的 SSH 目标换成已配置的压测机别名或用户名和主机，保持转发窗口打开。
 
 ```sh
 ssh -N -o ExitOnForwardFailure=yes -L 127.0.0.1:8443:127.0.0.1:443 user@agent-host
 ```
 
 浏览器打开 `https://127.0.0.1:8443/`。压测机使用测试自签证书，浏览器默认不信任。在输入凭据前通过 SSH 核对证书指纹，或替换为受信任证书。请勿全局关闭浏览器证书校验。协议或端口变更后，浏览器本地历史与旧站点隔离。后端 9900 保留 API 和监控用途，独立包不提供 HTML 页面。
+
+## 启用或撤回定向直连
+
+- 先同步新版 `web/nginx.conf`，确认包含来源限制的 include。将 `web-direct.yaml` 放到部署根目录。独立创建服务器端的 `web/access.conf`，逐行写入 `allow 127.0.0.1;`、`allow <web容器所在Docker网络的网关地址>;` 和 `allow <客户端出口IPv4>;`，末尾写入 `deny all;`。只信任已核对的来源。该文件不提交 Git。
+- 在原 `COMPOSE_FILE` 的 `web.yaml` 后追加 `:web-direct.yaml`。将 `ARGUS_WEB_DIRECT_IP` 设为服务器主网卡实际绑定的 IPv4。云端做地址转换时，证书 SAN 应另行包含浏览器使用的公网 IP。下文的本地证书示例只适用于回环访问。云安全组建议仅对指定来源开放 TCP 443。
+- 运行 `docker compose config --quiet`，再执行 `docker compose up -d --no-deps --force-recreate web`。检查 `docker compose exec -T web nginx -T` 中的来源限制已加载，并从客户端验证页面、健康检查和鉴权。仅修改来源文件时也应重建 web，以重新绑定文件。
+- 如需撤回直连，移除 `:web-direct.yaml` 与 `ARGUS_WEB_DIRECT_IP`，仅重建 web，并核对 `docker compose port web 8443` 仅显示回环地址。此次配置及证书备份在服务器 `/opt/argus/releases/web-direct-20261223-154854`。
 
 ## 第一次部署
 
