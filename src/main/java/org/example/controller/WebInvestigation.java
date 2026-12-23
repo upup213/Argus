@@ -62,7 +62,7 @@ public class WebInvestigation {
     Result run(ChatAccess access,String session,String question,WebIntentClassifier.Choice intent,
                WebFocus.Target prior,Reply reply,WebFocus.Snapshot focus,HybridState state) {
         boolean health=intent!=null && intent.kind()==WebIntentClassifier.Kind.STATUS;
-        RequestEvidence.route(health ? "WEB_STATUS" : "WEB_RCA");
+        RequestEvidence.route(reply!=null ? "WEB_REPLY" : health ? "WEB_STATUS" : "WEB_RCA");
         try {
             if (access==null) throw new ResponseStatusException(org.springframework.http.HttpStatus.FORBIDDEN);
             if (reply!=null) return resume(access,session,reply,focus);

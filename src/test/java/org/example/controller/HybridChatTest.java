@@ -214,6 +214,32 @@ class HybridChatTest {
         verify(tools,times(2)).health(any(),any(),anyList());
     }
 
+    @Test void shortAnswersKeepTheBoundaryOfTheCollectedMetrics() {
+        s.sources=List.of(1);
+        s.facts.add(new HybridState.Fact("STATUS","db","61 个健康检查采样点"));
+        assertTrue(HybridChat.scopedAnswer(s,"数据库正常。").contains("容器健康检查"));
+        s.facts.set(0,new HybridState.Fact("STATUS","app","仅表示监控可达性"));
+        assertTrue(HybridChat.scopedAnswer(s,"抓取成功。").contains("可达性"));
+        s.facts.set(0,new HybridState.Fact("ASSET","app","登记实例数 1"));
+        assertEquals("部署在 host",HybridChat.scopedAnswer(s,"部署在 host"));
+    }
+
+    @Test void deploymentSummariesSeeTheHostWithoutTheSelectorDump() {
+        s.intent=new Choice(Kind.ASSET,WebIntentClassifier.Target.NAMED,"商城",null,null,null,null,null);
+        s.goal="商城部署在哪";
+        var promptText=new java.util.concurrent.atomic.AtomicReference<String>();
+        var r=agent.run(prompt -> {
+            promptText.set(prompt.getInstructions().get(1).getText());
+            return script("""
+                    {"action":"FINAL","sources":[1],"answer":"商城部署在 HOST_A，共 1 个实例。"}
+                    """).call(prompt);
+        },ctx,s,null,"dev / 商城 / app 部署在 HOST_A (host-a)，Prometheus job=app instance=a，Loki 未绑定");
+        assertTrue(promptText.get().contains("登记主机名 HOST_A"));
+        assertFalse(promptText.get().contains("job=app"));
+        assertTrue(r.report().facts().get(0).text().contains("job=app"));
+        assertTrue(r.result().text().contains("HOST_A"));
+    }
+
     @Test void delegatedRcaSharesTheExistingTaskAndReturnsToTheLoop() {
         when(investigations.run(eq(actor),eq("s"),eq(s.goal),any(),isNull(),isNull(),isNull(),eq(s)))
                 .thenReturn(new WebInvestigation.Result("未发现异常",null,s.id,s));
