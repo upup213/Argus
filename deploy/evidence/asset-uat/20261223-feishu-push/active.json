@@ -1,0 +1,231 @@
+{
+  "clock": "2026-12-23T14:47:59+08:00",
+  "app": "UP",
+  "enabled": true,
+  "rules": 14,
+  "drillRule": [
+    {
+      "state": "firing",
+      "health": "ok",
+      "lastEvaluation": "2026-12-23T06:47:55.775125025Z",
+      "query": "(sum by (job, instance) (jvm_memory_used_bytes{area=\"heap\",job=\"seckill\"}) > 0) and on () (vector(time()) < 1798008573)"
+    }
+  ],
+  "prometheus": [
+    {
+      "state": "firing",
+      "activeAt": "2026-12-23T06:47:30.773743247Z",
+      "value": "2.39562592e+08"
+    }
+  ],
+  "alertmanager": [
+    {
+      "state": "active",
+      "startsAt": "2026-12-23T06:47:35.773Z"
+    }
+  ],
+  "event": [
+    {
+      "id": "de813a3e-74cc-45da-bb9d-75ac3232c3cc",
+      "alert_name": "ArgusFeishuHeapDrill1223",
+      "status": "firing",
+      "analysis_status": "succeeded",
+      "analysis_attempts": 1,
+      "repeat_count": 1,
+      "report_length": 580,
+      "first_received_at": "2026-12-23T06:47:37.815791+00:00",
+      "last_received_at": "2026-12-23T06:47:37.815791+00:00",
+      "starts_at": "2026-12-23T06:47:35.773+00:00",
+      "ends_at": null,
+      "metric": "HEAP_BYTES",
+      "observed": "2.35368288e+08",
+      "drill": true
+    }
+  ],
+  "delivery": [
+    {
+      "event_id": "de813a3e-74cc-45da-bb9d-75ac3232c3cc",
+      "kind": "firing",
+      "attempts": 1,
+      "created_at": "2026-12-23T06:47:38.024169+00:00",
+      "sent_at": "2026-12-23T06:47:38.97048+00:00"
+    },
+    {
+      "event_id": "de813a3e-74cc-45da-bb9d-75ac3232c3cc",
+      "kind": "analysis",
+      "attempts": 1,
+      "created_at": "2026-12-23T06:47:44.974729+00:00",
+      "sent_at": "2026-12-23T06:47:45.791662+00:00"
+    }
+  ],
+  "trace": [
+    {
+      "stage": "webhook",
+      "outcome": "firing",
+      "elapsed_ms": 0,
+      "recorded_at": "2026-12-23T06:47:37.819434+00:00"
+    },
+    {
+      "stage": "analysis",
+      "outcome": "start",
+      "elapsed_ms": 0,
+      "recorded_at": "2026-12-23T06:47:38.468157+00:00"
+    },
+    {
+      "stage": "supervisor",
+      "outcome": "start",
+      "elapsed_ms": 0,
+      "recorded_at": "2026-12-23T06:47:38.471194+00:00"
+    },
+    {
+      "stage": "planner",
+      "outcome": "start",
+      "elapsed_ms": 0,
+      "recorded_at": "2026-12-23T06:47:38.930192+00:00"
+    },
+    {
+      "stage": "planner",
+      "outcome": "EXECUTE",
+      "elapsed_ms": 13,
+      "recorded_at": "2026-12-23T06:47:38.943856+00:00"
+    },
+    {
+      "stage": "executor",
+      "outcome": "start",
+      "elapsed_ms": 0,
+      "recorded_at": "2026-12-23T06:47:39.071591+00:00"
+    },
+    {
+      "stage": "executor",
+      "outcome": "EMPTY",
+      "elapsed_ms": 1815,
+      "recorded_at": "2026-12-23T06:47:40.886742+00:00"
+    },
+    {
+      "stage": "planner",
+      "outcome": "start",
+      "elapsed_ms": 0,
+      "recorded_at": "2026-12-23T06:47:40.923254+00:00"
+    },
+    {
+      "stage": "usage",
+      "outcome": "reported",
+      "elapsed_ms": 845,
+      "recorded_at": "2026-12-23T06:47:41.777964+00:00"
+    },
+    {
+      "stage": "planner",
+      "outcome": "EXECUTE",
+      "elapsed_ms": 859,
+      "recorded_at": "2026-12-23T06:47:41.783047+00:00"
+    },
+    {
+      "stage": "executor",
+      "outcome": "start",
+      "elapsed_ms": 0,
+      "recorded_at": "2026-12-23T06:47:41.803707+00:00"
+    },
+    {
+      "stage": "executor",
+      "outcome": "OK",
+      "elapsed_ms": 28,
+      "recorded_at": "2026-12-23T06:47:41.831882+00:00"
+    },
+    {
+      "stage": "planner",
+      "outcome": "start",
+      "elapsed_ms": 0,
+      "recorded_at": "2026-12-23T06:47:41.868432+00:00"
+    },
+    {
+      "stage": "usage",
+      "outcome": "reported",
+      "elapsed_ms": 597,
+      "recorded_at": "2026-12-23T06:47:42.470197+00:00"
+    },
+    {
+      "stage": "planner",
+      "outcome": "EXECUTE",
+      "elapsed_ms": 606,
+      "recorded_at": "2026-12-23T06:47:42.476994+00:00"
+    },
+    {
+      "stage": "executor",
+      "outcome": "start",
+      "elapsed_ms": 0,
+      "recorded_at": "2026-12-23T06:47:42.508219+00:00"
+    },
+    {
+      "stage": "executor",
+      "outcome": "EMPTY",
+      "elapsed_ms": 32,
+      "recorded_at": "2026-12-23T06:47:42.540558+00:00"
+    },
+    {
+      "stage": "planner",
+      "outcome": "start",
+      "elapsed_ms": 0,
+      "recorded_at": "2026-12-23T06:47:42.581678+00:00"
+    },
+    {
+      "stage": "usage",
+      "outcome": "reported",
+      "elapsed_ms": 497,
+      "recorded_at": "2026-12-23T06:47:43.083027+00:00"
+    },
+    {
+      "stage": "planner",
+      "outcome": "EXECUTE",
+      "elapsed_ms": 505,
+      "recorded_at": "2026-12-23T06:47:43.087538+00:00"
+    },
+    {
+      "stage": "executor",
+      "outcome": "start",
+      "elapsed_ms": 0,
+      "recorded_at": "2026-12-23T06:47:43.113576+00:00"
+    },
+    {
+      "stage": "executor",
+      "outcome": "OK",
+      "elapsed_ms": 8,
+      "recorded_at": "2026-12-23T06:47:43.122526+00:00"
+    },
+    {
+      "stage": "planner",
+      "outcome": "start",
+      "elapsed_ms": 0,
+      "recorded_at": "2026-12-23T06:47:43.163058+00:00"
+    },
+    {
+      "stage": "usage",
+      "outcome": "reported",
+      "elapsed_ms": 423,
+      "recorded_at": "2026-12-23T06:47:43.590251+00:00"
+    },
+    {
+      "stage": "memory",
+      "outcome": "ok",
+      "elapsed_ms": 10,
+      "recorded_at": "2026-12-23T06:47:43.638411+00:00"
+    },
+    {
+      "stage": "supervisor",
+      "outcome": "valid",
+      "elapsed_ms": 5168,
+      "recorded_at": "2026-12-23T06:47:43.639522+00:00"
+    },
+    {
+      "stage": "persist",
+      "outcome": "saved",
+      "elapsed_ms": 1,
+      "recorded_at": "2026-12-23T06:47:43.641942+00:00"
+    },
+    {
+      "stage": "analysis",
+      "outcome": "success",
+      "elapsed_ms": 5175,
+      "recorded_at": "2026-12-23T06:47:43.642959+00:00"
+    }
+  ]
+}
