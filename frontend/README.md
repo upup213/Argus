@@ -7,13 +7,14 @@ npm ci --ignore-scripts
 npm run dev
 ```
 
-发布前执行下列命令。测试使用替代 API，不连接业务环境。构建和测试成功后同步到 Spring Boot 静态目录，提交源码、锁文件、index.html 和 vendor/workspace 一起发布。Maven 直接打包已经同步的文件。
+压测机采用[独立 Nginx 部署](../deploy/alerting/web/README.md)。发布前执行下列命令。测试使用替代 API，不连接业务环境。将构建好的 dist 作为单独的发布产物。
 
 ```sh
 npm run build
 npm test
-npm run sync
 ```
+
+独立后端使用 `mvn clean package -Papi-only`，无需 Node。仅保留兼容的合包部署时，才执行 `npm run sync` 同步到 Spring Boot 静态目录，再用默认 Maven 构建。切换打包方式时用干净的构建目录，避免复用旧包。
 
 部署时使用 HTTPS 或 SSH 本地转发。系统设置中仅提供 API Key 可进入聊天，管理功能还需资产账号和令牌。默认仅保留内存会话。系统设置可以启用加密存档，按站点、账号、环境分区，最多保存最近 50 条会话。刷新后重新连接并点击启用恢复。凭据变化后不能解密旧存档，清除浏览器站点数据会丢失存档。服务端会话仍按原过期策略处理。请求记录依赖 argus.observability.request-evidence 开关，仅覆盖五个已埋点入口，最多展示 100 次。依赖拓扑按需加载 ECharts，交互控件使用 Vue 和原生表单。
 

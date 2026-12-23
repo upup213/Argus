@@ -1,0 +1,24 @@
+/ 200 no-store 754
+/vendor/workspace/Topology-CHuWUhTt.js 200 public, max-age=31536000, immutable 389761
+/vendor/workspace/index-DFAGEKE-.css 200 public, max-age=31536000, immutable 7133
+/vendor/workspace/index-DJmYLDej.js 200 public, max-age=31536000, immutable 239335
+/actuator/health 200  15
+/actuator/prometheus 404  146
+/api/alerts 404  146
+/api/assets/profile 401 no-store 49
+/vendor/workspace/missing.js 404  146
+direct backend index 404
+SSE text/event-stream;charset=UTF-8 no no-store, no-transform 05d33a87-1248-4a60-8f91-2f142e2dd2d3
+frames [('session', 19.1), ('content', 19.7), ('steps', 20.1), ('done', 20.4)]
+app UP web healthy feishu true inventory analysis|12|0
+firing|12|0
+reply|5|0
+resolved|12|0
+monitor 5 0 13
+time 2026-12-23T15:34:46+08:00
+app/web 2026-12-23T07:32:26.204621579Z 2026-12-23T07:19:30.546684696Z
+sha 846058516b9fd8696b94aa84519660e7d15da9fbb1601cf9a618a040ed5d0b40
+targets ['up', 'up', 'up', 'up', 'up']
+routes 127.0.0.1:443 127.0.0.1:9900
+web release 942a35b90319a3df72d8f9697f376ddbed5df160c2efb0dd7ada7da891ed63c3
+certificate sha256 Fingerprint=EB:52:A8:7E:43:EB:64:FD:51:DF:6E:7D:25:39:9A:37:E6:07:FB:72:5D:96:C1:F9:B2:57:0F:DA:AC:50:4A:D9
