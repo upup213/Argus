@@ -163,6 +163,14 @@ public class IncidentService {
         return recall(event, codes, false);
     }
 
+    /** Only approved prior cases for the same authorized service, version and symptom. */
+    public List<Case> webExperience(UUID event,String environment,org.example.asset.AssetApi.ChatAccess access) {
+        access.investigationEnvironment(environment);
+        var scope=scope(event);
+        if (scope==null || scope.drill() || !environment.equals(scope.environment())) return List.of();
+        return recallForInvestigation(event,Set.of());
+    }
+
     IncidentRecallTool investigationRecall(UUID event, java.util.function.Supplier<Set<String>> observed) {
         return new IncidentRecallTool(this, event, observed);
     }

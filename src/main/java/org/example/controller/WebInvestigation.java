@@ -167,9 +167,15 @@ public class WebInvestigation {
         // Single-use across instances. Never hold a database transaction while running the model.
         if (db.update("delete from web_investigation_wait"+where,args)!=1) return new Result(INVALID,null,null);
         if (r.action.equals("cancel")) return finish(task,"调查已取消。");
-        if (task.continuation!=null) task.continuation.restart();
+        if (task.continuation!=null) {
+            task.continuation.restart();
+            if (!task.continuation.env.equals(env) || !task.id.equals(task.continuation.id))
+                return new Result(INVALID,null,null);
+        }
         boolean health=task.field==Field.STATUS_DEPLOYMENT;
         var current=scope.read(access,env,task.start,task.end,!health);
+        if (task.continuation!=null && !current.targets().containsAll(task.continuation.bindings))
+            return finish(task,"此前取证的部署已变化，请重新发起调查。");
         if (r.action.equals("unsure")) {
             if (health) return finish(task,"没有明确要检查的部署，未查询现场。");
             if (task.targets.size()==1 && current.targets().contains(task.targets.get(0)))

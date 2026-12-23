@@ -74,7 +74,8 @@ class HybridChatTest {
     @Test void repeatedReadStopsWithoutSecondExecution() {
         var r=agent.run(script(topology,topology,topology),ctx,s,null,null);
         assertEquals(1,r.report().tools());
-        assertTrue(r.result().text().contains("停止重复"));
+        assertTrue(r.report().path().contains("保留已核实结果"));
+        assertFalse(r.result().text().contains("TOPOLOGY"));
         verify(tools,times(1)).read(any(),any(),any(),any(),any());
     }
 
@@ -145,5 +146,23 @@ class HybridChatTest {
         assertEquals(List.of(cache,queue),HybridChat.visible(s,List.of(app,cache,queue)));
         var bad=new HybridChat.Action(Tool.FINAL,null,"部署在 dev 主机上",List.of(1));
         assertFalse(HybridChat.verified(bad,List.of(new HybridState.Fact("STATUS","cache","环境 dev"))));
+    }
+
+    @Test void summaryRetryCanOnlyAnswerFromPriorToolEvidence() {
+        var r=agent.run(script(topology,done.replace("商城","HOST_UNVERIFIED"),"商城依赖缓存和队列。"),ctx,s,null,null);
+        assertEquals("商城依赖缓存和队列。",r.result().text());
+        assertEquals(List.of(1),r.report().sources());
+        assertEquals(1,r.report().tools());
+        verifyNoInteractions(investigations);
+    }
+
+    @Test void delegatedRcaSharesTheExistingTaskAndReturnsToTheLoop() {
+        when(investigations.run(eq(actor),eq("s"),eq(s.goal),any(),isNull(),isNull(),isNull(),eq(s)))
+                .thenReturn(new WebInvestigation.Result("未发现异常",null,s.id,s));
+        var answer=agent.run(script("{\"action\":\"RCA\",\"targets\":[\"app\"]}",
+                "{\"action\":\"FINAL\",\"answer\":\"未发现异常\",\"sources\":[1]}"),ctx,s,null,null);
+        assertEquals(s.id,answer.result().taskId());
+        assertTrue(answer.report().path().contains("Supervisor 深度调查"));
+        assertEquals("未发现异常",answer.result().text());
     }
 }

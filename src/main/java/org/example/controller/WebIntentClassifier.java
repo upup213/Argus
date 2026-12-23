@@ -80,7 +80,7 @@ public class WebIntentClassifier {
             var c=parse(response.getResult().getOutput().getText(), question);
             return !hybrid && (c.kind()==Kind.COMPOSITE || c.kind()==Kind.EXPLORE) ? CLARIFY : c;
         } catch (RuntimeException e) {
-            return CLARIFY;
+            return hybrid ? null : CLARIFY;
         }
     }
 

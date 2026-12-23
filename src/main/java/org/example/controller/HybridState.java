@@ -12,6 +12,7 @@ final class HybridState {
     public String goal,env;
     public WebIntentClassifier.Choice intent;
     public List<Fact> facts=new ArrayList<>();
+    public List<Integer> sources=List.of();
     public List<String> path=new ArrayList<>();
     public Set<String> seen=new LinkedHashSet<>();
     public Set<String> discovered=new LinkedHashSet<>();

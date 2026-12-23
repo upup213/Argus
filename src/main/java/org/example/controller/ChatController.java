@@ -333,7 +333,11 @@ public class ChatController {
     private Supplier<String> interpret(String question, String session, IntentContext context, Turn turn) {
         if (context == null) return null;
         var choice = turn.state==null ? intentClassifier.classify(standardChatModel,question)
-                : intentClassifier.classify(turn.state.metered(standardChatModel),question,true);
+                : hybridChat.classify(intentClassifier,standardChatModel,turn.state);
+        if (choice==null) {
+            RequestEvidence.route("CLASSIFIER_UNAVAILABLE");
+            return immediate("意图识别暂不可用，未执行查询。请稍后再试。");
+        }
         if (turn.state!=null) turn.state.intent=choice;
         var access = context.assets();
         if (choice.kind() == WebIntentClassifier.Kind.CHANGE) {

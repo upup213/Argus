@@ -20,6 +20,7 @@ class HybridTools {
         INVENTORY("列出已登记服务和主机"), ASSET("查指定部署的位置和观测绑定"),
         TOPOLOGY("查服务依赖谁、被谁依赖"), MANUAL("查当前环境的生效手册"),
         STATUS("检查部署健康，可一次选最多三个部署"), ALERTS("列出指定部署的窗口内告警"),
+        EXPERIENCE("查窗口内告警对应的已审核历史经验，仅作参考，不能证明本次根因"),
         RCA("委托 Supervisor 调查单个目标的指标和日志，仅用于实际查因或有异常需深入调查"),
         FINAL("根据已有证据回答");
         final String description;
@@ -32,7 +33,7 @@ class HybridTools {
             case EXPLORE, ASSET -> set.addAll(List.of(Tool.INVENTORY,Tool.ASSET,Tool.TOPOLOGY,Tool.MANUAL));
             case COMPOSITE -> set=EnumSet.allOf(Tool.class);
             case STATUS -> set.addAll(List.of(Tool.TOPOLOGY,Tool.STATUS,Tool.ASSET,Tool.ALERTS));
-            case RCA -> set.addAll(List.of(Tool.TOPOLOGY,Tool.ASSET,Tool.ALERTS,Tool.MANUAL));
+            case RCA -> set.addAll(List.of(Tool.TOPOLOGY,Tool.ASSET,Tool.ALERTS,Tool.MANUAL,Tool.EXPERIENCE));
             default -> { }
         }
         return set;
@@ -50,14 +51,16 @@ class HybridTools {
     private final AssetApi api;
     private final InvestigationScope scope;
     private final WebStatus status;
+    private final org.example.alert.IncidentService incidents;
     private final ExecutorService pool=new ThreadPoolExecutor(3,6,30,TimeUnit.SECONDS,
             new ArrayBlockingQueue<>(24),r -> new Thread(r,"web-health"));
 
-    HybridTools(Assets assets,AssetApi api,InvestigationScope scope,WebStatus status) {
+    HybridTools(Assets assets,AssetApi api,InvestigationScope scope,WebStatus status,org.example.alert.IncidentService incidents) {
         this.assets=assets;
         this.api=api;
         this.scope=scope;
         this.status=status;
+        this.incidents=incidents;
     }
     @jakarta.annotation.PreDestroy void close() { pool.shutdownNow(); }
 
@@ -96,18 +99,27 @@ class HybridTools {
             return r.hits().isEmpty() ? "没有匹配的手册内容。" : String.join("\n",r.hits().stream()
                     .map(h -> h.title()+" 版本 "+h.version()+" "+h.id()+" "+h.content()).toList());
         }
-        if (tool==Tool.ALERTS) {
+        if (tool==Tool.ALERTS || tool==Tool.EXPERIENCE) {
             var now=Instant.now();
             var events=scope.read(access,s.env,now.minusSeconds(60L*s.minutes()),now,true);
-            var names=events.groups().stream().flatMap(g -> g.members().stream())
-                    .filter(e -> e.target().equals(selected.target)).limit(10)
+            var matching=events.groups().stream().flatMap(g -> g.members().stream())
+                    .filter(e -> e.target().equals(selected.target)).limit(10).toList();
+            if (tool==Tool.EXPERIENCE) {
+                var cases=matching.stream().limit(3)
+                        .flatMap(e->incidents.webExperience(e.id(),s.env,access).stream()).distinct().limit(3)
+                        .map(h->"历史案例 "+h.id()+"，适用条件 "+h.appliesWhen()+"，历史原因 "+h.cause()
+                                +"，处理 "+h.remedy()+"，验证 "+h.verification()).toList();
+                return cases.isEmpty()?"没有匹配的已审核历史经验。":String.join("\n",cases);
+            }
+            var names=matching.stream()
                     .map(e -> e.name()+" "+e.id()+" 开始于 "+e.at()).toList();
             return names.isEmpty() ? "窗口内未找到关联的非演练告警，不能据此确定服务健康。" : String.join("\n",names);
         }
         OperationTask.web(access.actor(),ctx.session,OperationTask.Intent.ASSET,s.env,service,id,null)
                 .require(OperationTask.Scope.ASSET_READ);
         if (tool==Tool.INVENTORY)
-            return items.isEmpty() ? "未找到有效部署。" : String.join("\n",items.stream().limit(40)
+            return items.isEmpty() ? "未找到有效部署。" : "当前显示 "+Math.min(40,items.size())+" 个部署"
+                    +(items.size()>40?"（已截断）":"")+"\n"+String.join("\n",items.stream().limit(40)
                     .map(i->i.name+" / "+i.target.id()+" 部署在 "+i.host).toList());
         var match=access.pinned(s.env,service,id,false);
         if (match==null) throw new ResponseStatusException(FORBIDDEN);

@@ -26,13 +26,14 @@ type Change = {
 type Decision = {id: string; action: "CONFIRM" | "CANCEL"};
 type Report = {
   path: string[];
+  sources?: number[];
   facts: { tool: string; target: string; text: string }[];
   rounds: number; tools: number; models: number; tokens: number; unknownUsage: number; elapsedMs: number;
 };
 const toolNames: Record<string, string> = {
   INVENTORY: "服务清单", ASSET: "部署查询", TOPOLOGY: "依赖关系", MANUAL: "手册检索",
   CONSULT: "资料查询", REVIEW: "历史复盘", STATUS: "运行状态", ALERTS: "关联告警",
-  RCA: "深度调查", INVESTIGATE: "监控可达性",
+  RCA: "深度调查", INVESTIGATE: "监控可达性", EXPERIENCE: "已审核经验",
 };
 type Message = { change?: Change; user: boolean; text: string; steps?: string[]; ask?: Ask; closed?: boolean; report?: Report };
 type Thread = {
@@ -336,6 +337,7 @@ const suggestions = [
               </small>
               <div v-for="(fact, n) in m.report.facts" :key="n" class="fact">
                 <b>{{ n + 1 }} · {{ toolNames[fact.tool] || fact.tool }}</b> {{ fact.target }}
+                <small v-if="m.report.sources?.includes(n+1)"> · 回答已引用</small>
                 <pre>{{ fact.text }}</pre>
               </div>
             </details>
