@@ -198,6 +198,22 @@ class HybridChatTest {
         assertEquals("缓存和队列都在 host，均健康。",r.result().text());
     }
 
+    @Test void fourTargetsStayBoundedAndDuplicateIsNotReadTwice() {
+        var db=item("db","数据库");
+        when(tools.catalog(ctx,s)).thenReturn(List.of(app,cache,queue,db));
+        s.discovered.addAll(List.of("cache","queue","db"));
+        when(tools.health(ctx,s,List.of(app,cache,queue))).thenReturn(List.of("正常","正常","正常"));
+        when(tools.health(ctx,s,List.of(db))).thenReturn(List.of("正常"));
+        var r=agent.run(script("""
+                {"action":"STATUS","targets":["app","cache","queue","db","db"]}
+                ""","""
+                {"action":"FINAL","sources":[1,2,3,4],"answer":"均正常。"}
+                """),ctx,s,null,null);
+        assertEquals(4,r.report().tools());
+        assertEquals(4,r.report().facts().size());
+        verify(tools,times(2)).health(any(),any(),anyList());
+    }
+
     @Test void delegatedRcaSharesTheExistingTaskAndReturnsToTheLoop() {
         when(investigations.run(eq(actor),eq("s"),eq(s.goal),any(),isNull(),isNull(),isNull(),eq(s)))
                 .thenReturn(new WebInvestigation.Result("未发现异常",null,s.id,s));

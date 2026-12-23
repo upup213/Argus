@@ -38,7 +38,8 @@ class HybridChat {
             结束格式 {"action":"FINAL","answer":"自然简练的中文结论","sources":[1]}，sources 为使用的证据序号，必须有证据。
             首句直接回答。仅在询问部署位置时说明主机及实例数，保留原主机名。除非用户询问，不展示监控标签、内部 ID 等配置。
             环境名绝不是主机名。部署 ID 只用于调用工具，回答时用服务名，不要抄录环境名或内部编号，详情会在证据区展示。
-            结论按“服务名、用户问到的事实、证据的局限”写成短句，主机名仅从部署证据中取值。
+            结论按“服务名、用户问到的事实、证据的局限”写成短句，主机名仅从部署证据中取值。不要解释工具名、证据来源或回答过程。
+            仅查询位置时只写一句“某服务部署在某主机上，共几个实例”。询问排查方法而缺少手册时，直接说明没有找到对应的手册。
             健康检查结果没有主机信息，不要写部署位置。不要自行编号列举，使用无序列表。
             运行状态说明对象、时间和证据局限。只用事实中的数字、名称和标识符，不输出链接、命令、敏感信息。回答不超过 500 字。
             """;
@@ -151,7 +152,8 @@ class HybridChat {
                 var tool=decision.action();
                 var ids=decision.targets()==null ? List.<String>of() : decision.targets();
                 boolean global=tool==INVENTORY || tool==MANUAL;
-                if (global ? !ids.isEmpty() : ids.isEmpty() || ids.size()>(tool==STATUS || tool==ASSET ? 3:1)) {
+                if (global ? !ids.isEmpty() : ids.isEmpty() || ids.size()>(tool==STATUS ? 12 : tool==ASSET ? 3:1)) {
+                    LOG.info("hybrid task={} invalid arguments tool={} targets={}",s.id,tool,ids.size());
                     if (++s.stalls<2) continue;
                     return fallback(s,"工具参数不完整。");
                 }
@@ -169,8 +171,12 @@ class HybridChat {
                 if (!s.path.contains("ReAct 探索")) s.path.add("ReAct 探索");
                 for (var item:selected) if (!s.bindings.contains(item.target())) s.bindings.add(item.target());
                 if (tool==STATUS) {
-                    var data=tools.health(ctx,s,selected);
-                    for (int i=0;i<data.size();i++) fact(s,"STATUS",selected.get(i).target().id(),data.get(i));
+                    for (int start=0;start<selected.size();start+=3) {
+                        s.check();
+                        var batch=selected.subList(start,Math.min(start+3,selected.size()));
+                        var data=tools.health(ctx,s,batch);
+                        for (int i=0;i<data.size();i++) fact(s,"STATUS",batch.get(i).target().id(),data.get(i));
+                    }
                 } else if (tool==RCA) {
                     var item=selected.get(0);
                     String id=item.target().id();
@@ -241,9 +247,19 @@ class HybridChat {
         var numbered=new LinkedHashMap<Integer,Object>();
         for (int i=0;i<s.facts.size();i++) {
             var f=s.facts.get(i);
-            numbered.put(i+1,Map.of("工具",f.tool(),"目标",f.target(),"结果",f.text()));
+            String result=f.text();
+            // Keep monitoring selectors in the expandable evidence, away from location summaries.
+            if (f.tool().equals("ASSET") && result.contains(" 部署在 "))
+                result=result.replaceAll("(?m)，Prometheus job=.*$","");
+            numbered.put(i+1,Map.of("工具",f.tool(),"目标",f.target(),"结果",result));
         }
         input.put("证据",numbered);
+        if (allowed.contains(STATUS) && s.intent.needs().contains(Need.DEPENDENCY_STATUS)) {
+            var pending=s.downstream.stream().filter(id -> !s.seen.contains("STATUS/"+id))
+                    .filter(id -> items.stream().anyMatch(i -> i.target().id().equals(id))).limit(3).toList();
+            if (!pending.isEmpty())
+                input.put("下游状态尚缺，优先使用以下参数，无需重复查询位置",Map.of("action","STATUS","targets",pending));
+        }
         if (s.stalls>0) input.put("提示","上一步无效或证据不足。请检查目标参数，补查尚未覆盖的对象。单次 STATUS 或 ASSET 最多三个，不能只查拓扑就回答状态。");
         boolean summarize=s.stalls>0 && !s.facts.isEmpty() && complete(s,items,s.facts);
         if (summarize) {
