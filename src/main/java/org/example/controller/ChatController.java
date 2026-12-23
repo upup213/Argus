@@ -278,7 +278,7 @@ public class ChatController {
                                           WebIntentClassifier.Choice choice, WebFocus.Target prior, WebInvestigation.Reply reply) {
         if (investigations==null || context==null) return immediate("现场调查未启用。");
         return () -> {
-            turn.result=investigations.run(context.assets(),session,question,choice,prior,reply);
+            turn.result=investigations.run(context.assets(),session,question,choice,prior,reply,context.focus());
             return turn.result.text();
         };
     }
@@ -333,7 +333,7 @@ public class ChatController {
             RequestEvidence.route("GENERAL");
             return null;
         }
-        if (choice.kind() == WebIntentClassifier.Kind.CLARIFY) return clarification("请明确你要查手册、部署位置还是现场抓取状态，并提供对象和所需范围。");
+        if (choice.kind() == WebIntentClassifier.Kind.CLARIFY) return clarification("暂时无法确认查询目标或时间范围。可以指定一个服务和操作，例如“检查 Redis 的状态”。现场查询支持最近 1 至 60 分钟。");
         if (choice.kind()!=WebIntentClassifier.Kind.RCA && choice.target() == WebIntentClassifier.Target.PREVIOUS && prior == null)
             return clarification("本会话没有已确认的唯一部署。请明确服务和环境。");
         if (prior != null && !webFocus.current(access.actor(), session, snapshot))
@@ -354,13 +354,14 @@ public class ChatController {
                 return immediate("请核对环境和资产写入权限。");
             }
         }
-        if (choice.kind()==WebIntentClassifier.Kind.RCA)
+        if (choice.kind()==WebIntentClassifier.Kind.RCA || choice.kind()==WebIntentClassifier.Kind.STATUS)
             return investigate(turn,context,session,question,choice,prior,null);
         String env = prior == null ? choice.environment() : prior.environment();
         if (choice.kind() == WebIntentClassifier.Kind.INVESTIGATE) {
-            if (env == null) return clarification("请明确现场查询的环境。");
+            try { if (access != null) env = access.investigationEnvironment(env); }
+            catch (org.springframework.web.server.ResponseStatusException e) { return investigationStatus(e); }
             return prepareInvestigation(new ChatIntent(ChatIntent.Kind.INVESTIGATE, choice.service(), env,
-                    choice.deployment(), Duration.ofMinutes(choice.minutes())), access, prior, session, context);
+                    choice.deployment(), Duration.ofMinutes(choice.minutes()==null ? 15 : choice.minutes())), access, prior, session, context);
         }
         if (choice.kind() == WebIntentClassifier.Kind.ASSET && prior == null) {
             if (choice.service() == null) return clarification("请明确服务名称。");

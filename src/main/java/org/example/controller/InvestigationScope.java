@@ -31,7 +31,7 @@ class InvestigationScope {
         this.db = db;
     }
 
-    Snapshot read(ChatAccess access, String env, Instant start, Instant end) {
+    Snapshot read(ChatAccess access, String env, Instant start, Instant end, boolean withEvents) {
         access.investigationEnvironment(env);
         var rows = assets.list(env,null);
         var targets = new ArrayList<Target>();
@@ -50,6 +50,7 @@ class InvestigationScope {
                     p == null ? null : p.job(),p == null ? null : p.instance()));
         }
         targets.sort(Comparator.comparing(Target::id));
+        if (!withEvents) return new Snapshot(targets,List.of());
         var events = db.query("""
                 select s.id,s.root_id,s.alert_name,s.starts_at,e.labels->>'job',e.labels->>'instance',
                        e.labels->>'service',e.labels->>'deployment'
