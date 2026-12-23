@@ -35,11 +35,11 @@ try {
     if (path === "chat_stream")
       return route.fulfill({
         contentType: "text/event-stream",
-        body: 'data: {"type":"session","data":"x"}\r\n\r\ndata: {"type":"content","data":"流式成功<img src=x>"}\n\ndata: {"type":"steps","data":["MODEL@3","LOKI@42"]}\n\ndata: {"type":"done"}\n\n',
+        body: 'data: {"type":"session","data":"x"}\r\n\r\ndata: {"type":"content","data":"流式成功<img src=x>"}\n\ndata: {"type":"report","data":{"path":["快速查询","模型归纳"],"rounds":1,"models":2,"tools":1,"elapsedMs":800,"tokens":300,"facts":[{"tool":"ASSET","target":"dev","text":"证据文本<img src=x>"}]}}\n\ndata: {"type":"steps","data":["MODEL@3","LOKI@42"]}\n\ndata: {"type":"done"}\n\n',
       });
     if (path === "chat")
       return route.fulfill({
-        json: { data: { success: true, answer: "普通成功" } },
+        json: { data: { success: true, answer: "普通成功", report: {path:["ReAct 探索"],rounds:2,models:3,tools:1,elapsedMs:920,tokens:350,facts:[{tool:"TOPOLOGY",target:"dev",text:"缓存依赖"}]} } },
       });
     const env = url.searchParams.get("env");
     assert.ok(["dev", "lab"].includes(env));
@@ -132,6 +132,11 @@ try {
   await click("AI 调查");
   await click("发送");
   await see("流式成功");
+  assert.equal(JSON.parse(calls.find(c=>c[0]==="chat_stream")[1]).hybrid,true);
+  assert.equal(await page.locator(".fact pre").isVisible(), false);
+  await page.locator(".evidence summary").click();
+  await see("证据文本");
+  assert.equal(await page.locator(".fact img").count(),0);
   await page.locator(".calls summary").click();
   await see("LOKI");
   assert.equal(
@@ -144,6 +149,8 @@ try {
   await page.locator(".compose textarea").fill("测试");
   await click("发送");
   await see("普通成功");
+  await page.locator(".evidence summary").last().click();
+  await see("缓存依赖");
   await click("告警事件");
   await see("取证完成");
   await see("已脱敏分析");

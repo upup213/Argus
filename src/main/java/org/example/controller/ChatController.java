@@ -60,6 +60,10 @@ public class ChatController {
     private AssetApi assetApi;
     @Autowired(required=false)
     private WebInvestigation investigations;
+    @Autowired(required=false)
+    private HybridChat hybridChat;
+    @Value("${argus.chat.hybrid:true}")
+    private boolean hybridEnabled;
     @Autowired(required = false)
     private org.example.alert.IncidentService incidentService;
     @Autowired
@@ -272,6 +276,21 @@ public class ChatController {
     private static final class Turn {
         RegistryDisable.Preview change;
         WebInvestigation.Result result;
+        HybridState state;
+        HybridChat.Report report;
+        boolean precise;
+    }
+
+    private Supplier<String> hybrid(Turn turn,IntentContext ctx,String session,WebFocus.Target prior,Supplier<String> seed) {
+        if (turn.state==null) return seed;
+        return () -> {
+            var response=hybridChat.run(turn.precise ? aiOpsChatModel : standardChatModel,
+                    new HybridTools.Context(ctx.assets(),session,ctx.focus(),ctx.manuals()),turn.state,prior,
+                    seed==null ? null : seed.get());
+            turn.result=response.result();
+            turn.report=response.report();
+            return turn.result.text();
+        };
     }
 
     private Supplier<String> investigate(Turn turn, IntentContext context, String session, String question,
@@ -279,11 +298,16 @@ public class ChatController {
         if (investigations==null || context==null) return immediate("现场调查未启用。");
         return () -> {
             turn.result=investigations.run(context.assets(),session,question,choice,prior,reply,context.focus());
+            if (reply!=null && turn.result.continuation()!=null && hybridEnabled) {
+                turn.state=turn.result.continuation();
+                return hybrid(turn,context,session,null,immediate(turn.result.text())).get();
+            }
             return turn.result.text();
         };
     }
 
     private Supplier<String> direct(ChatRequest request, String session, IntentContext context, Turn turn) {
+        turn.precise="precise".equals(request.getPreset());
         if (request.getDecision()!=null) {
             if (registryDisable==null || context==null || context.assets()==null || request.getReply()!=null)
                 return immediate("无可用变更授权。");
@@ -291,12 +315,26 @@ public class ChatController {
         }
         if (request.getReply()!=null)
             return investigate(turn,context,session,null,null,null,request.getReply());
+        if (request.isHybrid() && hybridEnabled && hybridChat!=null && context!=null && context.assets()!=null) {
+            var text=request.getQuestion().strip();
+            turn.state=new HybridState();
+            turn.state.goal=text;
+            if (CODE_ONLY.matcher(text).matches() || ERROR_CODE_QUESTION.matcher(text).matches()
+                    || MANUAL_QUESTION.matcher(text).matches() || text.startsWith("查官方文档")) {
+                turn.state.intent=new WebIntentClassifier.Choice(WebIntentClassifier.Kind.CONSULT,
+                        WebIntentClassifier.Target.NONE,null,null,null,null,null,null);
+                return hybrid(turn,context,session,null,prepareAnswer(text,session,context));
+            }
+            return null;
+        }
         return prepareAnswer(request.getQuestion(),session,context);
     }
 
     private Supplier<String> interpret(String question, String session, IntentContext context, Turn turn) {
         if (context == null) return null;
-        var choice = intentClassifier.classify(standardChatModel, question);
+        var choice = turn.state==null ? intentClassifier.classify(standardChatModel,question)
+                : intentClassifier.classify(turn.state.metered(standardChatModel),question,true);
+        if (turn.state!=null) turn.state.intent=choice;
         var access = context.assets();
         if (choice.kind() == WebIntentClassifier.Kind.CHANGE) {
             OperationTask.web(access == null ? null : access.actor(), session, Intent.CHANGE, null, null, null, null)
@@ -315,7 +353,7 @@ public class ChatController {
                 task.require(Scope.EVENT_READ);
                 var result = incidentService.webReview(task.eventId(), access);
                 RequestEvidence.route("REVIEW");
-                return immediate(result);
+                return hybrid(turn,context,session,null,immediate(result));
             } catch (org.springframework.web.server.ResponseStatusException denied) {
                 RequestEvidence.route("DENIED");
                 return immediate("没有权限查看该复盘。");
@@ -354,18 +392,21 @@ public class ChatController {
                 return immediate("请核对环境和资产写入权限。");
             }
         }
+        if (turn.state!=null && Set.of(WebIntentClassifier.Kind.RCA,WebIntentClassifier.Kind.STATUS,
+                WebIntentClassifier.Kind.EXPLORE,WebIntentClassifier.Kind.COMPOSITE).contains(choice.kind()))
+            return hybrid(turn,context,session,prior,null);
         if (choice.kind()==WebIntentClassifier.Kind.RCA || choice.kind()==WebIntentClassifier.Kind.STATUS)
             return investigate(turn,context,session,question,choice,prior,null);
         String env = prior == null ? choice.environment() : prior.environment();
         if (choice.kind() == WebIntentClassifier.Kind.INVESTIGATE) {
             try { if (access != null) env = access.investigationEnvironment(env); }
             catch (org.springframework.web.server.ResponseStatusException e) { return investigationStatus(e); }
-            return prepareInvestigation(new ChatIntent(ChatIntent.Kind.INVESTIGATE, choice.service(), env,
-                    choice.deployment(), Duration.ofMinutes(choice.minutes()==null ? 15 : choice.minutes())), access, prior, session, context);
+            return hybrid(turn,context,session,prior,prepareInvestigation(new ChatIntent(ChatIntent.Kind.INVESTIGATE, choice.service(), env,
+                    choice.deployment(), Duration.ofMinutes(choice.minutes()==null ? 15 : choice.minutes())), access, prior, session, context));
         }
         if (choice.kind() == WebIntentClassifier.Kind.ASSET && prior == null) {
             if (choice.service() == null) return clarification("请明确服务名称。");
-            return immediate(deploymentAnswer(access, choice.service(), env, choice.deployment(), session, false, context));
+            return hybrid(turn,context,session,null,immediate(deploymentAnswer(access, choice.service(), env, choice.deployment(), session, false, context)));
         }
         try {
             Assets.Match match = null;
@@ -380,7 +421,7 @@ public class ChatController {
             }
             if (choice.kind() == WebIntentClassifier.Kind.ASSET) {
                 RequestEvidence.route("ASSET");
-                return immediate(assetApi.formatDeployment(new Assets.Result("OK", List.of(), List.of(match))));
+                return hybrid(turn,context,session,prior,immediate(assetApi.formatDeployment(new Assets.Result("OK", List.of(), List.of(match)))));
             }
             if (context.manuals() == null) {
                 RequestEvidence.route("DENIED");
@@ -388,7 +429,7 @@ public class ChatController {
             }
             RequestEvidence.route("CONSULT");
             String query = match == null ? question : match.service().name() + " " + question;
-            return manualAnswer(context.manuals(), session, env, query, true);
+            return hybrid(turn,context,session,prior,manualAnswer(context.manuals(), session, env, query, true));
         } catch (org.springframework.web.server.ResponseStatusException e) {
             RequestEvidence.route("DENIED");
             return immediate("请检查环境权限。");
@@ -534,6 +575,7 @@ public class ChatController {
             if (answer != null) {
                 var response=ChatResponse.success(answer.get(), sessionId,request.isIncludeSteps());
                 response.setChange(turn.change);
+                response.setReport(turn.report);
                 if (turn.result!=null) {
                     response.setAsk(turn.result.ask());
                     response.setTaskId(turn.result.taskId());
@@ -644,6 +686,9 @@ public class ChatController {
                         .data(SseMessage.session(sessionId), MediaType.APPLICATION_JSON));
                 if (answer != null) {
                     emitter.send(SseEmitter.event().name("message").data(SseMessage.content(answer.get()), MediaType.APPLICATION_JSON));
+                    if (turn.report!=null)
+                        emitter.send(SseEmitter.event().name("report").data(Map.of("type","report","data",turn.report),
+                                MediaType.APPLICATION_JSON));
                     if (turn.change!=null)
                         emitter.send(SseEmitter.event().name("change").data(Map.of("type","change","data",turn.change),
                                 MediaType.APPLICATION_JSON));
@@ -952,6 +997,7 @@ public class ChatController {
         @jakarta.validation.constraints.Size(max = 64, message = "会话ID过长")
         private String Id;
         private boolean includeSteps;
+        private boolean hybrid;
         private WebInvestigation.Reply reply;
         private RegistryDisable.Decision decision;
         @jakarta.validation.constraints.Pattern(regexp="standard|precise")
@@ -1000,6 +1046,8 @@ public class ChatController {
         private WebInvestigation.Ask ask;
         @com.fasterxml.jackson.annotation.JsonInclude(com.fasterxml.jackson.annotation.JsonInclude.Include.NON_NULL)
         private RegistryDisable.Preview change;
+        @com.fasterxml.jackson.annotation.JsonInclude(com.fasterxml.jackson.annotation.JsonInclude.Include.NON_NULL)
+        private HybridChat.Report report;
         @com.fasterxml.jackson.annotation.JsonInclude(com.fasterxml.jackson.annotation.JsonInclude.Include.NON_NULL)
         private UUID taskId;
         @com.fasterxml.jackson.annotation.JsonInclude(com.fasterxml.jackson.annotation.JsonInclude.Include.NON_NULL)

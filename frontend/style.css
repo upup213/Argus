@@ -380,6 +380,29 @@ article.user {
   color: inherit;
   margin: 10px 0;
 }
+.evidence, .calls {
+  margin-top: 8px;
+  font-size: 14px;
+  color: #486168;
+}
+.evidence summary, .calls summary {
+  cursor: pointer;
+  width: fit-content;
+  padding: 4px 0;
+}
+.execution-path {
+  color: #09675e;
+  margin: 8px 0 4px;
+}
+.fact {
+  margin: 12px 0;
+}
+.fact pre {
+  margin-top: 5px;
+  max-height: 24rem;
+  font: inherit;
+  line-height: 1.6;
+}
 pre {
   white-space: pre-wrap;
   overflow-wrap: anywhere;

@@ -39,7 +39,9 @@ class WebEvidence {
     }
 
     String collect(ChatAccess access,String session,Task task,Group group,Target target) {
-        long deadline=System.nanoTime()+TimeUnit.MILLISECONDS.toNanos(task.budgetMillis());
+        var state=task.continuation();
+        int budget=state==null ? task.budgetMillis() : Math.min(task.budgetMillis(),state.remaining());
+        long deadline=System.nanoTime()+TimeUnit.MILLISECONDS.toNanos(budget);
         var targets=group==null ? List.of(target) : group.members().stream().map(Event::target).distinct().toList();
         List<String> findings=new ArrayList<>();
         var out=new StringBuilder("### 调查范围 · ").append(task.env()).append("\n\n")
@@ -65,7 +67,8 @@ class WebEvidence {
             var labels=mapper.createObjectNode().put("environment",task.env()).put("job",t.job())
                     .put("instance",t.instance()).put("service",t.service()).put("deployment",t.id());
             var tools=catalog.webTools(labels,task.start(),task.end(),logs,
-                    () -> access.pinned(task.env(),t.service(),t.id(),true)!=null && System.nanoTime()<deadline);
+                    () -> access.pinned(task.env(),t.service(),t.id(),true)!=null && System.nanoTime()<deadline
+                            && (state==null || state.tokens<32000));
             if (tools.isEmpty()) {
                 out.append("没有与当前部署版本一致的授权取证配置，未查询现场。\n");
                 continue;
@@ -77,6 +80,7 @@ class WebEvidence {
                     LOG.info("web_investigation task={} stage={} outcome={} round={}",task.id(),stage,status,round);
             },window);
             context.bindMetrics(bound);
+            if (state!=null) context.shareToolBudget(state::charge);
             tools.get().probe().ifPresent(context::bindProbe);
             String goal=task.goal()+" 部署="+t.id()+" 事件="+(group==null ? "无" :
                     group.members().stream().map(Event::name).distinct().limit(10).toList());
@@ -88,7 +92,7 @@ class WebEvidence {
             }
             context.limitInvestigationTime(available/(Math.min(targets.size(),3)-i),() -> System.nanoTime()>=deadline);
             try {
-                service.executeAiOpsAnalysis(model,new ToolCallback[0],goal,context);
+                service.executeAiOpsAnalysis(state==null ? model : state.metered(model),new ToolCallback[0],goal,context);
             } catch (Exception failure) {
                 LOG.warn("web_investigation task={} incomplete={}",task.id(),failure.getClass().getSimpleName());
                 out.append("调查中断，仅保留已核实的证据。\n");

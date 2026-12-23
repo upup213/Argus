@@ -114,6 +114,7 @@ rag:
 argus:
   chat:
     model-intent: ${ARGUS_CHAT_MODEL_INTENT:false}
+    hybrid: ${ARGUS_CHAT_HYBRID:true}
   upload-versions:
     directory: ${ARGUS_UPLOAD_VERSIONS_DIR:}
     cleanup-enabled: ${ARGUS_UPLOAD_VERSIONS_CLEANUP:false}

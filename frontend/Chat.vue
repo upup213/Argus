@@ -24,7 +24,17 @@ type Change = {
     revision: number; remaining: number; dependencies: string[]};
 };
 type Decision = {id: string; action: "CONFIRM" | "CANCEL"};
-type Message = { change?: Change; user: boolean; text: string; steps?: string[]; ask?: Ask; closed?: boolean };
+type Report = {
+  path: string[];
+  facts: { tool: string; target: string; text: string }[];
+  rounds: number; tools: number; models: number; tokens: number; unknownUsage: number; elapsedMs: number;
+};
+const toolNames: Record<string, string> = {
+  INVENTORY: "服务清单", ASSET: "部署查询", TOPOLOGY: "依赖关系", MANUAL: "手册检索",
+  CONSULT: "资料查询", REVIEW: "历史复盘", STATUS: "运行状态", ALERTS: "关联告警",
+  RCA: "深度调查", INVESTIGATE: "监控可达性",
+};
+type Message = { change?: Change; user: boolean; text: string; steps?: string[]; ask?: Ask; closed?: boolean; report?: Report };
 type Thread = {
   id: string;
   title: string;
@@ -158,6 +168,7 @@ async function stream(
   steps: (calls: string[]) => void,
   ask: (card: Ask) => void,
   change: (card: Change) => void,
+  report: (data: Report) => void,
 ) {
   const reader = r.body!.pipeThrough(new TextDecoderStream()).getReader();
   let buf = "";
@@ -177,6 +188,7 @@ async function stream(
         if (m.type === "change") change(m.data);
         if (m.type === "ask") ask(m.data);
         if (m.type === "steps") steps(m.data);
+        if (m.type === "report") report(m.data);
         if (m.type === "content") write(m.data);
       }
       if (part.done) throw Error("响应提前中断");
@@ -239,6 +251,7 @@ async function send(original?: Message, reply?: Reply, label?: string, decision?
               decision,
               preset: d.preset,
               includeSteps: true,
+              hybrid: true,
             }),
       }),
     );
@@ -249,6 +262,7 @@ async function send(original?: Message, reply?: Reply, label?: string, decision?
       answer.steps = data.steps;
       answer.ask = data.ask;
       answer.change = data.change;
+      answer.report = data.report;
     } else
       await stream(
         r,
@@ -259,6 +273,7 @@ async function send(original?: Message, reply?: Reply, label?: string, decision?
         (calls) => (answer.steps = calls),
         (card) => (answer.ask = card),
         (card) => (answer.change = card),
+        (data) => (answer.report = data),
       );
     if (original) original.closed = true;
   } catch (e) {
@@ -309,6 +324,21 @@ const suggestions = [
           <template v-if="m.user">{{ m.text }}</template>
           <template v-else
             ><b class="row"><Activity /> Argus</b>
+            <div class="markdown" v-html="render(m.text || '正在获取响应…')" />
+            <details v-if="m.report" class="evidence">
+              <summary>执行过程与证据 · {{ m.report.facts.length }} 条</summary>
+              <div class="execution-path">{{ m.report.path.join(" → ") }}</div>
+              <small>
+                决策 {{ m.report.rounds }} 轮 · 工具 {{ m.report.tools }} 次 ·
+                模型 {{ m.report.models }} 次 · {{ (m.report.elapsedMs / 1000).toFixed(1) }} 秒
+                · 已报告 {{ m.report.tokens }} tokens
+                <span v-if="m.report.unknownUsage">（{{ m.report.unknownUsage }} 次未报告用量）</span>
+              </small>
+              <div v-for="(fact, n) in m.report.facts" :key="n" class="fact">
+                <b>{{ n + 1 }} · {{ toolNames[fact.tool] || fact.tool }}</b> {{ fact.target }}
+                <pre>{{ fact.text }}</pre>
+              </div>
+            </details>
             <details v-if="m.steps" class="calls">
               <summary>调用记录 · {{ m.steps.length }} 次</summary>
               <p v-if="!m.steps.length">
@@ -321,8 +351,6 @@ const suggestions = [
                 ms
               </div>
             </details>
-            <div class="markdown" v-html="render(m.text || '正在获取响应…')"
-          />
           <section v-if="m.change" class="disable-card stack" aria-label="停用资产登记">
             <b>停用资产登记 · {{ m.change.impact.deployment }}</b>
             <div>{{ m.change.impact.environment }} · {{ m.change.impact.service }} · {{ m.change.impact.host }}</div>

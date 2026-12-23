@@ -16,7 +16,7 @@ import java.util.Set;
 
 @Component
 public class WebIntentClassifier {
-    enum Kind { CONSULT, ASSET, STATUS, INVESTIGATE, RCA, REVIEW, CHANGE, DEACTIVATE, GENERAL, CLARIFY, DECLINE }
+    enum Kind { CONSULT, ASSET, STATUS, INVESTIGATE, RCA, REVIEW, CHANGE, DEACTIVATE, GENERAL, CLARIFY, DECLINE, EXPLORE, COMPOSITE }
     enum Target { NONE, NAMED, PREVIOUS }
     record Choice(Kind kind, Target target, String service, String environment, String deployment,
                   Integer minutes, String timeText, String eventId) {}
@@ -58,12 +58,26 @@ public class WebIntentClassifier {
     private final ObjectMapper json = new ObjectMapper().enable(DeserializationFeature.FAIL_ON_TRAILING_TOKENS)
             .enable(JsonParser.Feature.STRICT_DUPLICATE_DETECTION);
 
-    Choice classify(ChatModel model, String question) {
+    private static final String HYBRID = """
+            新增两种只读意图，仍遵守上述禁止、时间和变更规则。
+            EXPLORE：资产拓扑、依赖影响、服务清单、开放运维问题或无法归入单个工具的只读问题，不允许读取现场。
+            COMPOSITE：用户明确要求现场检查，且涉及多对象、依赖健康、异常影响、多个子任务或开放式巡检。
+            复合请求优先 COMPOSITE，提取主要服务，其他对象留在原文，不要拼接服务名。
+            单一部署位置仍用 ASSET，单一健康检查用 STATUS，明确查因用 RCA。运维目标不具体时用 EXPLORE，无法安全处理的范围、矛盾指令用 CLARIFY。
+            示例：秒杀系统依赖哪些下游服务？ -> {"kind":"EXPLORE","target":"NAMED","service":"秒杀系统"}
+            示例：看看下单服务的中间件有没有异常 -> {"kind":"COMPOSITE","target":"NAMED","service":"下单服务"}
+            示例：检查缓存状态，看看是否影响支付 -> {"kind":"COMPOSITE","target":"NAMED","service":"缓存"}
+            """;
+
+    Choice classify(ChatModel model, String question) { return classify(model,question,false); }
+
+    Choice classify(ChatModel model, String question, boolean hybrid) {
         try {
             var response = RequestEvidence.observe(model, RequestEvidence.Entry.MODEL)
-                    .call(new Prompt(List.of(new SystemMessage(SYSTEM), new UserMessage(question)),
+                    .call(new Prompt(List.of(new SystemMessage(hybrid ? SYSTEM+HYBRID : SYSTEM), new UserMessage(question)),
                             DashScopeChatOptions.builder().withTemperature(0.0).withMaxToken(256).build()));
-            return parse(response.getResult().getOutput().getText(), question);
+            var c=parse(response.getResult().getOutput().getText(), question);
+            return !hybrid && (c.kind()==Kind.COMPOSITE || c.kind()==Kind.EXPLORE) ? CLARIFY : c;
         } catch (RuntimeException e) {
             return CLARIFY;
         }
@@ -105,7 +119,8 @@ public class WebIntentClassifier {
                         + "(?![A-Za-z0-9_.-])").matcher(question).find() ? c : CLARIFY;
             }
             if ((c.target() == Target.NAMED) != (c.service() != null)) return CLARIFY;
-            if (c.kind() == Kind.INVESTIGATE || c.kind() == Kind.STATUS || c.kind() == Kind.RCA) {
+            if (c.kind() == Kind.INVESTIGATE || c.kind() == Kind.STATUS || c.kind() == Kind.RCA
+                    || c.kind() == Kind.COMPOSITE || c.kind()==Kind.EXPLORE) {
                 if (VETO.matcher(question).find()) return new Choice(Kind.DECLINE, Target.NONE, null, null, null, null, null, null);
                 if (c.kind() == Kind.INVESTIGATE && c.target() == Target.NONE) return CLARIFY;
                 if (c.minutes() == null && c.timeText() == null)

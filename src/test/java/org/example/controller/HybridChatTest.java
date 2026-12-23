@@ -1,0 +1,137 @@
+package org.example.controller;
+
+import com.fasterxml.jackson.databind.ObjectMapper;
+import org.example.asset.AssetApi.ChatAccess;
+import org.example.controller.HybridTools.*;
+import org.example.controller.WebIntentClassifier.*;
+import org.junit.jupiter.api.*;
+import org.springframework.ai.chat.messages.AssistantMessage;
+import org.springframework.ai.chat.model.*;
+import org.springframework.web.server.ResponseStatusException;
+import java.time.Instant;
+import java.util.*;
+import java.util.concurrent.atomic.AtomicInteger;
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.*;
+import static org.springframework.http.HttpStatus.FORBIDDEN;
+
+class HybridChatTest {
+    final ChatAccess actor=mock(ChatAccess.class);
+    final HybridTools tools=mock(HybridTools.class);
+    final WebInvestigation investigations=mock(WebInvestigation.class);
+    final HybridChat agent=new HybridChat(tools,investigations,mock(WebFocus.class));
+    final Context ctx=new Context(actor,"s",null,null);
+    final HybridState s=new HybridState();
+    final Item app=item("app","商城");
+    final Item cache=item("cache","缓存");
+    final Item queue=item("queue","队列");
+    final AtomicInteger index=new AtomicInteger();
+    final String topology="""
+            {"action":"TOPOLOGY","targets":["app"]}
+            """;
+    final String done="""
+            {"action":"FINAL","sources":[1],"answer":"商城依赖缓存和队列。"}
+            """;
+
+    Item item(String id,String name) {
+        return new Item(new InvestigationScope.Target(id,id,1,1,1,id,id),name,"host",Set.of());
+    }
+    ChatModel script(String... steps) {
+        return prompt -> new ChatResponse(List.of(new Generation(new AssistantMessage(steps[index.getAndIncrement()]))));
+    }
+    @BeforeEach void setup() {
+        s.intent=new Choice(Kind.COMPOSITE,WebIntentClassifier.Target.NAMED,"商城",null,null,null,null,null);
+        s.goal="检查商城依赖是否健康";
+        when(actor.readEnvironment(null)).thenReturn("dev");
+        when(tools.catalog(ctx,s)).thenReturn(List.of(app,cache,queue));
+        when(tools.read(eq(ctx),eq(s),eq(Tool.TOPOLOGY),eq(app),anyList())).thenAnswer(call -> {
+            s.discovered.addAll(List.of("cache","queue"));
+            return "商城依赖缓存和队列";
+        });
+    }
+    @AfterEach void close() { agent.close(); }
+
+    @Test void choosesParallelStatusAfterDependencyDiscovery() {
+        when(tools.health(ctx,s,List.of(cache,queue))).thenReturn(List.of("缓存健康","队列健康"));
+        var r=agent.run(script(topology,"""
+                {"action":"STATUS","targets":["cache","queue"]}
+                ""","""
+                {"action":"FINAL","sources":[1,2,3],"answer":"商城依赖的缓存和队列均健康。"}
+                """),ctx,s,null,null);
+        assertEquals(3,r.report().rounds());
+        assertEquals(3,r.report().facts().size());
+        assertEquals(3,r.report().tools());
+        assertTrue(r.result().text().contains("均健康"));
+    }
+
+    @Test void fastPathCanEscalateWithoutRereading() {
+        s.intent=new Choice(Kind.ASSET,WebIntentClassifier.Target.NAMED,"商城",null,null,null,null,null);
+        var r=agent.run(script(topology,done.replace("[1]","[1,2]")),ctx,s,null,"商城 部署在 host");
+        assertEquals(List.of("快速查询","ReAct 探索","模型归纳"),r.report().path());
+        assertEquals(2,r.report().tools());
+    }
+
+    @Test void repeatedReadStopsWithoutSecondExecution() {
+        var r=agent.run(script(topology,topology,topology),ctx,s,null,null);
+        assertEquals(1,r.report().tools());
+        assertTrue(r.result().text().contains("停止重复"));
+        verify(tools,times(1)).read(any(),any(),any(),any(),any());
+    }
+
+    @Test void cannotUseHiddenTargetOrUnregisteredTool() {
+        var r=agent.run(script("{\"action\":\"STATUS\",\"targets\":[\"cache\"]}"),ctx,s,null,null);
+        assertTrue(r.result().text().contains("范围"));
+        verify(tools,never()).health(any(),any(),any());
+        assertFalse(HybridTools.allowed(Kind.EXPLORE).contains(Tool.STATUS));
+        assertFalse(HybridTools.allowed(Kind.ASSET).contains(Tool.RCA));
+    }
+
+    @Test void rejectsUntrustedToolFieldsAndUnfoundedClaims() {
+        var r=agent.run(script("{\"action\":\"TOPOLOGY\",\"environment\":\"prod\",\"targets\":[\"app\"]}"),ctx,s,null,null);
+        assertTrue(r.report().facts().isEmpty());
+        var f=List.of(new HybridState.Fact("STATUS","redis","容器检查 61 次"));
+        assertFalse(HybridChat.verified(new HybridChat.Action(Tool.FINAL,null,"正常 91 次",List.of(1)),f));
+        assertFalse(HybridChat.verified(new HybridChat.Action(Tool.FINAL,null,"HOST_OTHER",List.of(1)),f));
+        assertFalse(HybridChat.verified(new HybridChat.Action(Tool.FINAL,null,"已检查",List.of(2)),f));
+    }
+
+    @Test void revocationClearsPriorEvidence() {
+        doThrow(new ResponseStatusException(FORBIDDEN)).when(actor).requireEnvironmentRead("dev");
+        var r=agent.run(script(done),ctx,s,null,"prior evidence");
+        assertTrue(r.report().facts().isEmpty());
+        assertFalse(r.result().text().contains("prior evidence"));
+        assertEquals(0,index.get());
+    }
+
+    @Test void pausePersistsBudgetAndNoCredentials() throws Exception {
+        s.reserve("ASSET","app");
+        s.tokens=499;
+        s.rounds=2;
+        s.pendingTool="STATUS";
+        s.pendingTarget="app";
+        s.suspend();
+        var now=Instant.now();
+        var task=new WebInvestigation.Task(s.id,"dev",s.goal,now.minusSeconds(600),now,now.plusSeconds(900),
+                s.remaining(),1,WebInvestigation.Field.STATUS_DEPLOYMENT,List.of(app.target()),List.of(),s);
+        var json=new ObjectMapper().findAndRegisterModules();
+        var raw=json.writeValueAsString(task);
+        assertFalse(raw.contains("started"));
+        var saved=json.readValue(raw,WebInvestigation.Task.class).continuation();
+        saved.restart();
+        assertEquals(499,saved.tokens);
+        assertFalse(saved.reserve("ASSET","app"));
+        saved.tools=20;
+        assertThrows(HybridState.Limit.class,saved::charge);
+        saved.tokens=32000;
+        assertThrows(HybridState.Limit.class,saved::check);
+    }
+
+    @Test void newIntentsStillRejectInvalidScope() {
+        var c=new WebIntentClassifier();
+        var raw="{\"kind\":\"COMPOSITE\",\"target\":\"NAMED\",\"service\":\"商城\"}";
+        assertEquals(Kind.COMPOSITE,c.parse(raw,s.goal).kind());
+        assertEquals(Kind.DECLINE,c.parse(raw,"不要检查商城").kind());
+        assertEquals(Kind.CLARIFY,c.parse(raw,"检查商城昨天的异常").kind());
+        assertEquals(Kind.CLARIFY,c.parse(raw,"检查支付系统").kind());
+    }
+}

@@ -216,6 +216,7 @@ public class PlanEnforcementInterceptor extends ToolInterceptor {
         }
 
         // 闸 2：单次工具超时 5s，超时记 degraded 并交回 Planner
+        context.chargeTool();
         Future<ToolCallResponse> future = toolExecutor.submit(() -> RequestEvidence.within(evidence, () -> handler.call(request)));
         try {
             ToolCallResponse response = future.get(toolTimeoutMillis, TimeUnit.MILLISECONDS);

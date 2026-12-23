@@ -601,6 +601,10 @@ public class AiOpsExecutionContext {
         return stepCount.incrementAndGet();
     }
 
+    private Runnable beforeTool = () -> {};
+    public void shareToolBudget(Runnable charge) { beforeTool=java.util.Objects.requireNonNull(charge); }
+    void chargeTool() { beforeTool.run(); }
+
     public int stepCount() {
         return stepCount.get();
     }

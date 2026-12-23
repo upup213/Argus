@@ -23,11 +23,17 @@ public class WebInvestigation {
     public record Ask(UUID taskId, UUID questionId, int revision, String environment, Instant expiresAt,
                       Field field, String question, String reason, List<String> sources,
                       String blockedStep, List<Option> options) {}
-    public record Result(String text, Ask ask, UUID taskId) {}
+    public record Result(String text, Ask ask, UUID taskId, @com.fasterxml.jackson.annotation.JsonIgnore HybridState continuation) {
+        Result(String text,Ask ask,UUID taskId) { this(text,ask,taskId,null); }
+    }
     record Task(UUID id, String env, String goal, Instant start, Instant end, Instant expires,
-                int budgetMillis, int revision, Field field, List<Target> targets, List<Group> groups) {
+                int budgetMillis, int revision, Field field, List<Target> targets, List<Group> groups, HybridState continuation) {
+        Task(UUID id,String env,String goal,Instant start,Instant end,Instant expires,int budgetMillis,
+             int revision,Field field,List<Target> targets,List<Group> groups) {
+            this(id,env,goal,start,end,expires,budgetMillis,revision,field,targets,groups,null);
+        }
         Task pause(Field missing, List<Target> candidates, List<Group> incidents) {
-            return new Task(id,env,goal,start,end,expires,budgetMillis,revision+1,missing,candidates,incidents);
+            return new Task(id,env,goal,start,end,expires,budgetMillis,revision+1,missing,candidates,incidents,continuation);
         }
     }
 
@@ -50,6 +56,11 @@ public class WebInvestigation {
 
     Result run(ChatAccess access, String session, String question, WebIntentClassifier.Choice intent,
                WebFocus.Target prior, Reply reply, WebFocus.Snapshot focus) {
+        return run(access,session,question,intent,prior,reply,focus,null);
+    }
+
+    Result run(ChatAccess access,String session,String question,WebIntentClassifier.Choice intent,
+               WebFocus.Target prior,Reply reply,WebFocus.Snapshot focus,HybridState state) {
         boolean health=intent!=null && intent.kind()==WebIntentClassifier.Kind.STATUS;
         RequestEvidence.route(health ? "WEB_STATUS" : "WEB_RCA");
         try {
@@ -58,8 +69,8 @@ public class WebInvestigation {
             String env=access.investigationEnvironment(prior==null ? intent.environment() : prior.environment());
             Instant now=Instant.now();
             int minutes=intent.minutes()==null ? 15 : intent.minutes();
-            Task task=new Task(UUID.randomUUID(),env,question,now.minusSeconds(60L*minutes),now,
-                    now.plusSeconds(900),60000,0,null,List.of(),List.of());
+            Task task=new Task(state==null ? UUID.randomUUID() : state.id,env,question,now.minusSeconds(60L*minutes),now,
+                    now.plusSeconds(900),state==null ? 60000 : state.remaining(),0,null,List.of(),List.of(),state);
             var snapshot=scope.read(access,env,task.start,now,!health);
             List<Target> candidates=scope.named(access,env,intent.service(),snapshot.targets());
             if (prior!=null) candidates=candidates.stream().filter(t -> t.id().equals(prior.deploymentId())
@@ -72,7 +83,7 @@ public class WebInvestigation {
                 if (candidates.isEmpty()) return finish(task,"当前环境找不到匹配的有效部署，请核对服务名或部署 ID。");
                 if (candidates.size()!=1 || intent.target()==WebIntentClassifier.Target.NONE && intent.deployment()==null)
                     return pause(access,session,task.pause(Field.STATUS_DEPLOYMENT,candidates,List.of()));
-                return finish(task,status.check(access,session,task,candidates.get(0),focus,prior!=null));
+                return observed(task,status.check(access,session,task,candidates.get(0),focus,prior!=null));
             }
             if (intent.eventId()!=null) {
                 var known=candidates;
@@ -123,6 +134,10 @@ public class WebInvestigation {
 
     private Result pause(ChatAccess access,String session,Task task) throws Exception {
         access.investigationEnvironment(task.env);
+        if (task.continuation!=null) {
+            if (task.continuation.pauses++>=2) return finish(task,"仍无法确定调查目标，已停止追问。");
+            task.continuation.suspend();
+        }
         Ask ask=card(task,UUID.randomUUID());
         db.update("""
                 insert into web_investigation_wait(question_id,task_id,revision,actor,session_id,environment,expires_at,state)
@@ -152,6 +167,7 @@ public class WebInvestigation {
         // Single-use across instances. Never hold a database transaction while running the model.
         if (db.update("delete from web_investigation_wait"+where,args)!=1) return new Result(INVALID,null,null);
         if (r.action.equals("cancel")) return finish(task,"调查已取消。");
+        if (task.continuation!=null) task.continuation.restart();
         boolean health=task.field==Field.STATUS_DEPLOYMENT;
         var current=scope.read(access,env,task.start,task.end,!health);
         if (r.action.equals("unsure")) {
@@ -171,15 +187,17 @@ public class WebInvestigation {
         if (selected.size()!=1) return finish(task,"补充信息未匹配唯一有效部署，未执行调查。");
         if (health) {
             RequestEvidence.route("WEB_STATUS");
-            return finish(task,status.check(access,session,task,selected.get(0),focus,false));
+            return observed(task,status.check(access,session,task,selected.get(0),focus,false));
         }
         return resolve(access,session,task,selected,current.groups());
     }
 
     private Result investigate(ChatAccess access,String session,Task task,Group group,Target target) {
         RequestEvidence.route("WEB_RCA");
-        return finish(task,evidence.collect(access,session,task,group,target));
+        return observed(task,evidence.collect(access,session,task,group,target));
     }
+
+    private static Result observed(Task task,String text) { return new Result(text,null,task.id,task.continuation); }
 
     private static Result finish(Task task,String text) { return new Result(text,null,task.id); }
 

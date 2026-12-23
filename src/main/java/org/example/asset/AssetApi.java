@@ -267,14 +267,20 @@ public class AssetApi {
             return allowed.iterator().next();
         }
 
-        public String investigationEnvironment(String requested) {
+        public String readEnvironment(String requested) {
             String env = requested != null ? requested : selected;
             if (env == null) {
                 var allowed = scope(null, false);
                 if (allowed.size() != 1) throw new ResponseStatusException(FORBIDDEN);
                 env = allowed.iterator().next();
             }
-            scope(env, true);
+            scope(env, false);
+            return env;
+        }
+
+        public String investigationEnvironment(String requested) {
+            String env=readEnvironment(requested);
+            scope(env,true);
             return env;
         }
 
