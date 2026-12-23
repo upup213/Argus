@@ -240,6 +240,20 @@ class HybridChatTest {
         assertTrue(r.result().text().contains("HOST_A"));
     }
 
+    @Test void unavailablePostInvestigationToolCanOnlyTriggerASummary() {
+        s.intent=new Choice(Kind.RCA,WebIntentClassifier.Target.NAMED,"商城",null,null,null,null,null);
+        when(investigations.run(eq(actor),eq("s"),eq(s.goal),any(),isNull(),isNull(),isNull(),eq(s)))
+                .thenReturn(new WebInvestigation.Result("采集成功，未配置可用日志绑定。",null,s.id,s));
+        var r=agent.run(script("""
+                {"action":"STATUS","targets":["app"]}
+                ""","采集成功。"),ctx,s,null,null);
+        assertTrue(r.result().text().contains("缺少日志证据"));
+        assertTrue(r.report().path().contains("模型归纳"));
+        verify(tools,never()).health(any(),any(),any());
+        assertFalse(HybridChat.verified(new HybridChat.Action(Tool.FINAL,null,"无历史经验或依赖异常",List.of(1)),
+                r.report().facts()));
+    }
+
     @Test void delegatedRcaSharesTheExistingTaskAndReturnsToTheLoop() {
         when(investigations.run(eq(actor),eq("s"),eq(s.goal),any(),isNull(),isNull(),isNull(),eq(s)))
                 .thenReturn(new WebInvestigation.Result("未发现异常",null,s.id,s));

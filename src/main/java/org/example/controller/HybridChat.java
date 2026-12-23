@@ -136,7 +136,16 @@ class HybridChat {
                     continue;
                 }
                 s.check();
-                if (decision==null || !allowed.contains(decision.action())) return fallback(s,"未执行超出本次授权范围的操作。");
+                if (decision==null || decision.action()==null || !allowed.contains(decision.action())) {
+                    // A disallowed proposal never runs. A completed investigation may still be summarized.
+                    if (s.stalls==0 && s.facts.stream().anyMatch(f -> f.tool().equals("RCA"))
+                            && complete(s,visible,s.facts)) {
+                        s.stalls++;
+                        s.path.add("仅依据现有证据总结");
+                        continue;
+                    }
+                    return fallback(s,"未执行超出本次授权范围的操作。");
+                }
                 if (decision.action()==FINAL) {
                     if (verified(decision,s.facts) && complete(s,visible,decision.sources().stream()
                             .map(id -> s.facts.get(id-1)).toList())) {
@@ -277,6 +286,8 @@ class HybridChat {
                 """ : SYSTEM;
         if (s.intent.kind()==Kind.ASSET && s.facts.size()==1 && s.facts.get(0).text().startsWith("登记实例数"))
             system+="\n位置问题已取得部署证据，主机名就是资产登记名称。直接用一句话回答在哪台主机上、有几个实例。";
+        if (s.facts.stream().anyMatch(f -> f.tool().equals("RCA")))
+            system+="\n调查结果中仅概括实测指标、日志证据和结论局限。缺失数据须说明。无日志记录不代表无故障。不要评论未检查的依赖或历史经验。";
         var payload=json.writeValueAsString(input);
         if (payload.length()>24000) throw new HybridState.Limit();
         var prompt=new Prompt(List.of(new SystemMessage(system),new UserMessage(payload)),
@@ -331,6 +342,12 @@ class HybridChat {
             text.append(fact.target()).append(' ').append(fact.text()).append('\n');
         }
         String evidence=text.toString();
+        if (facts.stream().anyMatch(f -> f.tool().equals("RCA"))) {
+            var cited=a.sources().stream().map(id -> facts.get(id-1).tool()).toList();
+            if (!cited.contains("RCA")) return false;
+            if (a.answer().contains("经验") && !cited.contains("EXPERIENCE")) return false;
+            if (a.answer().contains("依赖") && !evidence.contains("依赖")) return false;
+        }
         if (evidence.contains("登记实例数") && a.answer().matches("(?s).*未查明.*主机.*")) return false;
         if (evidence.contains("无法判断容器是否健康") && !a.answer().contains("无法") && !a.answer().contains("不确定")) return false;
         if (evidence.contains("容器不健康") && !a.answer().contains("不健康") && !a.answer().contains("异常")) return false;
@@ -349,13 +366,21 @@ class HybridChat {
     }
 
     static String scopedAnswer(HybridState state,String answer) {
-        boolean container=false, scrape=false;
+        boolean container=false, scrape=false, missingLogs=false, emptyLogs=false;
         for (int id:state.sources) {
             var fact=state.facts.get(id-1);
+            if (fact.tool().equals("RCA")) {
+                missingLogs |= fact.text().contains("未配置可用日志绑定") || fact.text().contains("缺少日志证据");
+                emptyLogs |= fact.text().contains("无记录不代表正常");
+            }
             if (!fact.tool().equals("STATUS")) continue;
             container |= fact.text().contains("健康检查采样点");
             scrape |= fact.text().contains("监控可达性");
         }
+        if (missingLogs && !answer.contains("日志"))
+            answer+="\n\n调查缺少日志证据，仅凭现有指标无法排除业务异常。";
+        else if (emptyLogs && !answer.contains("无法排除") && !answer.contains("不代表"))
+            answer+="\n\n本次查询未命中相关日志，仍无法排除业务异常。";
         if (scrape && !answer.contains("可达性"))
             return answer+"\n\n仅有监控抓取数据的部署只能确认可达性，无法据此判断业务状态。";
         if (container && !answer.contains("容器") && !answer.contains("业务"))
