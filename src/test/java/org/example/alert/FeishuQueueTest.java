@@ -13,6 +13,35 @@ import java.util.*;
 import static org.junit.jupiter.api.Assertions.*;
 
 class FeishuQueueTest {
+    @Test void noticeExplainsEventNumberAndKeepsOneCopyableCommand() throws Exception {
+        var repo=org.mockito.Mockito.mock(AlertEventRepository.class);
+        var tx=org.mockito.Mockito.mock(org.springframework.transaction.PlatformTransactionManager.class);
+        var id=UUID.randomUUID();
+        var start=Instant.parse("2026-12-23T06:47:35Z");
+        for (String phase : List.of("firing","analysis","failed","resolved")) {
+            boolean done=phase.equals("resolved");
+            var e=new AlertEventRepository.AlertEventView(id,"fp","ExampleHeapDrill",
+                    done?"resolved":"firing","warning",start,done?start.plusSeconds(120):null,
+                    "{\"instance\":\"seckill-01\",\"drill\":\"true\"}","{\"summary\":\"secret\"}",
+                    1,start,start,phase.equals("failed")?"dead":"succeeded",1,"secret","secret");
+            String kind=phase.equals("failed")?"analysis":phase;
+            for (String base : List.of("", "https://example.org/")) {
+                var queue=new FeishuQueue(null,null,repo,null,new ObjectMapper(),tx,"oc_test","","",base);
+                String body=queue.notice(e,kind,false);
+                assertTrue(body.contains("告警事件编号"));
+                assertTrue(body.endsWith("在群里 @机器人，粘贴并发送下一行。\nargus 证据 "+id));
+                assertEquals(1,body.lines().filter(line->line.startsWith("argus 证据 ")).count());
+                assertEquals(!base.isEmpty(),body.contains("事件详情 https://example.org/api/incidents/"+id));
+                assertFalse(body.contains("secret"));
+                if (done) {
+                    assertTrue(body.contains("演练规则 ExampleHeapDrill"));
+                    assertTrue(body.contains("本次演练已结束"));
+                    assertFalse(body.contains("复核业务成功率"));
+                }
+            }
+        }
+    }
+
     @Test void referencesStaySeparateFromLiveEvidence() {
         var steps = List.of(
                 new AgentTrace.Step(1,Instant.EPOCH,1,1,"executor","OK",5,"queryInternalDocs ref=loop.md#0"),
@@ -97,11 +126,16 @@ class FeishuQueueTest {
         q.handle(chat,"ou_reviewer",nonce+"4",cmd);
         assertEquals(1,incidents.detail(id).get("version"));
         assertEquals(2,db.queryForObject("select count(*) from feishu_actions where event_id=? and outcome='denied'",Integer.class,id));
-        q.handle(chat,"ou_reader",nonce+"5","argus 证据 "+id);
+        String copied=bodies.get(2).lines().reduce((a,b)->b).orElseThrow();
+        assertEquals("argus 证据 "+id,copied);
+        assertTrue(bodies.get(2).contains("复核业务成功率"));
+        q.handle(chat,"ou_reader",nonce+"5",copied);
         q.tick(send);
         q.tick(send);
         q.tick(send);
         assertEquals(6,bodies.size());
+        assertTrue(bodies.get(5).contains("告警事件编号 "+id));
+        assertTrue(bodies.get(5).contains("复盘主事件编号"));
         assertTrue(bodies.get(5).contains("版本 1"));
     }
 }

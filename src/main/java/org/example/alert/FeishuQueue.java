@@ -106,7 +106,8 @@ public class FeishuQueue {
         String instance=labels.path("instance").asText();
         if (!instance.matches("[A-Za-z0-9_.:-]{1,80}")) instance="未知实例";
         String observed=json.readTree(e.annotationsJson()).path("observed").asText();
-        String fallback=e.alertName().matches("[a-zA-Z][a-zA-Z0-9_]{0,63}") ? e.alertName() : "告警";
+        String fallback=e.alertName().matches("[a-zA-Z][a-zA-Z0-9_]{0,63}")
+                ? (drill?"演练规则 ":"告警规则 ")+e.alertName() : "未提供告警条件";
         String issue=IncidentReview.message(e.alertName(),"issue",fallback);
         String metric=IncidentReview.message(e.alertName(),"metric","");
         if (!metric.isEmpty()) issue+=observed(metric,observed);
@@ -114,18 +115,24 @@ public class FeishuQueue {
         if ("analysis".equals(kind) && "succeeded".equals(e.analysisStatus())) {
             return (late?"[补发] ":"")+"分析完成 · "+instance+"\n"
                     +IncidentReview.render(e,events.steps(e.id()),drill?"演练，不写入正式记忆":"",json)
-                    +"\n@机器人 argus 证据 "+e.id()
-                    +(link.isEmpty()?"":"\n"+link+"/api/incidents/"+e.id());
+                    +evidenceInstructions(e.id());
         }
         boolean done="resolved".equals(e.status());
         var fmt=java.time.format.DateTimeFormatter.ofPattern("MM-dd HH:mm:ss").withZone(java.time.ZoneId.of("Asia/Shanghai"));
         return "Argus "+(drill?"[演练] ":"")+(late?"[补发] ":"")+phase+" · "+instance
-                +"\n"+(done?"已恢复，原告警条件为":"critical".equals(e.severity())?"严重告警中 · ":"告警中 · ")+issue
+                +"\n"+(done?"已恢复 · ":"critical".equals(e.severity())?"严重告警中 · ":"告警中 · ")+issue
                 +"\n北京时间 "+fmt.format(e.startsAt())+(done && e.endsAt()!=null?" 至 "+fmt.format(e.endsAt()):"")
                 +("analysis".equals(kind)?"\n告警前 15 分钟的指标与日志\n"+evidence(e.id())+"\n根因尚待核实":"")
-                +(done?"\n建议复核业务成功率和延迟":"\n建议"+tip)
-                +"\n@机器人 argus 证据 "+e.id()
-                +(link.isEmpty()?"":"\n"+link+"/api/incidents/"+e.id());
+                +(done?(drill?"\n本次演练已结束。":"\n建议复核业务成功率和延迟"):"\n建议"+tip)
+                +evidenceInstructions(e.id());
+    }
+
+    private String evidenceInstructions(UUID eventId) {
+        return (link.isEmpty()?"":"\n事件详情 "+link+"/api/incidents/"+eventId)
+                +"\n\n查看调查证据（需授权）"
+                +"\n命令末尾是告警事件编号，触发、分析和恢复共用同一编号。"
+                +"\n在群里 @机器人，粘贴并发送下一行。"
+                +"\nargus 证据 "+eventId;
     }
 
     static String observed(String metric,String raw) {
@@ -206,7 +213,7 @@ public class FeishuQueue {
         if ("排查".equals(op)) {
             try {
                 var result=investigation.inspectFeishu(actor,chat,id);
-                return "Argus "+result.eventId()+"\n"+result.answer();
+                return "告警事件编号 "+result.eventId()+"\n"+result.answer();
             } catch (ResponseStatusException | DeploymentInvestigation.Clarification ex) {
                 // The channel audit records the rejection without exposing event or scope details.
                 throw new IllegalArgumentException();
@@ -215,8 +222,8 @@ public class FeishuQueue {
         var e=events.findById(id);
         if (e==null) throw new NoSuchElementException();
         var detail=incidents.detail(id);
-        String header="Argus "+id+"\n主事件 "+detail.get("incidentId")+" 版本 "+detail.get("version");
-        if ("复盘".equals(op)) return detail.get("reviewDraft")+"\n主事件 "+detail.get("incidentId")+" · 版本 "+detail.get("version");
+        String header="告警事件编号 "+id+"\n复盘主事件编号 "+detail.get("incidentId")+" · 版本 "+detail.get("version");
+        if ("复盘".equals(op)) return detail.get("reviewDraft")+"\n"+header;
         return header
                 +"\n"+("succeeded".equals(e.analysisStatus())?"分析完成":"分析尚未成功")+"\n告警前 15 分钟的指标与日志\n"+evidence(id);
     }
@@ -233,6 +240,6 @@ public class FeishuQueue {
         if (f.length!=(revoke?1:6)) throw new IllegalArgumentException();
         int version=incidents.change(id,new IncidentService.Change(Integer.valueOf(args[3]),action,actor,f[0],null,
                 revoke?null:f[1],revoke?null:f[2],revoke?null:f[3],revoke?null:f[4],revoke?null:f[5]));
-        return "Argus "+id+" 已"+args[1]+"，复盘版本 "+version;
+        return "已"+args[1]+"，复盘版本 "+version+"\n复盘主事件编号 "+id;
     }
 }
