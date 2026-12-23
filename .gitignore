@@ -81,6 +81,11 @@ eval/adaptive_eval_results/*
 ### 临时文件 ###
 *.tmp
 *.bak
+/cached-check.txt
+
+# Raw asset UAT captures may contain environment-specific details.
+/deploy/evidence/asset-uat/*/discovery.json
+/deploy/evidence/asset-uat/*/release.jsonl
 
 # Local retrieval benchmark fixtures only
 /aiops-docs/
