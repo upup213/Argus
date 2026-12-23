@@ -35,7 +35,8 @@ class HybridChat {
             要求现场判断时不能凭资产登记、手册或无告警推断健康。不能用容器健康证明业务成功，也不能仅凭指标异常断言因果。
             目标明确且已满足时立即结束。缺少工具或数据时说明缺口，不编造结论，不向用户追问技术判断。禁止执行变更。
             结束格式 {"action":"FINAL","answer":"自然简练的中文结论","sources":[1]}，sources 为使用的证据序号，必须有证据。
-            首句直接回答。部署问题先说明服务部署在哪台主机及实例数，保留原主机名。除非用户询问，不展示监控标签、内部 ID 等配置。
+            首句直接回答。仅在询问部署位置时说明主机及实例数，保留原主机名。除非用户询问，不展示监控标签、内部 ID 等配置。
+            环境名绝不是主机名。健康检查结果没有主机信息，不要写部署位置。不要自行编号列举，使用无序列表。
             运行状态说明对象、时间和证据局限。只用事实中的数字、名称和标识符，不输出链接、命令、敏感信息。回答不超过 500 字。
             """;
     private static final org.slf4j.Logger LOG=org.slf4j.LoggerFactory.getLogger(HybridChat.class);
@@ -107,17 +108,23 @@ class HybridChat {
                     var paused=delegate(ctx,s,askChoice,null,STATUS,"");
                     if (paused!=null) return paused;
                 }
-                var decision=decide(model,s,visible,allowed);
+                Action decision;
+                try {
+                    decision=decide(model,s,visible,allowed);
+                } catch (com.fasterxml.jackson.core.JsonProcessingException malformed) {
+                    if (++s.stalls>=2) return fallback(s,"未收到有效的结构化决策。");
+                    continue;
+                }
                 s.check();
                 if (!allowed.contains(decision.action())) return fallback(s,"未执行超出本次授权范围的操作。");
                 if (decision.action()==FINAL) {
-                    if (verified(decision,s.facts)) {
+                    if (verified(decision,s.facts) && complete(s,visible,decision.answer())) {
                         if (live) access.investigationEnvironment(s.env);
                         access.requireEnvironmentRead(s.env);
                         s.path.add("模型归纳");
                         return end(s,decision.answer(),null);
                     }
-                    if (s.facts.isEmpty()) { s.stalls++; continue; }
+                    if (++s.stalls<2) continue;
                     return fallback(s,"模型回答未通过证据校验。");
                 }
                 var tool=decision.action();
@@ -176,8 +183,8 @@ class HybridChat {
             if (c.deployment()!=null && !s.discovered.contains(i.target().id()))
                 return i.target().id().equals(c.deployment()) && (c.service()==null || i.matches(c.service()));
             if (s.discovered.contains(i.target().id()) || i.matches(c.service())) return true;
-            if (c.kind()==Kind.EXPLORE && c.service()==null) return true;
-            if (c.kind()!=Kind.COMPOSITE) return false;
+            if (c.kind()==Kind.EXPLORE && c.target()==WebIntentClassifier.Target.NONE) return true;
+            if (c.kind()!=Kind.COMPOSITE && c.kind()!=Kind.STATUS) return false;
             return java.util.stream.Stream.concat(java.util.stream.Stream.of(i.name(),i.target().id(),i.target().service()),
                     i.aliases().stream()).anyMatch(a -> !a.isBlank() && s.goal.toLowerCase(Locale.ROOT).contains(a.toLowerCase(Locale.ROOT)));
         }).limit(40).toList();
@@ -205,8 +212,13 @@ class HybridChat {
         input.put("环境",s.env);
         input.put("工具",allowed.stream().map(t -> t.name()+" "+t.description).toList());
         input.put("目标目录",items.stream().map(i -> i.name()+" "+i.target().id()).toList());
-        input.put("证据",s.facts);
-        if (s.stalls>0) input.put("提示","上次未新增证据，请换用可行工具或据实回答。");
+        var numbered=new LinkedHashMap<Integer,Object>();
+        for (int i=0;i<s.facts.size();i++) {
+            var f=s.facts.get(i);
+            numbered.put(i+1,Map.of("工具",f.tool(),"目标",f.target(),"结果",f.text()));
+        }
+        input.put("证据",numbered);
+        if (s.stalls>0) input.put("提示","补查尚未覆盖的目标。如已查全，请用简短 JSON 总结并引用全部相关证据编号。禁止添加主机信息或换算数字单位，保留原始值，不要使用代码围栏。");
         var prompt=new Prompt(List.of(new SystemMessage(SYSTEM),new UserMessage(json.writeValueAsString(input))),
                 DashScopeChatOptions.builder().withTemperature(0.0).withMaxToken(850).build());
         var observed=RequestEvidence.observe(s.metered(model),RequestEvidence.Entry.MODEL);
@@ -214,7 +226,10 @@ class HybridChat {
         var future=calls.submit(()->observed.call(prompt));
         try {
             var response=future.get(s.remaining(),TimeUnit.MILLISECONDS);
-            return json.readValue(response.getResult().getOutput().getText(),Action.class);
+            String raw=response.getResult().getOutput().getText().strip();
+            if (raw.length()>=10 && raw.startsWith("\u0060\u0060\u0060json") && raw.endsWith("\u0060\u0060\u0060"))
+                raw=raw.substring(7,raw.length()-3).strip();
+            return json.readValue(raw,Action.class);
         } catch (TimeoutException timeout) {
             throw new HybridState.Limit();
         } catch (InterruptedException interrupted) {
@@ -224,6 +239,17 @@ class HybridChat {
     }
 
     private static final Pattern IDENTIFIER=Pattern.compile("(?i)\\b[0-9a-f]{8}-[0-9a-f-]{27,}|[a-z][a-z0-9]*(?:[_.-][a-z0-9]+)+|[0-9]+(?:\\.[0-9]+)*");
+    private static boolean complete(HybridState s,List<Item> visible,String answer) {
+        if (s.intent.kind()==Kind.STATUS || s.intent.kind()==Kind.COMPOSITE) {
+            if (answer.contains("主机") && s.facts.stream().noneMatch(f->f.tool().equals("ASSET"))) return false;
+            for (var item:visible) {
+                if (!s.goal.toLowerCase(Locale.ROOT).contains(item.name().toLowerCase(Locale.ROOT))) continue;
+                if (s.intent.kind()==Kind.STATUS && s.facts.stream().noneMatch(f -> f.tool().equals("STATUS")
+                        && (item.matches(f.target()) || f.text().contains(item.target().id())))) return false;
+            }
+        }
+        return true;
+    }
     static boolean verified(Action a,List<HybridState.Fact> facts) {
         if (a.answer()==null || a.answer().isBlank() || a.answer().length()>1500 || a.sources()==null
                 || a.sources().isEmpty() || a.answer().contains("://") || a.answer().contains("？")
@@ -233,10 +259,14 @@ class HybridChat {
             if (id==null || id<1 || id>facts.size()) return false;
             text.append(facts.get(id-1).text()).append('\n');
         }
+        String evidence=text.toString();
+        if (evidence.contains("无法判断容器是否健康") && !a.answer().contains("无法") && !a.answer().contains("不确定")) return false;
+        if (evidence.contains("容器不健康") && !a.answer().contains("不健康") && !a.answer().contains("异常")) return false;
+        if (a.answer().contains("主机") && facts.stream().noneMatch(f -> f.tool().equals("ASSET") || f.tool().equals("INVENTORY"))) return false;
         var identifiers=new HashSet<String>();
         var source=IDENTIFIER.matcher(text);
         while (source.find()) identifiers.add(source.group().toLowerCase(Locale.ROOT));
-        var tokens=IDENTIFIER.matcher(a.answer());
+        var tokens=IDENTIFIER.matcher(a.answer().replaceAll("(?m)^\\s*\\d+[.)、]\\s*",""));
         while (tokens.find()) if (!identifiers.contains(tokens.group().toLowerCase(Locale.ROOT))) return false;
         return true;
     }

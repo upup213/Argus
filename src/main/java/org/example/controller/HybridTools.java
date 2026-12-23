@@ -41,6 +41,7 @@ class HybridTools {
     record Context(ChatAccess access,String session,WebFocus.Snapshot focus,ManualSearchTool manuals) {}
     record Item(Target target,String name,String host,Set<String> aliases) {
         boolean matches(String text) {
+            if (text==null) return false;
             return target.id().equals(text) || target.service().equals(text) || name.equalsIgnoreCase(text)
                     || aliases.stream().anyMatch(text::equalsIgnoreCase);
         }
@@ -127,7 +128,7 @@ class HybridTools {
             edges.add(out ? selected.name+" 依赖 "+label : label+" 依赖 "+selected.name);
             s.discovered.addAll(targets);
         }
-        return edges.isEmpty()?"未登记直接依赖关系。":String.join("\n",edges);
+        return edges.isEmpty()?"未登记直接依赖关系。":"直接依赖关系共 "+edges.size()+" 条\n"+String.join("\n",edges);
     }
 
     List<String> health(Context ctx,HybridState s,List<Item> items) {

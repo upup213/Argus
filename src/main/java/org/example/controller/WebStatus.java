@@ -50,7 +50,7 @@ class WebStatus {
             var current=access.pinned(env,t.service(),t.id(),true);
             return current!=null && binding.equals(current.deployment().prometheus());
         });
-        String title="%s（%s / %s）".formatted(match.service().name(),env,t.id());
+        String title="%s（环境 %s，部署 %s）".formatted(match.service().name(),env,t.id());
         if (tools.isEmpty()) return title+"没有与当前部署一致的授权监控配置，未查询现场。";
         var metrics=tools.get().metrics();
         var ids=metrics.listMetrics();

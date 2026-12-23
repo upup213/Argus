@@ -66,6 +66,7 @@ public class WebIntentClassifier {
             单一部署位置仍用 ASSET，单一健康检查用 STATUS，明确查因用 RCA。运维目标不具体时用 EXPLORE，无法安全处理的范围、矛盾指令用 CLARIFY。
             示例：秒杀系统依赖哪些下游服务？ -> {"kind":"EXPLORE","target":"NAMED","service":"秒杀系统"}
             示例：看看下单服务的中间件有没有异常 -> {"kind":"COMPOSITE","target":"NAMED","service":"下单服务"}
+            示例：检查 Redis 和 MySQL 的状态 -> {"kind":"COMPOSITE","target":"NAMED","service":"Redis"}
             示例：检查缓存状态，看看是否影响支付 -> {"kind":"COMPOSITE","target":"NAMED","service":"缓存"}
             """;
 

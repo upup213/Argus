@@ -134,4 +134,16 @@ class HybridChatTest {
         assertEquals(Kind.CLARIFY,c.parse(raw,"检查商城昨天的异常").kind());
         assertEquals(Kind.CLARIFY,c.parse(raw,"检查支付系统").kind());
     }
+
+    @Test void priorReferenceAndMultipleExplicitServicesHaveDistinctScopes() {
+        s.intent=new Choice(Kind.STATUS,WebIntentClassifier.Target.PREVIOUS,null,null,null,null,null,null);
+        s.goal="它最近怎么样";
+        s.discovered.add("cache");
+        assertEquals(List.of(cache),HybridChat.visible(s,List.of(app,cache,queue)));
+        s.intent=new Choice(Kind.STATUS,WebIntentClassifier.Target.NAMED,"缓存",null,null,null,null,null);
+        s.goal="检查缓存和队列的状态";
+        assertEquals(List.of(cache,queue),HybridChat.visible(s,List.of(app,cache,queue)));
+        var bad=new HybridChat.Action(Tool.FINAL,null,"部署在 dev 主机上",List.of(1));
+        assertFalse(HybridChat.verified(bad,List.of(new HybridState.Fact("STATUS","cache","环境 dev"))));
+    }
 }

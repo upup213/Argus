@@ -187,6 +187,10 @@ public class WebInvestigation {
         if (selected.size()!=1) return finish(task,"补充信息未匹配唯一有效部署，未执行调查。");
         if (health) {
             RequestEvidence.route("WEB_STATUS");
+            if (task.continuation!=null) {
+                task.continuation.pendingTarget=selected.get(0).id();
+                task.continuation.discovered.add(selected.get(0).id());
+            }
             return observed(task,status.check(access,session,task,selected.get(0),focus,false));
         }
         return resolve(access,session,task,selected,current.groups());
