@@ -1,0 +1,17 @@
+{
+  "reader": {
+    "assets": 14,
+    "edit": 0,
+    "events": 11,
+    "steps": 55,
+    "traces": ["7f89fb02-be8a-4bc9-9c5a-23e3564c29a5", "253819bc-ab04-4093-a2cb-51809ca4d1f6"],
+    "errors": [],
+    "encryptedReload": true
+  },
+  "investigator": {
+    "traces": ["e6d8e853-8dd3-4649-9cc2-27a160884f0b", "65641db6-13ba-44da-8146-dda8f16c829e", "799b9c1d-af6b-437f-9f82-aeaf5c2a7fd3"],
+    "errors": [],
+    "dependencies": true,
+    "ask": true
+  }
+}
